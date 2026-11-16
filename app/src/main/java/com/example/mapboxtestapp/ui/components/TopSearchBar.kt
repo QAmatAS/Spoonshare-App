@@ -1,0 +1,126 @@
+package com.example.mapboxtestapp.ui.components
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import coil.compose.AsyncImage
+import com.example.mapboxtestapp.R
+import com.example.mapboxtestapp.ui.theme.TextDark
+
+/**
+ * Floating search bar shown at the top of the Home screen.
+ *
+ * @param searchQuery Current search text.
+ * @param onSearchQueryChange Callback when the search text changes.
+ * @param onProfileClick Callback when the profile avatar is tapped.
+ * @param modifier Custom modifier for the surface container.
+ */
+@Composable
+fun TopSearchBar(
+    searchQuery: String,
+    onSearchQueryChange: (String) -> Unit,
+    onProfileClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(56.dp)
+            .shadow(8.dp, shape = CircleShape),
+        shape = CircleShape,
+        color = Color.White,
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            // Light green indicator dot on the left
+            Box(
+                modifier = Modifier
+                    .size(36.dp)
+                    .clip(CircleShape)
+                    .background(Color(0xFFA5E39D)),
+            )
+
+            Spacer(modifier = Modifier.width(12.dp))
+
+            // Search input field
+            Box(
+                modifier = Modifier.weight(1f),
+                contentAlignment = Alignment.CenterStart,
+            ) {
+                if (searchQuery.isEmpty()) {
+                    Text(
+                        text = "Search",
+                        color = Color.Gray,
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Normal,
+                    )
+                }
+                BasicTextField(
+                    value = searchQuery,
+                    onValueChange = onSearchQueryChange,
+                    singleLine = true,
+                    textStyle = androidx.compose.ui.text.TextStyle(
+                        color = TextDark,
+                        fontSize = 16.sp,
+                    ),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+
+            Spacer(modifier = Modifier.width(8.dp))
+
+            // User Profile Avatar
+            AsyncImage(
+                model = "https://i.pravatar.cc/150?img=47",
+                contentDescription = "Profile Avatar",
+                fallback = painterResource(id = R.drawable.login_image),
+                error = painterResource(id = R.drawable.login_image),
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .size(42.dp)
+                    .clip(CircleShape)
+                    .border(1.5.dp, Color.White, CircleShape)
+                    .clickable { onProfileClick() },
+            )
+        }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun TopSearchBarPreview() {
+    TopSearchBar(
+        searchQuery = "",
+        onSearchQueryChange = {},
+        onProfileClick = {},
+    )
+}

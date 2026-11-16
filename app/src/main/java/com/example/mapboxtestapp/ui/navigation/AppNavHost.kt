@@ -25,7 +25,7 @@ import com.example.mapboxtestapp.ui.screen.WelcomeScreen
 fun AppNavHost(
     modifier: Modifier = Modifier,
     navController: NavHostController = rememberNavController(),
-    startDestination: AppDestination = AppDestination.Welcome,
+    startDestination: AppDestination = AppDestination.Home,
 ) {
     NavHost(
         navController = navController,

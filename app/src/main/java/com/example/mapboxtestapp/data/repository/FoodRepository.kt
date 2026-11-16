@@ -48,5 +48,27 @@ class FoodRepository {
                 FoodTag("Ambil langsung", isPrimary = false),
             ),
         ),
+        FoodItem(
+            id = "4",
+            title = "Apel Hijau (2 Kotak)",
+            portionText = "2 kotak",
+            category = "Sarapan",
+            location = "Depan Masjid Al-Aviv, Malang",
+            tags = listOf(
+                FoodTag("Tersedia", isPrimary = true),
+                FoodTag("Ambil langsung", isPrimary = false),
+            ),
+        ),
+        FoodItem(
+            id = "5",
+            title = "Pentol HoK (2 Kotak)",
+            portionText = "3 Lane",
+            category = "Heal",
+            location = "Belakang turet, Malang",
+            tags = listOf(
+                FoodTag("Tersedia", isPrimary = true),
+                FoodTag("Ambil langsung", isPrimary = false),
+            ),
+        ),
     )
 }

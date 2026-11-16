@@ -1,5 +1,6 @@
 package com.example.mapboxtestapp.ui.screen
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -18,6 +19,8 @@ import androidx.compose.ui.unit.dp
 import com.example.mapboxtestapp.data.model.FoodItem
 import com.example.mapboxtestapp.data.repository.FoodRepository
 import com.example.mapboxtestapp.ui.components.BottomNavigationBar
+import com.example.mapboxtestapp.ui.components.FoodDetailView
+import com.example.mapboxtestapp.ui.components.FoodListingList
 import com.example.mapboxtestapp.ui.components.HomeBottomSheet
 import com.example.mapboxtestapp.ui.components.HomeFloatingActions
 import com.example.mapboxtestapp.ui.components.MapBoxView
@@ -34,7 +37,16 @@ fun HomeScreen(
     var searchQuery by remember { mutableStateOf("") }
     var selectedTab by remember { mutableIntStateOf(0) } // 0: Explore, 1: Donations, 2: Contribute
     var sheetOffsetFraction by remember { mutableFloatStateOf(0f) } // 0f = expanded, 1f = collapsed
+    var selectedFoodItem by remember { mutableStateOf<FoodItem?>(null) }
+
     val foodList = remember { FoodRepository().getFoodListings() }
+
+    // Intercept back button when a food item detail is opened
+    if (selectedFoodItem != null) {
+        BackHandler {
+            selectedFoodItem = null
+        }
+    }
 
     Box(
         modifier = modifier.fillMaxSize(),
@@ -46,18 +58,8 @@ fun HomeScreen(
             longitude = 112.634,
             zoomLevel = 14.0,
         )
-        // LAYER 2: Freely Draggable Bottom Sheet Stacked Above Map
-        HomeBottomSheet(
-            title = "Makanan tersedia",
-            subtitle = "${foodList.size} listing di sekitar Malang",
-            foodItems = foodList,
-            onItemClick = onFoodItemClick,
-            onDragOffsetFractionChanged = { sheetOffsetFraction = it },
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .padding(bottom = 68.dp),
-        )
-        // FLOATING CONTROLS: Top Search Bar (Always visible at top)
+
+        // FLOATING CONTROLS: Top Search Bar (Stacked under the Bottom Sheet layer)
         TopSearchBar(
             searchQuery = searchQuery,
             onSearchQueryChange = { searchQuery = it },
@@ -67,6 +69,32 @@ fun HomeScreen(
                 .statusBarsPadding()
                 .padding(horizontal = 20.dp, vertical = 12.dp),
         )
+
+        // LAYER 2: Freely Draggable Bottom Sheet Stacked Above Map & Search Bar
+        HomeBottomSheet(
+            title = if (selectedFoodItem == null) "Makanan tersedia" else "",
+            subtitle = if (selectedFoodItem == null) "${foodList.size} listing di sekitar Malang" else "",
+            onDragOffsetFractionChanged = { sheetOffsetFraction = it },
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(bottom = 68.dp),
+        ) {
+            val item = selectedFoodItem
+            if (item != null) {
+                FoodDetailView(
+                    foodItem = item,
+                )
+            } else {
+                FoodListingList(
+                    foodItems = foodList,
+                    onItemClick = { food ->
+                        selectedFoodItem = food
+                        onFoodItemClick(food)
+                    },
+                )
+            }
+        }
+
         // FLOATING CONTROLS: Bottom-Right Action Buttons (filter + my location)
         HomeFloatingActions(
             sheetOffsetFraction = sheetOffsetFraction,
@@ -74,6 +102,7 @@ fun HomeScreen(
             onLocationClick = onLocationClick,
             modifier = Modifier.align(Alignment.BottomEnd),
         )
+
         // LAYER 3: Bottom Navigation Bar Stacked at the Foreground
         BottomNavigationBar(
             selectedTab = selectedTab,

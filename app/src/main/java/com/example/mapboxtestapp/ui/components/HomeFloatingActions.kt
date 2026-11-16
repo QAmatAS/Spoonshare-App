@@ -26,7 +26,10 @@ import com.example.mapboxtestapp.ui.theme.PrimaryTeal
 
 /**
  * Floating action buttons anchored to the bottom-right of the Home screen
- * (filter and my-location).
+ * (filter and compass).
+ *
+ * The compass button replaces Mapbox's built-in compass ornament: tapping it
+ * resets the map orientation to north.
  *
  * The buttons follow the draggable bottom sheet and fade out once the sheet is
  * dragged past roughly a third of its travel, matching the Home screen design.
@@ -34,14 +37,14 @@ import com.example.mapboxtestapp.ui.theme.PrimaryTeal
  * @param sheetOffsetFraction Normalized sheet drag offset (0f = expanded, 1f = collapsed).
  * @param modifier Custom modifier for the root container (used to align it, e.g. `Alignment.BottomEnd`).
  * @param onFilterClick Callback when the filter button is tapped.
- * @param onLocationClick Callback when the compass / my-location button is tapped.
+ * @param onCompassClick Callback when the compass button is tapped.
  */
 @Composable
 fun HomeFloatingActions(
     sheetOffsetFraction: Float,
     modifier: Modifier = Modifier,
     onFilterClick: () -> Unit = {},
-    onLocationClick: () -> Unit = {},
+    onCompassClick: () -> Unit = {},
 ) {
     val isVisible = sheetOffsetFraction > 0.65f
     val fabAlpha by animateFloatAsState(
@@ -83,9 +86,9 @@ fun HomeFloatingActions(
             }
         }
 
-        // Compass / My Location Button
+        // Compass Button (resets map orientation to north)
         Surface(
-            onClick = onLocationClick,
+            onClick = onCompassClick,
             shape = CircleShape,
             color = Color.White,
             shadowElevation = 6.dp,
@@ -97,7 +100,7 @@ fun HomeFloatingActions(
             ) {
                 Icon(
                     painter = painterResource(id = R.drawable.ic_compass),
-                    contentDescription = "Compass / Location",
+                    contentDescription = "Reset north",
                     tint = PrimaryTeal,
                     modifier = Modifier.size(24.dp),
                 )

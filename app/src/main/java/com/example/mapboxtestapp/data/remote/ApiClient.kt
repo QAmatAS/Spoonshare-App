@@ -30,4 +30,6 @@ object ApiClient {
         .build()
 
     val authApi: AuthApi by lazy { retrofit.create(AuthApi::class.java) }
+
+    val foodApi: FoodApi by lazy { retrofit.create(FoodApi::class.java) }
 }

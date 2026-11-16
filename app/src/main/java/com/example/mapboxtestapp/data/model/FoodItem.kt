@@ -10,6 +10,9 @@ data class FoodTag(
 
 /**
  * Data model representing an available food item listing.
+ *
+ * @property latitude Map pin latitude; `null` when the listing has no coordinate.
+ * @property longitude Map pin longitude; `null` when the listing has no coordinate.
  */
 data class FoodItem(
     val id: String,
@@ -30,4 +33,6 @@ data class FoodItem(
     val expiryText: String = "Batas konsumsi: 9 Nov 2026, 03.00 WIB",
     val googleMapsUrl: String = "https://maps.google.com/?q=-7.9521,112.6142",
     val whatsappNumber: String = "6281234567890",
+    val latitude: Double? = null,
+    val longitude: Double? = null,
 )

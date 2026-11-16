@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -23,6 +24,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -34,6 +36,11 @@ import androidx.compose.ui.unit.dp
  * The sheet only renders the drag handle and the header; pass whatever content
  * it should host (for example [FoodListingList]) through [content].
  *
+ * Expansion state is hoisted so callers can open the sheet programmatically
+ * (e.g. when a map pin is tapped).
+ *
+ * @param expanded Whether the sheet is snapped to the expanded position.
+ * @param onExpandedChange Called with the requested state after a drag ends.
  * @param modifier Custom modifier for the surface container.
  * @param title Header title text.
  * @param subtitle Subtitle description text.
@@ -42,6 +49,8 @@ import androidx.compose.ui.unit.dp
  */
 @Composable
 fun HomeBottomSheet(
+    expanded: Boolean,
+    onExpandedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     title: String = "Makanan tersedia",
     subtitle: String = "3 listing di sekitar Malang",
@@ -49,13 +58,18 @@ fun HomeBottomSheet(
     content: @Composable ColumnScope.() -> Unit = {},
 ) {
     val density = LocalDensity.current
-    val maxDragPx = with(density) { 480.dp.toPx() } // Maximum drag translation distance
+    // Peek height kept visible when collapsed (drag handle, title and subtitle).
+    val peekHeightPx = with(density) { PEEK_HEIGHT_DP.dp.toPx() }
 
     var isDragging by remember { mutableStateOf(false) }
-    var isExpanded by remember { mutableStateOf(true) }
     var currentDragPx by remember { mutableFloatStateOf(0f) }
+    var sheetHeightPx by remember { mutableFloatStateOf(0f) }
 
-    val targetOffsetPx = if (isExpanded) 0f else maxDragPx
+    // Collapse travel depends on the measured content height so the header always
+    // stays on screen, even when the sheet hosts a short loading/error state.
+    val maxDragPx = (sheetHeightPx - peekHeightPx).coerceAtLeast(0f)
+
+    val targetOffsetPx = if (expanded) 0f else maxDragPx
 
     val animatedOffsetPx by animateFloatAsState(
         targetValue = targetOffsetPx,
@@ -67,12 +81,20 @@ fun HomeBottomSheet(
     val effectiveOffsetPx = if (isDragging) currentDragPx else animatedOffsetPx
 
     // Normalized fraction (0f = fully expanded, 1f = collapsed)
-    val offsetFraction = (effectiveOffsetPx / maxDragPx).coerceIn(0f, 1f)
-    onDragOffsetFractionChanged(offsetFraction)
+    val offsetFraction = if (maxDragPx > 0f) {
+        (effectiveOffsetPx / maxDragPx).coerceIn(0f, 1f)
+    } else {
+        if (expanded) 0f else 1f
+    }
+
+    // Report after composition: writing parent state mid-composition would make
+    // HomeScreen recompose during its own layout pass.
+    SideEffect { onDragOffsetFractionChanged(offsetFraction) }
 
     Surface(
         modifier = modifier
             .fillMaxWidth()
+            .onSizeChanged { sheetHeightPx = it.height.toFloat() }
             .offset { IntOffset(0, effectiveOffsetPx.toInt()) },
         shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
         color = Color.White,
@@ -90,11 +112,11 @@ fun HomeBottomSheet(
                 subtitle = subtitle,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .pointerInput(Unit) {
+                    .pointerInput(expanded, maxDragPx) {
                         detectVerticalDragGestures(
                             onDragStart = {
                                 isDragging = true
-                                currentDragPx = if (isExpanded) 0f else maxDragPx
+                                currentDragPx = if (expanded) 0f else maxDragPx
                             },
                             onVerticalDrag = { change, dragAmount ->
                                 change.consume()
@@ -102,11 +124,11 @@ fun HomeBottomSheet(
                             },
                             onDragEnd = {
                                 isDragging = false
-                                isExpanded = currentDragPx < maxDragPx / 2f
+                                onExpandedChange(currentDragPx < maxDragPx / 2f)
                             },
                             onDragCancel = {
                                 isDragging = false
-                                isExpanded = currentDragPx < maxDragPx / 2f
+                                onExpandedChange(currentDragPx < maxDragPx / 2f)
                             },
                         )
                     },
@@ -119,3 +141,9 @@ fun HomeBottomSheet(
         }
     }
 }
+
+/**
+ * Height (dp) left visible when the sheet is collapsed: drag handle, title and
+ * subtitle stay on screen, so the sheet can always be dragged back up.
+ */
+private const val PEEK_HEIGHT_DP = 140

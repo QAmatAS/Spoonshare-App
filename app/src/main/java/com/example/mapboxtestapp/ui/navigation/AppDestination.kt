@@ -10,4 +10,6 @@ package com.example.mapboxtestapp.ui.navigation
 sealed class AppDestination(val route: String) {
     data object Welcome : AppDestination("welcome")
     data object Login : AppDestination("login")
+    data object SignUp : AppDestination("sign_up")
+    data object Home : AppDestination("home")
 }

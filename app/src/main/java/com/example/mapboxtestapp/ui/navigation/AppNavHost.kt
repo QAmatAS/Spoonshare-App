@@ -6,7 +6,9 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.example.mapboxtestapp.ui.screen.HomeScreen
 import com.example.mapboxtestapp.ui.screen.LoginScreen
+import com.example.mapboxtestapp.ui.screen.SignUpScreen
 import com.example.mapboxtestapp.ui.screen.WelcomeScreen
 
 /**
@@ -33,16 +35,46 @@ fun AppNavHost(
         composable(AppDestination.Welcome.route) {
             WelcomeScreen(
                 onLoginClick = { navController.navigateTo(AppDestination.Login) },
-                onSignUpClick = { /* TODO: navigate to sign up */ },
-                onSocialLoginClick = { /* TODO: handle social login */ },
+                onSignUpClick = { navController.navigateTo(AppDestination.SignUp) },
+                onSocialLoginClick = {
+                    navController.navigate(AppDestination.Home.route) {
+                        popUpTo(AppDestination.Welcome.route) { inclusive = true }
+                        launchSingleTop = true
+                    }
+                },
             )
         }
 
         composable(AppDestination.Login.route) {
             LoginScreen(
-                onLoginClick = { _, _ -> /* TODO: authenticate */ },
-                onSocialLoginClick = { /* TODO: handle social login */ },
+                onLoginSuccess = {
+                    navController.navigate(AppDestination.Home.route) {
+                        popUpTo(AppDestination.Welcome.route) { inclusive = true }
+                        launchSingleTop = true
+                    }
+                },
+                onSocialLoginClick = {
+                    navController.navigate(AppDestination.Home.route) {
+                        popUpTo(AppDestination.Welcome.route) { inclusive = true }
+                        launchSingleTop = true
+                    }
+                },
             )
+        }
+
+        composable(AppDestination.SignUp.route) {
+            SignUpScreen(
+                onSignUpSuccess = {
+                    navController.navigate(AppDestination.Home.route) {
+                        popUpTo(AppDestination.Welcome.route) { inclusive = true }
+                        launchSingleTop = true
+                    }
+                },
+            )
+        }
+
+        composable(AppDestination.Home.route) {
+            HomeScreen()
         }
     }
 }

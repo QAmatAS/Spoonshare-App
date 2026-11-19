@@ -68,6 +68,13 @@ fun BottomNavigationBar(
                 isSelected = selectedTab == 2,
                 onClick = { onTabSelected(2) },
             )
+
+            BottomNavItem(
+                iconRes = R.drawable.ic_contribute,
+                label = "Join",
+                isSelected = selectedTab == 3,
+                onClick = { onTabSelected(3) },
+            )
         }
     }
 }
@@ -89,7 +96,7 @@ private fun BottomNavItem(
         modifier = Modifier
             .clip(RoundedCornerShape(12.dp))
             .clickable { onClick() }
-            .padding(horizontal = 16.dp, vertical = 4.dp),
+            .padding(horizontal = 10.dp, vertical = 4.dp),
     ) {
         Icon(
             painter = painterResource(id = iconRes),

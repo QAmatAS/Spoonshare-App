@@ -7,6 +7,7 @@ plugins {
 //   ./gradlew assembleDebug -PapiBaseUrl=http://10.0.2.2:3000
 val apiBaseUrl: String =
     (providers.gradleProperty("apiBaseUrl").orNull ?: "http://192.168.1.106:3000").trimEnd('/') + "/"
+//    (providers.gradleProperty("apiBaseUrl").orNull ?: "https://tame-pears-grin.loca.lt").trimEnd('/') + "/"
 
 android {
     namespace = "com.example.mapboxtestapp"

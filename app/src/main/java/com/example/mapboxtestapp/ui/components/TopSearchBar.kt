@@ -1,5 +1,6 @@
 package com.example.mapboxtestapp.ui.components
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -28,12 +29,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import coil.compose.AsyncImage
 import com.example.mapboxtestapp.R
 import com.example.mapboxtestapp.ui.theme.TextDark
 
 /**
  * Floating search bar shown at the top of the Home screen.
+ *
+ * The text is not sent to the backend: the Home screen filters the listings it
+ * already loaded, so typing only narrows the pins and the sheet list.
  *
  * @param searchQuery Current search text.
  * @param onSearchQueryChange Callback when the search text changes.
@@ -99,11 +102,9 @@ fun TopSearchBar(
             Spacer(modifier = Modifier.width(8.dp))
 
             // User Profile Avatar
-            AsyncImage(
-                model = "https://i.pravatar.cc/150?img=47",
+            Image(
+                painter = painterResource(id = R.drawable.jiwonaa),
                 contentDescription = "Profile Avatar",
-                fallback = painterResource(id = R.drawable.login_image),
-                error = painterResource(id = R.drawable.login_image),
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
                     .size(42.dp)

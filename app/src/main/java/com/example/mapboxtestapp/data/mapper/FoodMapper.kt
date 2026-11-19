@@ -3,6 +3,7 @@ package com.example.mapboxtestapp.data.mapper
 import com.example.mapboxtestapp.data.model.FoodItem
 import com.example.mapboxtestapp.data.model.FoodTag
 import com.example.mapboxtestapp.data.remote.dto.FoodListingDto
+import com.example.mapboxtestapp.data.remote.resolveApiUrl
 import java.text.SimpleDateFormat
 import java.util.Locale
 import java.util.TimeZone
@@ -18,6 +19,8 @@ private const val VERIFICATION_APPROVED = "approved"
  * listing cannot take down the whole list.
  *
  * Listings with [FoodItem.latitude]/[FoodItem.longitude] are rendered as map pins.
+ * Relative `photo_urls` entries are expanded against `BuildConfig.API_BASE_URL` so the
+ * image is downloaded from the same backend that served the listing.
  */
 fun FoodListingDto.toFoodItem(): FoodItem? {
     val id = foodId ?: return null
@@ -36,7 +39,7 @@ fun FoodListingDto.toFoodItem(): FoodItem? {
         location = place?.locationName.orEmpty(),
         tags = details.dietaryTags.orEmpty().map { FoodTag(it, isPrimary = true) } +
             FoodTag(statusLabel(status), isPrimary = false),
-        imageUrl = details.photoUrls?.firstOrNull(),
+        imageUrl = resolveApiUrl(details.photoUrls?.firstOrNull()),
         description = details.description.orEmpty(),
         address = place?.addressText.orEmpty(),
         coordinates = if (latitude != null && longitude != null) {

@@ -11,6 +11,8 @@ data class FoodTag(
 /**
  * Data model representing an available food item listing.
  *
+ * @property imageUrl Absolute URL of the listing photo, already resolved against the API
+ *   base URL by the mapper; `null` when the listing has no photo.
  * @property latitude Map pin latitude; `null` when the listing has no coordinate.
  * @property longitude Map pin longitude; `null` when the listing has no coordinate.
  */

@@ -8,6 +8,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.example.mapboxtestapp.ui.screen.HomeScreen
 import com.example.mapboxtestapp.ui.screen.LoginScreen
+import com.example.mapboxtestapp.ui.screen.ProfileScreen
 import com.example.mapboxtestapp.ui.screen.SignUpScreen
 import com.example.mapboxtestapp.ui.screen.WelcomeScreen
 
@@ -74,7 +75,21 @@ fun AppNavHost(
         }
 
         composable(AppDestination.Home.route) {
-            HomeScreen()
+            HomeScreen(
+                onProfileClick = {
+                    navController.navigateTo(AppDestination.Profile)
+                },
+            )
+        }
+
+        composable(AppDestination.Profile.route) {
+            ProfileScreen(
+                onLogOutClick = {
+                    navController.navigate(AppDestination.Welcome.route) {
+                        popUpTo(0) { inclusive = true }
+                    }
+                },
+            )
         }
     }
 }

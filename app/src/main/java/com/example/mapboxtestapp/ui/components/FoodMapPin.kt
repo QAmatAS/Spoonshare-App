@@ -2,6 +2,7 @@ package com.example.mapboxtestapp.ui.components
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.sp
 import com.example.mapboxtestapp.data.model.FoodItem
 import com.example.mapboxtestapp.ui.theme.PrimaryTeal
 import com.mapbox.geojson.Point
@@ -28,6 +29,7 @@ fun FoodMapPin(
     val longitude = foodItem.longitude ?: return
 
     Marker(
+        text = foodItem.title,
         point = Point.fromLngLat(longitude, latitude),
         color = PrimaryTeal,
         innerColor = Color.White,

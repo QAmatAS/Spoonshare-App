@@ -1,5 +1,6 @@
 package com.example.mapboxtestapp.data.mapper
 
+import com.example.mapboxtestapp.BuildConfig
 import com.example.mapboxtestapp.data.remote.dto.FoodListingDto
 import com.example.mapboxtestapp.data.remote.dto.FoodListResponse
 import com.google.gson.Gson
@@ -84,6 +85,22 @@ class FoodMapperTest {
         val tagTexts = item.tags.map { it.text }
         assertTrue(tagTexts.containsAll(listOf("Halal", "Pedas", "Tersedia")))
         assertTrue(item.statusTags.map { it.text }.containsAll(listOf("Tersedia", "Terverifikasi")))
+    }
+
+    @Test
+    fun `relative photo path is resolved against the api base url`() {
+        val dto = Gson().fromJson(
+            json.replace(
+                "https://picsum.photos/seed/food_demo01/800/600",
+                "/uploads/food/food_demo01.jpg",
+            ),
+            FoodListingDto::class.java,
+        )
+
+        assertEquals(
+            BuildConfig.API_BASE_URL.trimEnd('/') + "/uploads/food/food_demo01.jpg",
+            requireNotNull(dto.toFoodItem()).imageUrl,
+        )
     }
 
     @Test

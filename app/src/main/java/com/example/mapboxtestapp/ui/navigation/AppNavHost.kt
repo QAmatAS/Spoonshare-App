@@ -6,6 +6,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.example.mapboxtestapp.di.AppContainer
 import com.example.mapboxtestapp.ui.screen.HomeScreen
 import com.example.mapboxtestapp.ui.screen.LoginScreen
 import com.example.mapboxtestapp.ui.screen.ProfileScreen
@@ -85,9 +86,9 @@ fun AppNavHost(
         composable(AppDestination.Profile.route) {
             ProfileScreen(
                 onLogOutClick = {
-                    navController.navigate(AppDestination.Welcome.route) {
-                        popUpTo(0) { inclusive = true }
-                    }
+                    // Clearing the session flips AppRoot back to the guest graph, so the
+                    // whole stack (Home + Profile) is discarded instead of popped.
+                    AppContainer.sessionRepository.logout()
                 },
             )
         }

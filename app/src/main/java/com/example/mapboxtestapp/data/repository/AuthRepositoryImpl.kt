@@ -13,8 +13,12 @@ import java.io.IOException
 /**
  * [AuthRepository] backed by the real REST API at BuildConfig.API_BASE_URL.
  *
- * - `login`    -> POST /api/login
- * - `register` -> POST /api/users
+ * - `login`           -> POST /api/login
+ * - `register`        -> POST /api/register
+ * - `getCurrentUser`  -> GET /api/me
+ *
+ * Registration does not return a token: the backend only issues one from `/api/login`,
+ * so the session layer logs in right after a successful sign-up.
  */
 class AuthRepositoryImpl(
     private val api: AuthApi = ApiClient.authApi,
@@ -54,6 +58,17 @@ class AuthRepositoryImpl(
             )
         }
 
+    override suspend fun getCurrentUser(): AuthResult =
+        runAuthRequest {
+            val response = api.me()
+
+            AuthResult.Success(
+                user = requireNotNull(response.data?.toUser()) {
+                    "Respons server tidak berisi data pengguna"
+                }
+            )
+        }
+
     /**
      * Runs [request] and converts any network/HTTP failure into [AuthResult.Error]
      * so the ViewModel never has to deal with exceptions.
@@ -62,10 +77,10 @@ class AuthRepositoryImpl(
         try {
             request()
         } catch (e: HttpException) {
-            AuthResult.Error(e.toReadableMessage())
+            AuthResult.Error(e.toReadableMessage(), e.code())
         } catch (e: IOException) {
             AuthResult.Error(
-                "Tidak dapat terhubung ke server. Periksa koneksi Wi-Fi dan pastikan backend berjalan."
+                "Tidak dapat terhubung ke server. Periksa koneksi internet lalu coba lagi."
             )
         } catch (e: Exception) {
             AuthResult.Error(e.message ?: "Terjadi kesalahan tak terduga")
@@ -91,13 +106,25 @@ class AuthRepositoryImpl(
     }
 
     private fun ApiUser.toUser(): User? {
-        val userId = id ?: return null
-        val userEmail = email ?: return null
+        val accountId = id ?: return null
+        val accountEmail = email ?: return null
+        val info = personalInfo
+        val stats = stats
+        val accountName = name.orEmpty()
 
         return User(
-            id = userId,
-            name = name.orEmpty(),
-            email = userEmail,
+            id = accountId,
+            name = accountName,
+            email = accountEmail,
+            userId = userId.orEmpty(),
+            role = role ?: User.ROLE_CONTRIBUTOR,
+            displayName = info?.displayName?.takeIf { it.isNotBlank() } ?: accountName,
+            avatarUrl = info?.avatarUrl.orEmpty(),
+            bio = info?.bio.orEmpty(),
+            phone = info?.phone.orEmpty(),
+            totalSubmitted = stats?.totalSharedSubmitted ?: 0,
+            totalApproved = stats?.totalSharedApproved ?: 0,
+            rating = stats?.rating ?: 0.0,
             createdAt = createdAt,
             updatedAt = updatedAt,
         )

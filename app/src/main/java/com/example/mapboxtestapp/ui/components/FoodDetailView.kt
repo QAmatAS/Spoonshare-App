@@ -82,6 +82,47 @@ fun FoodDetailView(
             color = Color(0xFF757575),
         )
 
+        // Contributor name, available once the detail endpoint has been fetched.
+        foodItem.contributorName?.takeIf { it.isNotBlank() }?.let { name ->
+            Spacer(modifier = Modifier.height(2.dp))
+            Text(
+                text = "Dibagikan oleh $name",
+                fontSize = 13.sp,
+                color = Color(0xFF888888),
+            )
+        }
+
+        // Offline write status, so the owner knows whether the server has accepted it.
+        if (foodItem.hasPendingSync) {
+            Spacer(modifier = Modifier.height(10.dp))
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(10.dp),
+                color = if (foodItem.isSyncFailed) Color(0xFFFDECEA) else Color(0xFFFFF4E5),
+            ) {
+                Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
+                    Text(
+                        text = if (foodItem.isSyncFailed) {
+                            "Gagal sinkron"
+                        } else {
+                            "Menunggu sinkron"
+                        },
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = if (foodItem.isSyncFailed) Color(0xFFB3261E) else Color(0xFF9A6700),
+                    )
+                    foodItem.syncError?.takeIf { it.isNotBlank() }?.let { message ->
+                        Spacer(modifier = Modifier.height(2.dp))
+                        Text(
+                            text = message,
+                            fontSize = 12.sp,
+                            color = Color(0xFF8C1D18),
+                        )
+                    }
+                }
+            }
+        }
+
         Spacer(modifier = Modifier.height(10.dp))
 
         // Primary Tags Row
@@ -185,6 +226,32 @@ fun FoodDetailView(
             }
         }
 
+        // Owner-facing rejection reason from the admin verification workflow.
+        foodItem.rejectionReason?.takeIf { it.isNotBlank() }?.let { reason ->
+            Spacer(modifier = Modifier.height(12.dp))
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(12.dp),
+                color = Color(0xFFFFF1F1),
+                border = BorderStroke(1.dp, Color(0xFFF5C2C7)),
+            ) {
+                Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
+                    Text(
+                        text = "Ditolak admin",
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color(0xFFB3261E),
+                    )
+                    Spacer(modifier = Modifier.height(2.dp))
+                    Text(
+                        text = reason,
+                        fontSize = 13.sp,
+                        color = Color(0xFF8C1D18),
+                    )
+                }
+            }
+        }
+
         Spacer(modifier = Modifier.height(12.dp))
 
         // Expiry Badge
@@ -204,67 +271,84 @@ fun FoodDetailView(
 
         Spacer(modifier = Modifier.height(20.dp))
 
-        // Action Buttons Row (Google Maps & WhatsApp)
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            // Google Maps Button
-            Button(
-                onClick = {
-                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(foodItem.googleMapsUrl))
-                    context.startActivity(intent)
-                },
-                modifier = Modifier
-                    .weight(1f)
-                    .height(48.dp),
-                shape = RoundedCornerShape(50),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = PrimaryTeal,
-                    contentColor = Color.White,
-                ),
-                elevation = ButtonDefaults.buttonElevation(0.dp, 0.dp),
-            ) {
-                Text(
-                    text = "Buka di Google Maps",
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.SemiBold,
-                )
-            }
+        // Action Buttons Row. WhatsApp only appears when the detail endpoint returned a
+        // contributor phone; a blank Maps URL hides that button too.
+        val whatsappNumber = foodItem.whatsappNumber.filter { it.isDigit() }
+        val hasWhatsApp = whatsappNumber.isNotBlank()
+        val hasMaps = foodItem.googleMapsUrl.isNotBlank()
 
-            // WhatsApp Button
-            Button(
-                onClick = {
-                    val url = "https://api.whatsapp.com/send?phone=${foodItem.whatsappNumber}"
-                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
-                    context.startActivity(intent)
-                },
-                modifier = Modifier
-                    .weight(1f)
-                    .height(48.dp),
-                shape = RoundedCornerShape(50),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFF25D366),
-                    contentColor = Color.White,
-                ),
-                elevation = ButtonDefaults.buttonElevation(0.dp, 0.dp),
+        if (hasWhatsApp || hasMaps) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.Center,
-                ) {
-                    Icon(
-                        painter = painterResource(id = R.drawable.ic_whatsapp),
-                        contentDescription = "WhatsApp",
-                        tint = Color.White,
-                        modifier = Modifier.size(18.dp),
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(
-                        text = "WhatsApp",
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.SemiBold,
-                    )
+                if (hasMaps) {
+                    Button(
+                        onClick = {
+                            runCatching {
+                                context.startActivity(
+                                    Intent(Intent.ACTION_VIEW, Uri.parse(foodItem.googleMapsUrl))
+                                )
+                            }
+                        },
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(48.dp),
+                        shape = RoundedCornerShape(50),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = PrimaryTeal,
+                            contentColor = Color.White,
+                        ),
+                        elevation = ButtonDefaults.buttonElevation(0.dp, 0.dp),
+                    ) {
+                        Text(
+                            text = "Buka di Google Maps",
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                    }
+                }
+
+                if (hasWhatsApp) {
+                    Button(
+                        onClick = {
+                            runCatching {
+                                context.startActivity(
+                                    Intent(
+                                        Intent.ACTION_VIEW,
+                                        Uri.parse("https://api.whatsapp.com/send?phone=$whatsappNumber"),
+                                    )
+                                )
+                            }
+                        },
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(48.dp),
+                        shape = RoundedCornerShape(50),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Color(0xFF25D366),
+                            contentColor = Color.White,
+                        ),
+                        elevation = ButtonDefaults.buttonElevation(0.dp, 0.dp),
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.Center,
+                        ) {
+                            Icon(
+                                painter = painterResource(id = R.drawable.ic_whatsapp),
+                                contentDescription = "WhatsApp",
+                                tint = Color.White,
+                                modifier = Modifier.size(18.dp),
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(
+                                text = "WhatsApp",
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.SemiBold,
+                            )
+                        }
+                    }
                 }
             }
         }

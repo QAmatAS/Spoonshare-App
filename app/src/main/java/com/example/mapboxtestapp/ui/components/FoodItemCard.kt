@@ -148,9 +148,47 @@ fun FoodItemCard(
                     foodItem.tags.forEach { tag ->
                         TagChip(tag = tag)
                     }
+
+                    if (foodItem.hasPendingSync) {
+                        SyncBadge(
+                            text = if (foodItem.isSyncFailed) {
+                                "Gagal sinkron"
+                            } else {
+                                "Menunggu sinkron"
+                            },
+                            isError = foodItem.isSyncFailed,
+                        )
+                    }
                 }
             }
         }
+    }
+}
+
+/**
+ * Small chip telling the owner that a queued write has not reached the server yet.
+ */
+@Composable
+private fun SyncBadge(
+    text: String,
+    isError: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val background = if (isError) Color(0xFFFDECEA) else Color(0xFFFFF4E5)
+    val foreground = if (isError) Color(0xFFB3261E) else Color(0xFF9A6700)
+
+    Box(
+        modifier = modifier
+            .clip(RoundedCornerShape(6.dp))
+            .background(background)
+            .padding(horizontal = 8.dp, vertical = 3.dp),
+    ) {
+        Text(
+            text = text,
+            color = foreground,
+            fontSize = 11.sp,
+            fontWeight = FontWeight.SemiBold,
+        )
     }
 }
 
@@ -161,8 +199,7 @@ fun FoodItemCard(
 private fun TagChip(
     tag: FoodTag,
     modifier: Modifier = Modifier,
-) {
-    val backgroundColor = if (tag.isPrimary) Color(0xFFE0F2F1) else Color(0xFFF2F4F7)
+) {    val backgroundColor = if (tag.isPrimary) Color(0xFFE0F2F1) else Color(0xFFF2F4F7)
     val textColor = if (tag.isPrimary) PrimaryTeal else Color(0xFF616161)
 
     Box(

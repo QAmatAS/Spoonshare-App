@@ -1,5 +1,7 @@
 package com.example.mapboxtestapp.ui.screen
 
+import android.content.Context
+import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.ContentTransform
@@ -13,19 +15,26 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -33,6 +42,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -60,8 +70,12 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.mapboxtestapp.data.mapper.parseIsoUtc
 import com.example.mapboxtestapp.data.model.FoodItem
+import com.example.mapboxtestapp.data.model.OwnedListingsSummary
+import com.example.mapboxtestapp.data.repository.FoodSyncResult
 import com.example.mapboxtestapp.ui.components.BottomNavigationBar
 import com.example.mapboxtestapp.ui.components.FoodDetailView
 import com.example.mapboxtestapp.ui.components.FoodListingFormBottomSheet
@@ -69,8 +83,10 @@ import com.example.mapboxtestapp.ui.components.FoodListingList
 import com.example.mapboxtestapp.ui.components.FoodMapPin
 import com.example.mapboxtestapp.ui.components.HomeBottomSheet
 import com.example.mapboxtestapp.ui.components.HomeFloatingActions
+import com.example.mapboxtestapp.ui.components.ListingFormSeed
 import com.example.mapboxtestapp.ui.components.MapBoxView
 import com.example.mapboxtestapp.ui.components.NgoFormBottomSheet
+import com.example.mapboxtestapp.ui.components.OwnerListingCard
 import com.example.mapboxtestapp.ui.components.TopSearchBar
 import com.example.mapboxtestapp.ui.theme.PrimaryTeal
 import com.example.mapboxtestapp.ui.viewmodel.HomeViewModel
@@ -148,22 +164,27 @@ fun HomeScreen(
     onFoodItemClick: (FoodItem) -> Unit = {},
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val context = LocalContext.current
 
-    var searchQuery by remember { mutableStateOf("") }
     var selectedTab by remember { mutableIntStateOf(TAB_EXPLORE) }
     var sheetOffsetFraction by remember { mutableFloatStateOf(0f) } // 0f = expanded, 1f = collapsed
-    var selectedFoodItem by remember { mutableStateOf<FoodItem?>(null) }
+    var editingListingId by remember { mutableStateOf<String?>(null) }
     // Start collapsed (Explore) so the map and its pins are visible.
     var isSheetExpanded by remember { mutableStateOf(false) }
 
     val foodList = uiState.listings
+    // Search is applied locally over the whole cached feed; the ViewModel also asks the
+    // backend for a text search in the background (no new screen-level state).
+    val searchQuery = uiState.searchQuery
+    val exploreListings = uiState.exploreListings
+    val filteredListings = uiState.filteredListings
+    val isSearching = uiState.isSearching
+    // Resolved from the cache, so a detail refresh (contact/verification) updates live.
+    val selectedFoodItem = uiState.selectedFoodItem
 
-    // Client-side search: the API result is filtered locally, so typing in the search
-    // bar never issues a new request. Blank query -> everything matches.
-    val filteredListings = remember(foodList, searchQuery) {
-        foodList.filter { it.matchesQuery(searchQuery) }
-    }
-    val isSearching = searchQuery.isNotBlank()
+    // Pins stay visible for the list/detail sheet; only the full-height Contribute and
+    // Join forms cover the map completely.
+    val showPins = selectedTab != TAB_CONTRIBUTE && selectedTab != TAB_JOIN
 
     // Only listings with coordinates get a map pin.
     val pinnedListings = remember(filteredListings) {
@@ -222,7 +243,7 @@ fun HomeScreen(
     // Intercept back button when a food item detail is opened
     if (selectedFoodItem != null) {
         BackHandler {
-            selectedFoodItem = null
+            viewModel.clearSelection()
         }
     }
 
@@ -235,13 +256,12 @@ fun HomeScreen(
             mapViewportState = mapViewportState,
         ) {
             // LAYER 1b: Food pins. Tapping one opens its detail in the sheet.
-            // Hidden while the sheet covers the map so pins cannot float over it.
-            if (!isSheetExpanded) {
+            if (showPins) {
                 pinnedListings.forEach { food ->
                     FoodMapPin(
                         foodItem = food,
                         onClick = {
-                            selectedFoodItem = food
+                            viewModel.selectFoodItem(food)
                             isSheetExpanded = true
                             selectedTab = TAB_EXPLORE
                             onFoodItemClick(food)
@@ -254,7 +274,7 @@ fun HomeScreen(
         // FLOATING CONTROLS: Top Search Bar (Stacked under the Bottom Sheet layer)
         TopSearchBar(
             searchQuery = searchQuery,
-            onSearchQueryChange = { searchQuery = it },
+            onSearchQueryChange = viewModel::onSearchQueryChange,
             onProfileClick = onProfileClick,
             modifier = Modifier
                 .align(Alignment.TopCenter)
@@ -270,6 +290,11 @@ fun HomeScreen(
             if (selectedTab == TAB_DONATIONS || selectedTab == TAB_CONTRIBUTE || selectedTab == TAB_JOIN) {
                 isSheetExpanded = true
             }
+
+            // Owner listings live behind an authenticated endpoint; refresh when opened.
+            if (selectedTab == TAB_DONATIONS) {
+                viewModel.refreshMyListings()
+            }
         }
 
         AnimatedContent(
@@ -281,6 +306,8 @@ fun HomeScreen(
         ) { targetTab ->
             when (targetTab) {
                 TAB_CONTRIBUTE -> {
+                    val cameraCenter = mapViewportState.cameraState?.center
+
                     FoodListingFormBottomSheet(
                         expanded = isSheetExpanded,
                         onExpandedChange = { expanded ->
@@ -289,9 +316,25 @@ fun HomeScreen(
                                 selectedTab = TAB_EXPLORE
                             }
                         },
-                        onSubmit = { _, _, _, _ ->
-                            isSheetExpanded = true
-                            selectedTab = TAB_EXPLORE
+                        latitude = cameraCenter?.latitude() ?: INITIAL_LATITUDE,
+                        longitude = cameraCenter?.longitude() ?: INITIAL_LONGITUDE,
+                        onSubmit = { draft ->
+                            viewModel.createListing(draft) { result ->
+                                when (result) {
+                                    is FoodSyncResult.Success -> {
+                                        // The new listing is already in Room; show it on the map
+                                        // and in the list while the upload finishes.
+                                        selectedTab = TAB_EXPLORE
+                                        isSheetExpanded = true
+                                    }
+
+                                    is FoodSyncResult.Error -> Toast.makeText(
+                                        context,
+                                        result.message,
+                                        Toast.LENGTH_LONG,
+                                    ).show()
+                                }
+                            }
                         },
                         modifier = Modifier
                             .fillMaxWidth()
@@ -336,9 +379,9 @@ fun HomeScreen(
                             selectedFoodItem != null -> ""
                             isDonationsTab -> "Your shared items"
                             uiState.isLoading -> "Memuat listing…"
-                            errorMessage != null -> "Gagal memuat listing"
+                            errorMessage != null && exploreListings.isEmpty() -> "Gagal memuat listing"
                             isSearching -> searchResultSubtitle(filteredListings.size, searchQuery)
-                            else -> "${foodList.size} listing di sekitar Malang"
+                            else -> "${exploreListings.size} listing di sekitar Malang"
                         },
                         onDragOffsetFractionChanged = { sheetOffsetFraction = it },
                         modifier = Modifier
@@ -346,28 +389,57 @@ fun HomeScreen(
                             .padding(bottom = 68.dp),
                     ) {
                         AnimatedContent(
-                            targetState = Pair(selectedFoodItem, isDonationsTab),
+                            targetState = Pair(uiState.selectedFoodId, isDonationsTab),
                             transitionSpec = {
                                 fadeIn(animationSpec = SHEET_ENTER_SPEC)
                                     .togetherWith(fadeOut(animationSpec = tween(durationMillis = 150)))
                             },
                             label = "HomeBottomSheetContentAnimation",
-                        ) { (item, isDonations) ->
+                        ) { (selectedId, isDonations) ->
+                            // Resolve the row from the cache so a detail refresh (contact,
+                            // verification) updates the open sheet in place.
+                            val detailItem =
+                                selectedId?.let { id -> foodList.firstOrNull { it.id == id } }
+
                             when {
-                                item != null -> FoodDetailView(
-                                    foodItem = item,
+                                detailItem != null -> FoodDetailView(
+                                    foodItem = detailItem,
                                 )
 
-                                isDonations -> ActiveListingSheetContent(
+                                isDonations -> DonationsSheetContent(
+                                    listings = uiState.ownedListings,
+                                    summary = uiState.ownedCounts,
+                                    errorMessage = uiState.myListingsError,
+                                    onRefresh = viewModel::refreshMyListings,
                                     onCreateListingClick = {
                                         selectedTab = TAB_CONTRIBUTE
                                         isSheetExpanded = true
                                     },
+                                    onOpen = { food ->
+                                        viewModel.selectFoodItem(food)
+                                        isSheetExpanded = true
+                                        onFoodItemClick(food)
+                                    },
+                                    onSetStatus = { food, status ->
+                                        viewModel.setListingStatus(food.id, status) { result ->
+                                            toastError(context, result)
+                                        }
+                                    },
+                                    onEdit = { food -> editingListingId = food.id },
+                                    onDelete = { food ->
+                                        viewModel.removeListing(food.id) { result ->
+                                            toastError(context, result)
+                                            if (result is FoodSyncResult.Success) {
+                                                viewModel.clearSelection()
+                                            }
+                                        }
+                                    },
+                                    onRetry = { food -> viewModel.retrySync(food.id) },
                                 )
 
                                 uiState.isLoading -> SheetLoadingState()
 
-                                errorMessage != null -> SheetErrorState(
+                                errorMessage != null && exploreListings.isEmpty() -> SheetErrorState(
                                     message = errorMessage,
                                     onRetry = viewModel::refresh,
                                 )
@@ -379,7 +451,7 @@ fun HomeScreen(
                                 else -> FoodListingList(
                                     foodItems = filteredListings,
                                     onItemClick = { food ->
-                                        selectedFoodItem = food
+                                        viewModel.selectFoodItem(food)
                                         isSheetExpanded = true
                                         selectedTab = TAB_EXPLORE
                                         onFoodItemClick(food)
@@ -390,6 +462,36 @@ fun HomeScreen(
                     }
                 }
             }
+        }
+
+        // EDIT SHEET: reuses the Contribute form, pre-filled, photos preserved.
+        val editingItem = editingListingId?.let { id -> foodList.firstOrNull { it.id == id } }
+        if (editingItem != null) {
+            FoodListingFormBottomSheet(
+                expanded = true,
+                onExpandedChange = { expanded ->
+                    if (!expanded) editingListingId = null
+                },
+                latitude = editingItem.latitude ?: INITIAL_LATITUDE,
+                longitude = editingItem.longitude ?: INITIAL_LONGITUDE,
+                seed = editingItem.toFormSeed(),
+                showPhotoPicker = false,
+                submitLabel = "Simpan perubahan",
+                onSubmit = { draft ->
+                    viewModel.editListing(editingItem.id, draft) { result ->
+                        if (result is FoodSyncResult.Success) {
+                            editingListingId = null
+                        } else {
+                            toastError(context, result)
+                        }
+                    }
+                },
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+                    .fillMaxHeight(0.85f)
+                    .padding(bottom = 68.dp),
+            )
         }
 
         // FLOATING CONTROLS: Bottom-Right Action Buttons (filter + compass)
@@ -425,28 +527,28 @@ fun HomeScreen(
                     // Explore: expand the sheet to display the list of food listings.
                     TAB_EXPLORE -> {
                         selectedTab = TAB_EXPLORE
-                        selectedFoodItem = null
+                        viewModel.clearSelection()
                         isSheetExpanded = true
                     }
 
                     // Donations: show active listing.
                     TAB_DONATIONS -> {
                         selectedTab = TAB_DONATIONS
-                        selectedFoodItem = null
+                        viewModel.clearSelection()
                         isSheetExpanded = true
                     }
 
                     // Contribute: show the food listing form bottom sheet.
                     TAB_CONTRIBUTE -> {
                         selectedTab = TAB_CONTRIBUTE
-                        selectedFoodItem = null
+                        viewModel.clearSelection()
                         isSheetExpanded = true
                     }
 
                     // Join: show the NGO / Volunteer registration form bottom sheet.
                     TAB_JOIN -> {
                         selectedTab = TAB_JOIN
-                        selectedFoodItem = null
+                        viewModel.clearSelection()
                         isSheetExpanded = true
                     }
 
@@ -558,6 +660,146 @@ private fun ActiveListingSheetContent(
     }
 }
 
+/** Shows the queued-write failure message; success is silent (the badge disappears). */
+private fun toastError(context: Context, result: FoodSyncResult) {
+    if (result is FoodSyncResult.Error) {
+        Toast.makeText(context, result.message, Toast.LENGTH_LONG).show()
+    }
+}
+
+/**
+ * Pre-fills the edit sheet. Expiry is expressed as remaining hours, minimum 1, so saving
+ * only extends it when the owner wants to.
+ */
+private fun FoodItem.toFormSeed(): ListingFormSeed {
+    val remainingHours = expiryTimestamp
+        ?.let(::parseIsoUtc)
+        ?.let { ((it.time - System.currentTimeMillis()) / 3_600_000L).toInt() }
+        ?.coerceAtLeast(1)
+        ?: 24
+
+    return ListingFormSeed(
+        title = title,
+        description = description,
+        category = category,
+        portions = quantityPortions,
+        unit = quantityUnit,
+        locationName = location,
+        address = address,
+        pickupNotes = pickupInstructions,
+        expiryHours = remainingHours,
+    )
+}
+
+/**
+ * Donations tab: the signed-in user's listings with their verification summary and the
+ * owner actions the backend allows (status, edit, delete, retry).
+ */
+@Composable
+private fun DonationsSheetContent(
+    listings: List<FoodItem>,
+    summary: OwnedListingsSummary,
+    errorMessage: String?,
+    onRefresh: () -> Unit,
+    onCreateListingClick: () -> Unit,
+    onOpen: (FoodItem) -> Unit,
+    onSetStatus: (FoodItem, String) -> Unit,
+    onEdit: (FoodItem) -> Unit,
+    onDelete: (FoodItem) -> Unit,
+    onRetry: (FoodItem) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    var pendingDelete by remember { mutableStateOf<FoodItem?>(null) }
+
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(top = 8.dp),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = "Total ${summary.total} • Menunggu ${summary.pending} • " +
+                    "Disetujui ${summary.approved} • Ditolak ${summary.rejected}",
+                fontSize = 12.sp,
+                color = Color(0xFF758584),
+                modifier = Modifier.weight(1f),
+            )
+
+            Text(
+                text = "Muat ulang",
+                fontSize = 12.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = PrimaryTeal,
+                modifier = Modifier
+                    .clickable { onRefresh() }
+                    .padding(6.dp),
+            )
+        }
+
+        errorMessage?.let { message ->
+            Spacer(modifier = Modifier.height(6.dp))
+            Text(
+                text = message,
+                fontSize = 12.sp,
+                color = Color(0xFFB3261E),
+            )
+        }
+
+        Spacer(modifier = Modifier.height(10.dp))
+
+        if (listings.isEmpty()) {
+            ActiveListingSheetContent(onCreateListingClick = onCreateListingClick)
+        } else {
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = 520.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+                contentPadding = PaddingValues(bottom = 16.dp),
+            ) {
+                items(items = listings, key = { it.id }) { item ->
+                    OwnerListingCard(
+                        foodItem = item,
+                        onClick = { onOpen(item) },
+                        onSetStatus = { status -> onSetStatus(item, status) },
+                        onEdit = { onEdit(item) },
+                        onDelete = { pendingDelete = item },
+                        onRetry = { onRetry(item) },
+                    )
+                }
+            }
+        }
+    }
+
+    pendingDelete?.let { item ->
+        AlertDialog(
+            onDismissRequest = { pendingDelete = null },
+            title = { Text(text = "Hapus listing?") },
+            text = {
+                Text(text = "\"${item.title}\" akan dihapus dari daftar dan dari server.")
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        onDelete(item)
+                        pendingDelete = null
+                    },
+                ) {
+                    Text(text = "Hapus", color = Color(0xFFB3261E))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingDelete = null }) {
+                    Text(text = "Batal")
+                }
+            },
+        )
+    }
+}
+
 /** Painter helper for drawing the isometric box icon */
 @Composable
 private fun rememberIsometricBoxPainter(tint: Color): VectorPainter {
@@ -663,29 +905,6 @@ private fun SheetEmptySearchState(
 /** Subtitle for the sheet header while a search is active, e.g. `2 hasil untuk "ayam"`. */
 private fun searchResultSubtitle(count: Int, query: String): String =
     "$count hasil untuk \"${query.trim()}\""
-
-/**
- * Case-insensitive, order-independent match against the fields a user would search by.
- *
- * Every whitespace-separated token from [query] must appear somewhere in the listing, so
- * `"ayam malang"` matches a title containing "Ayam" plus a Malang address. A blank query
- * matches everything.
- */
-private fun FoodItem.matchesQuery(query: String): Boolean {
-    val tokens = query.trim().lowercase().split(' ', '\t', '\n').filter { it.isNotEmpty() }
-    if (tokens.isEmpty()) return true
-
-    val haystack = buildString {
-        append(title).append(' ')
-        append(category).append(' ')
-        append(location).append(' ')
-        append(address).append(' ')
-        append(description).append(' ')
-        tags.forEach { append(it.text).append(' ') }
-    }.lowercase()
-
-    return tokens.all { haystack.contains(it) }
-}
 
 /**
  * Transition used when the selected tab swaps the whole bottom sheet.

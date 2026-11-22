@@ -4,9 +4,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.example.mapboxtestapp.data.model.User
-import com.example.mapboxtestapp.data.repository.AuthRepository
-import com.example.mapboxtestapp.data.repository.AuthRepositoryImpl
 import com.example.mapboxtestapp.data.repository.AuthResult
+import com.example.mapboxtestapp.data.session.SessionRepository
+import com.example.mapboxtestapp.di.AppContainer
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -31,7 +31,7 @@ data class LoginUiState(
  * Talks to the backend through [AuthRepository] (`POST /api/login`).
  */
 class LoginViewModel(
-    private val authRepository: AuthRepository = AuthRepositoryImpl(),
+    private val sessionRepository: SessionRepository = AppContainer.sessionRepository,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(LoginUiState())
@@ -74,7 +74,7 @@ class LoginViewModel(
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }
 
-            when (val result = authRepository.login(currentEmail, currentPassword)) {
+            when (val result = sessionRepository.login(currentEmail, currentPassword)) {
                 is AuthResult.Success -> {
                     _uiState.update {
                         it.copy(
@@ -108,7 +108,7 @@ class LoginViewModel(
         private val EMAIL_REGEX = Regex("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")
 
         fun provideFactory(
-            repository: AuthRepository = AuthRepositoryImpl(),
+            repository: SessionRepository = AppContainer.sessionRepository,
         ): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
             override fun <T : ViewModel> create(modelClass: Class<T>): T {

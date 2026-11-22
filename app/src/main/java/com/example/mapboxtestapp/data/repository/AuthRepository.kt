@@ -12,7 +12,11 @@ sealed interface AuthResult {
         val token: String? = null,
     ) : AuthResult
 
-    data class Error(val message: String) : AuthResult
+    /**
+     * @property code HTTP status when the failure came from the server; `null` for
+     *   network/parse failures. `401` means the stored session is no longer valid.
+     */
+    data class Error(val message: String, val code: Int? = null) : AuthResult
 }
 
 /**
@@ -22,4 +26,7 @@ interface AuthRepository {
     suspend fun login(email: String, password: String): AuthResult
 
     suspend fun register(name: String, email: String, password: String): AuthResult
+
+    /** `GET /api/me` - the signed-in user with role and derived stats. */
+    suspend fun getCurrentUser(): AuthResult
 }

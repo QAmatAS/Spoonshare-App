@@ -3,10 +3,15 @@ package com.example.mapboxtestapp.data.remote.dto
 import com.google.gson.annotations.SerializedName
 
 /**
- * Envelope returned by `GET /api/foods`: `{ "count": 10, "data": [ ... ] }`.
+ * Envelope returned by `GET /api/foods`:
+ * `{ "count": 10, "total": 10, "page": 1, "limit": 20, "hasMore": false, "data": [ ... ] }`.
  */
 data class FoodListResponse(
     @SerializedName("count") val count: Int? = null,
+    @SerializedName("total") val total: Int? = null,
+    @SerializedName("page") val page: Int? = null,
+    @SerializedName("limit") val limit: Int? = null,
+    @SerializedName("hasMore") val hasMore: Boolean? = null,
     @SerializedName("data") val data: List<FoodListingDto>? = null,
 )
 
@@ -21,11 +26,14 @@ data class FoodListingDto(
     @SerializedName("food_id") val foodId: String? = null,
     @SerializedName("contributor_id") val contributorId: String? = null,
     @SerializedName("created_at") val createdAt: String? = null,
+    @SerializedName("updated_at") val updatedAt: String? = null,
     @SerializedName("verification_status") val verificationStatus: String? = null,
     @SerializedName("verification_details") val verificationDetails: VerificationDetailsDto? = null,
     @SerializedName("food_details") val foodDetails: FoodDetailsDto? = null,
     @SerializedName("location") val location: FoodLocationDto? = null,
     @SerializedName("status") val status: String? = null,
+    /** Only present on `GET /api/foods/:id`. */
+    @SerializedName("contributor") val contributor: ContributorDto? = null,
 )
 
 /** Admin review attached to a listing. */
@@ -42,6 +50,8 @@ data class FoodDetailsDto(
     @SerializedName("category") val category: String? = null,
     @SerializedName("dietary_tags") val dietaryTags: List<String>? = null,
     @SerializedName("quantity_portions") val quantityPortions: Int? = null,
+    /** Free string from the backend: `porsi`, `kotak`, `bungkus`, … */
+    @SerializedName("quantity_unit") val quantityUnit: String? = null,
     @SerializedName("expiry_timestamp") val expiryTimestamp: String? = null,
     @SerializedName("photo_urls") val photoUrls: List<String>? = null,
 )
@@ -59,4 +69,15 @@ data class FoodLocationDto(
 data class CoordinatesDto(
     @SerializedName("latitude") val latitude: Double? = null,
     @SerializedName("longitude") val longitude: Double? = null,
+)
+
+/**
+ * Public contact block returned by `GET /api/foods/:id` only.
+ * Never contains an email; `phone` feeds the WhatsApp button.
+ */
+data class ContributorDto(
+    @SerializedName("user_id") val userId: String? = null,
+    @SerializedName("display_name") val displayName: String? = null,
+    @SerializedName("avatar_url") val avatarUrl: String? = null,
+    @SerializedName("phone") val phone: String? = null,
 )

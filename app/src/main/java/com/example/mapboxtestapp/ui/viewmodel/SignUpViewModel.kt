@@ -4,9 +4,9 @@ import androidx.lifecycle.ViewModel
 //import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.example.mapboxtestapp.data.model.User
-import com.example.mapboxtestapp.data.repository.AuthRepository
-import com.example.mapboxtestapp.data.repository.AuthRepositoryImpl
 import com.example.mapboxtestapp.data.repository.AuthResult
+import com.example.mapboxtestapp.data.session.SessionRepository
+import com.example.mapboxtestapp.di.AppContainer
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -33,7 +33,7 @@ data class SignUpUiState(
  * Talks to the backend through [AuthRepository] (`POST /api/users`).
  */
 class SignUpViewModel(
-    private val authRepository: AuthRepository = AuthRepositoryImpl(),
+    private val sessionRepository: SessionRepository = AppContainer.sessionRepository,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(SignUpUiState())
@@ -78,7 +78,7 @@ class SignUpViewModel(
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }
 
-            when (val result = authRepository.register(name, email, state.password)) {
+            when (val result = sessionRepository.register(name, email, state.password)) {
                 is AuthResult.Success -> {
                     _uiState.update {
                         it.copy(

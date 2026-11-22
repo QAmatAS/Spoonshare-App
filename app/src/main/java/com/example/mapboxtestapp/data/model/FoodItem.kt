@@ -15,6 +15,10 @@ data class FoodTag(
  *   base URL by the mapper; `null` when the listing has no photo.
  * @property latitude Map pin latitude; `null` when the listing has no coordinate.
  * @property longitude Map pin longitude; `null` when the listing has no coordinate.
+ * @property quantityUnit Free-form unit from the API (`porsi`, `kotak`, `bungkus`, …).
+ * @property whatsappNumber Contributor phone from `GET /api/foods/:id`; empty when the
+ *   backend did not return a contact block (the UI hides the button).
+ * @property rejectionReason Set when an admin rejected the listing.
  */
 data class FoodItem(
     val id: String,
@@ -34,7 +38,29 @@ data class FoodItem(
     ),
     val expiryText: String = "Batas konsumsi: 9 Nov 2026, 03.00 WIB",
     val googleMapsUrl: String = "https://maps.google.com/?q=-7.9521,112.6142",
-    val whatsappNumber: String = "6281234567890",
+    val whatsappNumber: String = "",
     val latitude: Double? = null,
     val longitude: Double? = null,
-)
+    val quantityUnit: String = "porsi",
+    val quantityPortions: Int = 1,
+    val expiryTimestamp: String? = null,
+    val status: String = "available",
+    val verificationStatus: String = "",
+    val rejectionReason: String? = null,
+    val contributorName: String? = null,
+    val contributorAvatar: String? = null,
+    val updatedAt: String? = null,
+    /** `SYNCED`, or a `PENDING_*`/`FAILED` marker while the outbox owes the server a write. */
+    val syncState: String = SYNCED,
+    /** Server/validation message for a failed queued write. */
+    val syncError: String? = null,
+) {
+    val hasPendingSync: Boolean get() = syncState != SYNCED
+
+    val isSyncFailed: Boolean get() = syncState == FAILED
+
+    companion object {
+        const val SYNCED = "SYNCED"
+        const val FAILED = "FAILED"
+    }
+}

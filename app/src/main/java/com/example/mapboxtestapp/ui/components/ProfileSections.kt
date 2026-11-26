@@ -1,5 +1,12 @@
 package com.example.mapboxtestapp.ui.components
 
+import android.Manifest
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
+import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -26,7 +33,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -37,14 +46,17 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
 import coil.compose.AsyncImage
 import com.example.mapboxtestapp.R
 import com.example.mapboxtestapp.data.model.FoodItem
 import com.example.mapboxtestapp.data.model.User
+import com.example.mapboxtestapp.data.remote.resolveApiUrl
 
 private val TextPrimary = Color(0xFF1E2D2C)
 private val TextSecondary = Color(0xFF758584)
@@ -177,7 +189,7 @@ fun ProfileHeaderSection(
             verticalAlignment = Alignment.Bottom,
         ) {
             AsyncImage(
-                model = avatarUrl,
+                model = resolveApiUrl(avatarUrl),
                 contentDescription = "Profile Picture",
                 fallback = painterResource(id = R.drawable.jiwonaa),
                 error = painterResource(id = R.drawable.jiwonaa),
@@ -335,8 +347,38 @@ fun ProfileActiveListingSection(
 fun ProfileAccountSection(
     onLogOutClick: () -> Unit,
     modifier: Modifier = Modifier,
+    notificationsEnabled: Boolean = false,
+    onNotificationsEnabledChange: (Boolean) -> Unit = {},
 ) {
-    var notificationsEnabled by remember { mutableStateOf(false) }
+    val context = LocalContext.current
+    var permissionDenied by remember { mutableStateOf(false) }
+
+    val permissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) {
+            permissionDenied = false
+            onNotificationsEnabledChange(true)
+        } else {
+            permissionDenied = true
+            onNotificationsEnabledChange(false)
+        }
+    }
+
+    fun hasNotificationPermission(): Boolean =
+        Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+            ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.POST_NOTIFICATIONS,
+            ) == PackageManager.PERMISSION_GRANTED
+
+    // Permission can be revoked from system Settings while the toggle is still stored ON.
+    LaunchedEffect(notificationsEnabled) {
+        if (notificationsEnabled && !hasNotificationPermission()) {
+            permissionDenied = true
+            onNotificationsEnabledChange(false)
+        }
+    }
 
     Column(modifier = modifier.fillMaxWidth()) {
         Text(
@@ -379,7 +421,17 @@ fun ProfileAccountSection(
 
                 Switch(
                     checked = notificationsEnabled,
-                    onCheckedChange = { notificationsEnabled = it },
+                    onCheckedChange = { checked ->
+                        if (!checked) {
+                            permissionDenied = false
+                            onNotificationsEnabledChange(false)
+                        } else if (hasNotificationPermission()) {
+                            permissionDenied = false
+                            onNotificationsEnabledChange(true)
+                        } else {
+                            permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                        }
+                    },
                     colors = SwitchDefaults.colors(
                         checkedThumbColor = Color.White,
                         checkedTrackColor = DarkTealAccent,
@@ -387,6 +439,29 @@ fun ProfileAccountSection(
                         uncheckedTrackColor = Color(0xFFE0E0E0),
                         uncheckedBorderColor = Color.Transparent,
                     ),
+                )
+            }
+        }
+
+        if (permissionDenied) {
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = "Izin notifikasi ditolak. Aktifkan lewat pengaturan Android.",
+                fontSize = 12.sp,
+                color = Color(0xFFB3261E),
+            )
+            TextButton(
+                onClick = {
+                    val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                        .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+                    context.startActivity(intent)
+                },
+            ) {
+                Text(
+                    text = "Buka pengaturan",
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = DarkTealAccent,
                 )
             }
         }

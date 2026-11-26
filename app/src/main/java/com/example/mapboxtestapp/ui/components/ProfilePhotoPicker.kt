@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.example.mapboxtestapp.R
+import com.example.mapboxtestapp.data.remote.resolveApiUrl
 import com.example.mapboxtestapp.ui.theme.PrimaryTeal
 
 /**
@@ -63,7 +64,7 @@ fun ProfilePhotoPicker(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         AsyncImage(
-            model = avatarUrl.takeIf { it.isNotBlank() },
+            model = resolveApiUrl(avatarUrl),
             contentDescription = "Foto profil",
             fallback = painterResource(id = R.drawable.jiwonaa),
             error = painterResource(id = R.drawable.jiwonaa),

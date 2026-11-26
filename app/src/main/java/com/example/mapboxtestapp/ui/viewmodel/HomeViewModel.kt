@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.example.mapboxtestapp.data.mapper.parseIsoUtc
+import com.example.mapboxtestapp.data.local.NotificationLocationStore
 import com.example.mapboxtestapp.data.model.FoodItem
 import com.example.mapboxtestapp.data.model.OwnedListingsSummary
 import com.example.mapboxtestapp.data.model.matchesQuery
@@ -122,6 +123,8 @@ data class HomeUiState(
 class HomeViewModel(
     private val foodRepository: FoodRepository = AppContainer.foodRepository,
     private val sessionRepository: SessionRepository = AppContainer.sessionRepository,
+    private val notificationLocationStore: NotificationLocationStore =
+        AppContainer.notificationLocationStore,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(HomeUiState())
@@ -244,6 +247,17 @@ class HomeViewModel(
 
     fun clearSelection() {
         _uiState.update { it.copy(selectedFoodId = null) }
+    }
+
+    /** Opens a listing from a notification, fetching it when it is not cached yet. */
+    fun openFoodFromNotification(foodId: String) {
+        _uiState.update { it.copy(selectedFoodId = foodId) }
+        viewModelScope.launch { foodRepository.refreshListing(foodId) }
+    }
+
+    /** Caches the map center so the notification worker does not need background GPS. */
+    fun saveNotificationLocation(latitude: Double, longitude: Double) {
+        notificationLocationStore.save(latitude, longitude)
     }
 
     /**

@@ -12,6 +12,7 @@ import com.example.mapboxtestapp.data.remote.dto.FoodListingDto
 import com.example.mapboxtestapp.data.remote.dto.FoodListResponse
 import com.example.mapboxtestapp.data.remote.dto.MyListingsResponse
 import com.example.mapboxtestapp.data.remote.dto.MyListingsSummaryDto
+import com.example.mapboxtestapp.data.remote.dto.NewListingsResponse
 import com.example.mapboxtestapp.data.remote.dto.VerificationDetailsDto
 import com.example.mapboxtestapp.data.remote.dto.VerifyListingRequest
 import kotlinx.coroutines.flow.Flow
@@ -229,6 +230,13 @@ class FeedSyncerTest {
             val listing = detail?.takeIf { it.foodId == foodId }
             return DataEnvelope(listing)
         }
+
+        override suspend fun getNewListings(
+            latitude: Double,
+            longitude: Double,
+            radiusKm: Double,
+            since: String?,
+        ): NewListingsResponse = NewListingsResponse()
 
         override suspend fun getMyListings(
             verificationStatus: String?,

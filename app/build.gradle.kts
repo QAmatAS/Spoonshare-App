@@ -40,6 +40,12 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         buildConfigField("String", "API_BASE_URL", "\"$apiBaseUrl\"")
+        // Rollout flag: build with -PnotificationsEnabled=false to disable polling/posting.
+        buildConfigField(
+            "boolean",
+            "NOTIFICATIONS_ENABLED",
+            (providers.gradleProperty("notificationsEnabled").orNull ?: "true"),
+        )
     }
 
     buildTypes {
@@ -115,6 +121,7 @@ dependencies {
     implementation(libs.androidx.work.runtime)
     ksp(libs.androidx.room.compiler)
     testImplementation(libs.junit)
+    testImplementation(libs.okhttp.mockwebserver)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.espresso.core)

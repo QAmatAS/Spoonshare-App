@@ -7,6 +7,7 @@ import com.example.mapboxtestapp.data.mapper.toUser
 import com.example.mapboxtestapp.data.model.User
 import com.example.mapboxtestapp.data.repository.AuthRepository
 import com.example.mapboxtestapp.data.repository.AuthResult
+import com.example.mapboxtestapp.data.sync.NotificationLifecycle
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -37,6 +38,7 @@ class SessionRepository(
     private val authRepository: AuthRepository,
     private val tokenStore: TokenStore,
     private val userDao: UserDao? = null,
+    private val notificationLifecycle: NotificationLifecycle? = null,
 ) {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -60,6 +62,7 @@ class SessionRepository(
                 val merged = mergeLocalProfile(result.user, cachedUser)
                 userDao?.upsert(merged.toEntity())
                 _state.value = SessionState.LoggedIn(merged)
+                notificationLifecycle?.onLoggedIn()
             }
 
             is AuthResult.Error -> when {
@@ -90,6 +93,7 @@ class SessionRepository(
             tokenStore.save(token)
             userDao?.upsert(result.user.toEntity())
             _state.value = SessionState.LoggedIn(result.user)
+            notificationLifecycle?.onLoggedIn()
         }
 
         return result
@@ -111,7 +115,10 @@ class SessionRepository(
     fun logout() {
         tokenStore.clear()
         _state.value = SessionState.LoggedOut
-        scope.launch { userDao?.clear() }
+        scope.launch {
+            userDao?.clear()
+            notificationLifecycle?.onLoggedOut()
+        }
     }
 
     /**

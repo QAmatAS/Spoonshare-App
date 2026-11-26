@@ -85,13 +85,49 @@ class FoodRepositoryImpl(
 
     override suspend fun syncMyListings(contributorId: String): MyListingsResult =
         try {
-            MyListingsResult.Success(feedSyncer.pullMyListings(contributorId))
+            val snapshot = feedSyncer.pullMyListings(contributorId)
+            MyListingsResult.Success(
+                summary = snapshot.summary,
+                listings = snapshot.listings,
+            )
         } catch (e: HttpException) {
             MyListingsResult.Error(e.toReadableMessage())
         } catch (e: IOException) {
             MyListingsResult.Error(OFFLINE_MESSAGE)
         } catch (e: Exception) {
             MyListingsResult.Error(e.message ?: "Terjadi kesalahan tak terduga")
+        }
+
+    override suspend fun fetchPendingListings(): PendingListingsResult =
+        try {
+            PendingListingsResult.Success(feedSyncer.fetchPendingListings())
+        } catch (e: HttpException) {
+            PendingListingsResult.Error(e.toReadableMessage())
+        } catch (e: IOException) {
+            PendingListingsResult.Error(OFFLINE_MESSAGE)
+        } catch (e: Exception) {
+            PendingListingsResult.Error(e.message ?: "Terjadi kesalahan tak terduga")
+        }
+
+    override suspend fun verifyListing(
+        foodId: String,
+        approved: Boolean,
+        rejectionReason: String?,
+    ): FoodSyncResult =
+        try {
+            feedSyncer.verifyListing(foodId, approved, rejectionReason)
+            FoodSyncResult.Success(1)
+        } catch (e: HttpException) {
+            val message = if (e.code() == 400) {
+                "Verifikasi gagal: keputusan atau alasan penolakan tidak valid."
+            } else {
+                e.toReadableMessage()
+            }
+            FoodSyncResult.Error(message)
+        } catch (e: IOException) {
+            FoodSyncResult.Error(OFFLINE_MESSAGE)
+        } catch (e: Exception) {
+            FoodSyncResult.Error(e.message ?: "Gagal memverifikasi listing")
         }
 
     override suspend fun createListing(
@@ -242,11 +278,11 @@ class FoodRepositoryImpl(
                     locationName = draft.locationName,
                     addressText = draft.address,
                     coordinates = CoordinatesPayload(
-                        latitude = existing.latitude ?: draft.latitude,
-                        longitude = existing.longitude ?: draft.longitude,
+                        latitude = draft.latitude,
+                        longitude = draft.longitude,
                     ),
                     pickupNotes = draft.pickupNotes,
-                    externalMapUrl = existing.externalMapUrl,
+                    externalMapUrl = "https://maps.google.com/?q=${draft.latitude},${draft.longitude}",
                 ),
             )
 
@@ -261,7 +297,10 @@ class FoodRepositoryImpl(
                         expiryTimestamp = expiry,
                         locationName = draft.locationName,
                         addressText = draft.address,
+                        latitude = draft.latitude,
+                        longitude = draft.longitude,
                         pickupNotes = draft.pickupNotes,
+                        externalMapUrl = "https://maps.google.com/?q=${draft.latitude},${draft.longitude}",
                         syncState = ListingEntity.PENDING_UPDATE,
                         lastSyncError = null,
                     )
@@ -311,6 +350,7 @@ class FoodRepositoryImpl(
 
     private fun HttpException.toReadableMessage(): String = when (code()) {
         401 -> "Sesi berakhir. Silakan login ulang."
+        403 -> "Akses ditolak. Hanya admin yang dapat melakukan aksi ini."
         in 500..599 -> "Server sedang bermasalah. Coba lagi nanti."
         else -> "Gagal memuat data makanan (kode ${code()})"
     }

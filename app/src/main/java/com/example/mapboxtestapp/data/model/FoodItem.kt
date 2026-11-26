@@ -1,5 +1,7 @@
 package com.example.mapboxtestapp.data.model
 
+import java.util.Locale
+
 /**
  * Tag model associated with a food listing.
  */
@@ -58,6 +60,18 @@ data class FoodItem(
     val hasPendingSync: Boolean get() = syncState != SYNCED
 
     val isSyncFailed: Boolean get() = syncState == FAILED
+
+    /**
+     * Chip describing the admin verification state, or `null` when the API did not send
+     * one. Listing cards show this next to the availability and dietary chips.
+     */
+    val verificationTag: FoodTag?
+        get() = when (verificationStatus.lowercase(Locale.US)) {
+            "approved" -> FoodTag("Terverifikasi", isPrimary = true)
+            "pending" -> FoodTag("Menunggu verifikasi", isPrimary = false)
+            "rejected" -> FoodTag("Ditolak", isPrimary = false)
+            else -> null
+        }
 
     companion object {
         const val SYNCED = "SYNCED"

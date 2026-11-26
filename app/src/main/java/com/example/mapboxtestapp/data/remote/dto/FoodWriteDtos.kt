@@ -47,3 +47,9 @@ data class CoordinatesPayload(
 data class StatusUpdateRequest(
     @SerializedName("status") val status: String,
 )
+
+/** Body for `PATCH /api/foods/:id/verify` (admin only): `{ decision, reason? }`. */
+data class VerifyListingRequest(
+    @SerializedName("decision") val decision: String,
+    @SerializedName("reason") val reason: String? = null,
+)

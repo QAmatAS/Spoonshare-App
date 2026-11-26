@@ -13,4 +13,5 @@ sealed class AppDestination(val route: String) {
     data object SignUp : AppDestination("sign_up")
     data object Home : AppDestination("home")
     data object Profile : AppDestination("profile")
+    data object EditProfile : AppDestination("edit_profile")
 }

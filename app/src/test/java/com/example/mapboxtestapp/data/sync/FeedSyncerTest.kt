@@ -13,6 +13,7 @@ import com.example.mapboxtestapp.data.remote.dto.FoodListResponse
 import com.example.mapboxtestapp.data.remote.dto.MyListingsResponse
 import com.example.mapboxtestapp.data.remote.dto.MyListingsSummaryDto
 import com.example.mapboxtestapp.data.remote.dto.VerificationDetailsDto
+import com.example.mapboxtestapp.data.remote.dto.VerifyListingRequest
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
@@ -103,11 +104,62 @@ class FeedSyncerTest {
             )
         )
 
-        val summary = FeedSyncer(api, dao, FakeSyncStateDao()).pullMyListings("usr_01")
+        val snapshot = FeedSyncer(api, dao, FakeSyncStateDao()).pullMyListings("usr_01")
 
-        assertEquals(1, summary.rejected)
+        assertEquals(1, snapshot.summary.rejected)
+        assertEquals(1, snapshot.listings.size)
+        assertEquals("food_r", snapshot.listings.single().id)
+        assertEquals("rejected", snapshot.listings.single().verificationStatus)
         assertEquals("rejected", dao.saved.single().verificationStatus)
         assertEquals("Foto tidak jelas", dao.saved.single().rejectionReason)
+    }
+
+    @Test
+    fun `my listings snapshot includes queued local rows`() = runBlocking {
+        val local = feedListing("food_pending").toEntity()!!.copy(
+            title = "Belum tersinkron",
+            syncState = ListingEntity.PENDING_CREATE,
+        )
+        val dao = FakeListingDao(pending = listOf(local))
+        val api = FakeFoodApi(
+            myListings = MyListingsResponse(
+                summary = MyListingsSummaryDto(total = 1, pending = 1),
+                hasMore = false,
+                data = emptyList(),
+            )
+        )
+
+        val snapshot = FeedSyncer(api, dao, FakeSyncStateDao()).pullMyListings("usr_01")
+
+        assertEquals(1, snapshot.listings.size)
+        assertEquals("food_pending", snapshot.listings.single().id)
+        assertEquals("Belum tersinkron", snapshot.listings.single().title)
+        assertEquals(ListingEntity.PENDING_CREATE, snapshot.listings.single().syncState)
+    }
+
+    @Test
+    fun `pending listings request filters by verification status`() = runBlocking {
+        val api = FakeFoodApi(feed = listOf(feedListing("food_pending")))
+        val syncer = FeedSyncer(api, FakeListingDao(), FakeSyncStateDao())
+
+        val listings = syncer.fetchPendingListings()
+
+        assertEquals("pending", api.lastVerificationStatus)
+        assertEquals(1, listings.size)
+        assertEquals("food_pending", listings.single().id)
+    }
+
+    @Test
+    fun `verify listing sends the admin decision and reason`() = runBlocking {
+        val api = FakeFoodApi(feed = listOf(feedListing("food_verify")))
+        val syncer = FeedSyncer(api, FakeListingDao(), FakeSyncStateDao())
+
+        syncer.verifyListing("food_verify", approved = false, rejectionReason = "Foto tidak jelas")
+
+        val (foodId, body) = api.verifyRequests.single()
+        assertEquals("food_verify", foodId)
+        assertEquals("rejected", body.decision)
+        assertEquals("Foto tidak jelas", body.reason)
     }
 
     // --- fakes ---------------------------------------------------------------
@@ -148,6 +200,9 @@ class FeedSyncerTest {
         private val detail: FoodListingDto? = null,
         private val myListings: MyListingsResponse? = null,
     ) : FoodApi {
+        var lastVerificationStatus: String? = null
+        val verifyRequests = mutableListOf<Pair<String, VerifyListingRequest>>()
+
         override suspend fun getFoods(
             query: String?,
             category: String?,
@@ -158,14 +213,17 @@ class FeedSyncerTest {
             radiusKm: Double?,
             page: Int,
             limit: Int,
-        ): FoodListResponse = FoodListResponse(
-            count = feed.size,
-            total = feed.size,
-            page = 1,
-            limit = limit,
-            hasMore = false,
-            data = feed,
-        )
+        ): FoodListResponse {
+            lastVerificationStatus = verificationStatus
+            return FoodListResponse(
+                count = feed.size,
+                total = feed.size,
+                page = 1,
+                limit = limit,
+                hasMore = false,
+                data = feed,
+            )
+        }
 
         override suspend fun getFoodById(foodId: String): DataEnvelope<FoodListingDto> {
             val listing = detail?.takeIf { it.foodId == foodId }
@@ -194,6 +252,14 @@ class FeedSyncerTest {
             foodId: String,
             body: com.example.mapboxtestapp.data.remote.dto.StatusUpdateRequest,
         ): DataEnvelope<FoodListingDto> = error("not used")
+
+        override suspend fun verifyFood(
+            foodId: String,
+            body: VerifyListingRequest,
+        ): DataEnvelope<FoodListingDto> {
+            verifyRequests += foodId to body
+            return DataEnvelope(detail ?: feed.firstOrNull())
+        }
 
         override suspend fun deleteFood(
             foodId: String,

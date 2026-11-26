@@ -25,12 +25,13 @@ notifications, admin).
 | 4 — Detail, contact, map UX | ✅ done · verified | `GET /api/foods/:id` on open (contact/verification merged over the lighter feed rows), “Dibagikan oleh …”, WhatsApp hidden when the contributor has no phone, Maps button guarded, rejection banner. Pins stay visible for list/detail sheets; only Contribute/Join hide them. Verified on device: Maya Lin contact + WhatsApp, a no-phone listing showing Maps only, pin visible above the expanded list. |
 | 5 — Offline writes + outbox | ✅ done (with notes) · verified | Room v2 (outbox + pending-photo/error columns, real 1→2 migration), photo picker → copied/downscaled into app storage, optimistic client-`food_id` create, multipart `POST /api/foods`, outbox worker with network constraint + exponential backoff, `409` = synced, `404` delete = success, offline status/delete APIs, “Menunggu/Gagal sinkron” badges, and a pull guard so queued rows are not overwritten. Verified on device: airplane-mode create → local card + badge, server absent → reconnect → server listing created, badge cleared. |
 | 6 — Donations management | ✅ done · verified | `/api/me/listings` sync (rejected/cancelled included, server rows absent after a complete pull are pruned), derived summary line, owner cards with reserve / picked-up / cancel, edit (pre-filled form, photos + coordinates preserved), delete with confirmation, retry for failed writes, rejection reason panel; Explore hides rejected/cancelled. Verified on device end-to-end. |
-| 7–11 | ⏳ not started | Profile, notifications, Join, admin, hardening |
+| 7 — Profile, stats, edit | ✅ done (read-only fallback) | Profile now reads the cached/latest `/api/me` (name, email, role + Admin chip, `personal_info`, submitted/approved stats) and the active-listing count from Room; fake `4.5` rating removed and the fake avatar URL replaced with `personal_info.avatar_url` + bundled fallback. Edit profile/avatar stay hidden until backend B2 exists (confirmed still missing: `PATCH /api/me` → 404 route). Opening Profile refreshes `/api/me` and `/api/me/listings`. |
+| 8–11 | ⏳ not started | Notifications, Join, admin, hardening |
 
-Verification run (22 Nov 2026, SM-A566B / Android 17): clean install → Welcome → in-app sign-up →
+Verification run (22–23 Nov 2026, SM-A566B / Android 17): clean install → Welcome → in-app sign-up →
 Home (9 listings) → search → detail sheet → relaunch (session kept) → Profile → Log Out →
 wrong password → login with the app-created account → airplane-mode relaunch (cached feed +
-offline search) → back online. No crashes in logcat. Unit tests: 26/26 green.
+offline search) → back online. No crashes in logcat. Unit tests: 28/28 green.
 Phase 4 added: detail from `/api/foods/:id` (“Dibagikan oleh Maya Lin”, WhatsApp + Maps),
 no-phone listing hides WhatsApp, pins visible with the expanded sheet, deleted listing removed
 from the cache on the next pull.
@@ -42,6 +43,12 @@ Phase 6 added: Donations showed `Total 2 • Menunggu 1 • Ditolak 1`; the reje
 picked up → `picked_up`; edit → server title updated with photos/portions preserved; delete →
 server `404` and the card/badge counts updated; a server-side deletion was reconciled on the
 next Donations refresh.
+Phase 7 verified on device: contributor profile showed `E2E` / real email / `0 Total Contribution` /
+`0 Disetujui` / `Active Listing 0` with no fake rating, no `4.5`, no Edit button; adding one
+listing via the API and reopening Profile showed `1`/`1` and “1 listing aktif di tab Donations”;
+deleting it brought both back to `0`. Logging in as `alice@example.com` showed the `Admin` chip
+with her identity. `/api/me` was verified for both roles, and `PATCH /api/me` still returns 404
+(edit/avatar hidden until B2).
 
 
 Deviations accepted in 2–3 (kept until the listed phase):

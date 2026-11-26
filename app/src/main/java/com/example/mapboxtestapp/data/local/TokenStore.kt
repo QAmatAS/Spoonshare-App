@@ -53,8 +53,22 @@ class TokenStore(context: Context) {
     fun clear() {
         cachedToken = null
         loaded = true
-        prefs.edit().remove(KEY_CIPHERTEXT).apply()
+        prefs.edit()
+            .remove(KEY_CIPHERTEXT)
+            .remove(KEY_PROFILE_EDITED)
+            .apply()
     }
+
+    /**
+     * Marks that the cached profile has personal-info changes the backend does not know
+     * about yet (there is no `PATCH /api/me` endpoint). While set, `/api/me` refreshes
+     * keep the locally edited name/bio/phone/avatar instead of overwriting them.
+     */
+    fun markProfileEdited() {
+        prefs.edit().putBoolean(KEY_PROFILE_EDITED, true).apply()
+    }
+
+    fun hasProfileEdits(): Boolean = prefs.getBoolean(KEY_PROFILE_EDITED, false)
 
     private fun load() {
         loaded = true
@@ -89,6 +103,7 @@ class TokenStore(context: Context) {
     private companion object {
         const val PREFS_NAME = "spoonshare_session"
         const val KEY_CIPHERTEXT = "token_ciphertext"
+        const val KEY_PROFILE_EDITED = "profile_edited_locally"
         const val KEY_ALIAS = "spoonshare_token_key"
         const val ANDROID_KEYSTORE = "AndroidKeyStore"
         const val TRANSFORMATION = "AES/GCM/NoPadding"

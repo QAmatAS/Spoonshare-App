@@ -30,6 +30,7 @@ internal fun statusLabel(status: String?): String = when (status?.lowercase(Loca
 internal fun verificationLabel(verificationStatus: String?): String? =
     when (verificationStatus?.lowercase(Locale.US)) {
         "approved" -> "Terverifikasi"
+        "pending" -> "Menunggu verifikasi"
         "rejected" -> "Ditolak"
         else -> null
     }

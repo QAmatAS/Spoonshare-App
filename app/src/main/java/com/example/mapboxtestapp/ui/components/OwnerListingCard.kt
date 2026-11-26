@@ -98,41 +98,17 @@ fun OwnerListingCard(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 foodItem.statusTags.forEach { tag ->
-                    OwnerChip(
-                        text = tag.text,
-                        color = if (tag.isPrimary) PrimaryTeal else Color(0xFF616161),
-                        background = if (tag.isPrimary) Color(0xFFE0F2F1) else Color(0xFFF2F4F7),
-                    )
+                    FoodTagChip(tag = tag)
                 }
 
                 if (foodItem.hasPendingSync) {
-                    OwnerChip(
-                        text = if (foodItem.isSyncFailed) "Gagal sinkron" else "Menunggu sinkron",
-                        color = if (foodItem.isSyncFailed) Color(0xFFB3261E) else Color(0xFF9A6700),
-                        background = if (foodItem.isSyncFailed) Color(0xFFFDECEA) else Color(0xFFFFF4E5),
-                    )
+                    SyncStatusChip(isError = foodItem.isSyncFailed)
                 }
             }
 
             foodItem.rejectionReason?.takeIf { it.isNotBlank() }?.let { reason ->
                 Spacer(modifier = Modifier.height(10.dp))
-                Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(10.dp),
-                    color = Color(0xFFFFF1F1),
-                    border = BorderStroke(1.dp, Color(0xFFF5C2C7)),
-                ) {
-                    Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
-                        Text(
-                            text = "Ditolak admin",
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = Color(0xFFB3261E),
-                        )
-                        Spacer(modifier = Modifier.height(2.dp))
-                        Text(text = reason, fontSize = 12.sp, color = Color(0xFF8C1D18))
-                    }
-                }
+                RejectionReasonBanner(reason = reason, compact = true)
             }
 
             if (foodItem.isSyncFailed) {
@@ -215,22 +191,5 @@ private fun OwnerAction(text: String, onClick: () -> Unit) {
         contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp),
     ) {
         Text(text = text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-    }
-}
-
-@Composable
-private fun OwnerChip(text: String, color: Color, background: Color) {
-    androidx.compose.foundation.layout.Box(
-        modifier = Modifier
-            .clip(RoundedCornerShape(6.dp))
-            .background(background)
-            .padding(horizontal = 8.dp, vertical = 3.dp),
-    ) {
-        Text(
-            text = text,
-            color = color,
-            fontSize = 11.sp,
-            fontWeight = FontWeight.Medium,
-        )
     }
 }

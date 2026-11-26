@@ -85,6 +85,16 @@ class FoodMapperTest {
         val tagTexts = item.tags.map { it.text }
         assertTrue(tagTexts.containsAll(listOf("Halal", "Pedas", "Tersedia")))
         assertTrue(item.statusTags.map { it.text }.containsAll(listOf("Tersedia", "Terverifikasi")))
+
+        assertEquals("Terverifikasi", item.verificationTag?.text)
+        assertEquals(
+            "Menunggu verifikasi",
+            item.copy(verificationStatus = "pending").verificationTag?.text,
+        )
+        assertEquals(
+            "Ditolak",
+            item.copy(verificationStatus = "rejected").verificationTag?.text,
+        )
     }
 
     @Test

@@ -1,17 +1,23 @@
 package com.example.mapboxtestapp.ui.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.example.mapboxtestapp.di.AppContainer
+import com.example.mapboxtestapp.ui.screen.EditProfileScreen
 import com.example.mapboxtestapp.ui.screen.HomeScreen
 import com.example.mapboxtestapp.ui.screen.LoginScreen
 import com.example.mapboxtestapp.ui.screen.ProfileScreen
 import com.example.mapboxtestapp.ui.screen.SignUpScreen
 import com.example.mapboxtestapp.ui.screen.WelcomeScreen
+
+/** Saved-state key used to ask the Home screen to open the Contribute form on return. */
+private const val OPEN_CONTRIBUTE_KEY = "open_contribute"
 
 /**
  * Single place that wires every screen together.
@@ -75,21 +81,46 @@ fun AppNavHost(
             )
         }
 
-        composable(AppDestination.Home.route) {
+        composable(AppDestination.Home.route) { entry ->
+            val openContribute by entry.savedStateHandle
+                .getStateFlow(OPEN_CONTRIBUTE_KEY, false)
+                .collectAsState()
+
             HomeScreen(
                 onProfileClick = {
                     navController.navigateTo(AppDestination.Profile)
+                },
+                openContributeRequest = openContribute,
+                onOpenContributeHandled = {
+                    entry.savedStateHandle[OPEN_CONTRIBUTE_KEY] = false
                 },
             )
         }
 
         composable(AppDestination.Profile.route) {
             ProfileScreen(
+                onEditProfileClick = {
+                    navController.navigateTo(AppDestination.EditProfile)
+                },
+                onCreateListingClick = {
+                    // Return to Home and open the Contribute form automatically.
+                    navController.previousBackStackEntry
+                        ?.savedStateHandle
+                        ?.set(OPEN_CONTRIBUTE_KEY, true)
+                    navController.popBackStack()
+                },
                 onLogOutClick = {
                     // Clearing the session flips AppRoot back to the guest graph, so the
                     // whole stack (Home + Profile) is discarded instead of popped.
                     AppContainer.sessionRepository.logout()
                 },
+            )
+        }
+
+        composable(AppDestination.EditProfile.route) {
+            EditProfileScreen(
+                onBack = { navController.popBackStack() },
+                onSaved = { navController.popBackStack() },
             )
         }
     }

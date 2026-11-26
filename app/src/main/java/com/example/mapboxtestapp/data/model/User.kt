@@ -26,7 +26,7 @@ data class User(
     val createdAt: String? = null,
     val updatedAt: String? = null,
 ) {
-    val isAdmin: Boolean get() = role == ROLE_ADMIN
+    val isAdmin: Boolean get() = role.trim().equals(ROLE_ADMIN, ignoreCase = true)
 
     companion object {
         const val ROLE_CONTRIBUTOR = "contributor"

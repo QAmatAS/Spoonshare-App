@@ -2,6 +2,7 @@ package com.example.mapboxtestapp.di
 
 import android.content.Context
 import com.example.mapboxtestapp.data.local.AppDatabase
+import com.example.mapboxtestapp.data.local.AvatarStore
 import com.example.mapboxtestapp.data.local.PendingPhotoStore
 import com.example.mapboxtestapp.data.local.TokenStore
 import com.example.mapboxtestapp.data.local.dao.ListingDao
@@ -49,6 +50,8 @@ object AppContainer {
     val outboxDao: OutboxDao by lazy { database.outboxDao() }
 
     val photoStore: PendingPhotoStore by lazy { PendingPhotoStore(appContext) }
+
+    val avatarStore: AvatarStore by lazy { AvatarStore(appContext) }
 
     // --- data layer --------------------------------------------------------
 

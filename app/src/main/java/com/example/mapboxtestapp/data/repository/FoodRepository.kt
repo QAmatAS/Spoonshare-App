@@ -17,9 +17,20 @@ sealed interface FoodSyncResult {
 
 /** Result of refreshing the owner's listings (`GET /api/me/listings`). */
 sealed interface MyListingsResult {
-    data class Success(val summary: OwnedListingsSummary) : MyListingsResult
+    data class Success(
+        val summary: OwnedListingsSummary,
+        /** Listings exactly as returned by `GET /api/me/listings`, plus local pending writes. */
+        val listings: List<FoodItem>,
+    ) : MyListingsResult
 
     data class Error(val message: String) : MyListingsResult
+}
+
+/** Result of the admin's `GET /api/foods?verification_status=pending` request. */
+sealed interface PendingListingsResult {
+    data class Success(val listings: List<FoodItem>) : PendingListingsResult
+
+    data class Error(val message: String) : PendingListingsResult
 }
 
 /**
@@ -74,6 +85,16 @@ interface FoodRepository {
     /** Refreshes the owner's listings and their verification summary. */
     suspend fun syncMyListings(contributorId: String): MyListingsResult
 
+    /** Admin moderation list: `GET /api/foods?verification_status=pending`. */
+    suspend fun fetchPendingListings(): PendingListingsResult
+
+    /** Admin decision: `PATCH /api/foods/:id/verify` with approve/reject. */
+    suspend fun verifyListing(
+        foodId: String,
+        approved: Boolean,
+        rejectionReason: String? = null,
+    ): FoodSyncResult
+
     // --- offline writes ----------------------------------------------------
 
     /**
@@ -87,7 +108,7 @@ interface FoodRepository {
 
     /**
      * Updates the listing content optimistically and queues `PATCH /:id`.
-     * Coordinates and photos are kept from the existing listing.
+     * Photos are kept from the existing listing; coordinates follow the form.
      */
     suspend fun updateListing(foodId: String, draft: NewListingDraft): FoodSyncResult
 

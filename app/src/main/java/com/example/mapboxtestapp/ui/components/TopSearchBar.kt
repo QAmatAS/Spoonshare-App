@@ -1,7 +1,5 @@
 package com.example.mapboxtestapp.ui.components
 
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -15,6 +13,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -29,7 +28,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil.compose.AsyncImage
 import com.example.mapboxtestapp.R
+import com.example.mapboxtestapp.data.remote.resolveApiUrl
 import com.example.mapboxtestapp.ui.theme.TextDark
 
 /**
@@ -41,6 +42,7 @@ import com.example.mapboxtestapp.ui.theme.TextDark
  * @param searchQuery Current search text.
  * @param onSearchQueryChange Callback when the search text changes.
  * @param onProfileClick Callback when the profile avatar is tapped.
+ * @param avatarUrl Signed-in user's avatar; blank/loading shows the bundled fallback.
  * @param modifier Custom modifier for the surface container.
  */
 @Composable
@@ -49,6 +51,7 @@ fun TopSearchBar(
     onSearchQueryChange: (String) -> Unit,
     onProfileClick: () -> Unit,
     modifier: Modifier = Modifier,
+    avatarUrl: String = "",
 ) {
     Surface(
         modifier = modifier
@@ -64,15 +67,15 @@ fun TopSearchBar(
                 .padding(horizontal = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            // Light green indicator dot on the left
-            Box(
-                modifier = Modifier
-                    .size(36.dp)
-                    .clip(CircleShape)
-                    .background(Color(0xFFA5E39D)),
+            // Search icon from the drawable
+            Icon(
+                painter = painterResource(id = R.drawable.ic_search),
+                contentDescription = "Search",
+                tint = Color(0xFF757575),
+                modifier = Modifier.size(24.dp),
             )
 
-            Spacer(modifier = Modifier.width(12.dp))
+            Spacer(modifier = Modifier.width(10.dp))
 
             // Search input field
             Box(
@@ -102,10 +105,12 @@ fun TopSearchBar(
             Spacer(modifier = Modifier.width(8.dp))
 
             // User Profile Avatar
-            Image(
-                painter = painterResource(id = R.drawable.jiwonaa),
+            AsyncImage(
+                model = resolveApiUrl(avatarUrl),
                 contentDescription = "Profile Avatar",
                 contentScale = ContentScale.Crop,
+                fallback = painterResource(id = R.drawable.jiwonaa),
+                error = painterResource(id = R.drawable.jiwonaa),
                 modifier = Modifier
                     .size(42.dp)
                     .clip(CircleShape)

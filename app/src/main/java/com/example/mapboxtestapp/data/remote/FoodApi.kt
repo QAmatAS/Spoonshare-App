@@ -7,6 +7,7 @@ import com.example.mapboxtestapp.data.remote.dto.FoodListResponse
 import com.example.mapboxtestapp.data.remote.dto.MyListingsResponse
 import com.example.mapboxtestapp.data.remote.dto.StatusUpdateRequest
 import com.example.mapboxtestapp.data.remote.dto.UpdateListingPayload
+import com.example.mapboxtestapp.data.remote.dto.VerifyListingRequest
 import okhttp3.MultipartBody
 import okhttp3.RequestBody
 import okhttp3.ResponseBody
@@ -89,6 +90,13 @@ interface FoodApi {
     suspend fun updateFoodStatus(
         @Path("id") foodId: String,
         @Body body: StatusUpdateRequest,
+    ): DataEnvelope<FoodListingDto>
+
+    /** `PATCH /api/foods/:id/verify` - admin approves or rejects a pending listing. */
+    @PATCH("api/foods/{id}/verify")
+    suspend fun verifyFood(
+        @Path("id") foodId: String,
+        @Body body: VerifyListingRequest,
     ): DataEnvelope<FoodListingDto>
 
     /** `DELETE /api/foods/:id` - owner only; a `404` means it is already gone. */

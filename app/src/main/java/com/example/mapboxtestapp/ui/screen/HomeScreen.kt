@@ -14,35 +14,14 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -54,29 +33,20 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.StrokeJoin
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.graphics.vector.VectorPainter
-import androidx.compose.ui.graphics.vector.addPathNodes
-import androidx.compose.ui.graphics.vector.rememberVectorPainter
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.mapboxtestapp.data.mapper.parseIsoUtc
 import com.example.mapboxtestapp.data.model.FoodItem
-import com.example.mapboxtestapp.data.model.OwnedListingsSummary
 import com.example.mapboxtestapp.data.repository.FoodSyncResult
+import com.example.mapboxtestapp.ui.components.ADMIN_NGO_TAB
+import com.example.mapboxtestapp.ui.components.AdminDonationsSheetContent
 import com.example.mapboxtestapp.ui.components.BottomNavigationBar
+import com.example.mapboxtestapp.ui.components.DonationsSheetContent
 import com.example.mapboxtestapp.ui.components.FoodDetailView
 import com.example.mapboxtestapp.ui.components.FoodListingFormBottomSheet
 import com.example.mapboxtestapp.ui.components.FoodListingList
@@ -86,9 +56,10 @@ import com.example.mapboxtestapp.ui.components.HomeFloatingActions
 import com.example.mapboxtestapp.ui.components.ListingFormSeed
 import com.example.mapboxtestapp.ui.components.MapBoxView
 import com.example.mapboxtestapp.ui.components.NgoFormBottomSheet
-import com.example.mapboxtestapp.ui.components.OwnerListingCard
+import com.example.mapboxtestapp.ui.components.SheetEmptySearchState
+import com.example.mapboxtestapp.ui.components.SheetErrorState
+import com.example.mapboxtestapp.ui.components.SheetLoadingState
 import com.example.mapboxtestapp.ui.components.TopSearchBar
-import com.example.mapboxtestapp.ui.theme.PrimaryTeal
 import com.example.mapboxtestapp.ui.viewmodel.HomeViewModel
 import com.mapbox.geojson.Point
 import com.mapbox.maps.CameraOptions
@@ -150,27 +121,54 @@ private const val DONATIONS_TITLE = "Makanan tersedia"
  *
  * @param viewModel ViewModel exposing the loading state and food listings.
  * @param onProfileClick Callback when the profile avatar is tapped.
- * @param onFilterClick Callback when the filter button is tapped.
  * @param onCompassClick Callback when the compass button is tapped.
  * @param onFoodItemClick Callback when a listing is opened (pin or card).
+ * @param openContributeRequest One-shot request (e.g. from Profile) to open the Contribute tab.
+ * @param onOpenContributeHandled Called after [openContributeRequest] has been applied.
  */
 @Composable
 fun HomeScreen(
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel = viewModel(),
     onProfileClick: () -> Unit = {},
-    onFilterClick: () -> Unit = {},
     onCompassClick: () -> Unit = {},
     onFoodItemClick: (FoodItem) -> Unit = {},
+    openContributeRequest: Boolean = false,
+    onOpenContributeHandled: () -> Unit = {},
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val context = LocalContext.current
+    val isAdmin = uiState.isAdmin
 
     var selectedTab by remember { mutableIntStateOf(TAB_EXPLORE) }
     var sheetOffsetFraction by remember { mutableFloatStateOf(0f) } // 0f = expanded, 1f = collapsed
     var editingListingId by remember { mutableStateOf<String?>(null) }
     // Start collapsed (Explore) so the map and its pins are visible.
     var isSheetExpanded by remember { mutableStateOf(false) }
+
+    // Admins only have Explore/Donations/NGO; leave contributor-only tabs if the role
+    // changes while the screen is alive.
+    LaunchedEffect(isAdmin) {
+        if (isAdmin && (selectedTab == TAB_CONTRIBUTE || selectedTab == TAB_JOIN)) {
+            selectedTab = TAB_EXPLORE
+            isSheetExpanded = false
+        }
+    }
+
+    // Profile's "Create a listing" button pops back here with this flag: switch straight
+    // to the expanded Contribute form, then consume the request. Contributors only; admins
+    // do not have a Contribute tab.
+    LaunchedEffect(openContributeRequest, isAdmin) {
+        if (openContributeRequest) {
+            if (!isAdmin) {
+                viewModel.clearSelection()
+                editingListingId = null
+                selectedTab = TAB_CONTRIBUTE
+                isSheetExpanded = true
+            }
+            onOpenContributeHandled()
+        }
+    }
 
     val foodList = uiState.listings
     // Search is applied locally over the whole cached feed; the ViewModel also asks the
@@ -181,6 +179,12 @@ fun HomeScreen(
     val isSearching = uiState.isSearching
     // Resolved from the cache, so a detail refresh (contact/verification) updates live.
     val selectedFoodItem = uiState.selectedFoodItem
+
+    // The bottom navigation sits under the form when the keyboard is closed. While the
+    // keyboard is open it covers that nav bar, so drop the extra gap and let the sheet
+    // rest directly on top of the IME.
+    val imeVisible = WindowInsets.ime.getBottom(LocalDensity.current) > 0
+    val formSheetBottomPadding = if (imeVisible) 0.dp else 68.dp
 
     // Pins stay visible for the list/detail sheet; only the full-height Contribute and
     // Join forms cover the map completely.
@@ -240,10 +244,21 @@ fun HomeScreen(
         )
     }
 
-    // Intercept back button when a food item detail is opened
-    if (selectedFoodItem != null) {
-        BackHandler {
-            viewModel.clearSelection()
+    // Back button: close the topmost sheet layer first instead of leaving the screen.
+    when {
+        // Edit form sits above the donations sheet.
+        editingListingId != null -> BackHandler { editingListingId = null }
+
+        // A listing detail is shown inside the sheet.
+        selectedFoodItem != null -> BackHandler { viewModel.clearSelection() }
+
+        // Any expanded bottom sheet collapses to its peek state.
+        isSheetExpanded -> BackHandler {
+            isSheetExpanded = false
+            // The Contribute/Join forms only exist while expanded, so return to Explore.
+            if (selectedTab == TAB_CONTRIBUTE || selectedTab == TAB_JOIN) {
+                selectedTab = TAB_EXPLORE
+            }
         }
     }
 
@@ -276,6 +291,7 @@ fun HomeScreen(
             searchQuery = searchQuery,
             onSearchQueryChange = viewModel::onSearchQueryChange,
             onProfileClick = onProfileClick,
+            avatarUrl = uiState.userAvatarUrl,
             modifier = Modifier
                 .align(Alignment.TopCenter)
                 .statusBarsPadding()
@@ -285,15 +301,25 @@ fun HomeScreen(
         // LAYER 2: Freely Draggable Bottom Sheet Stacked Above Map & Search Bar
         val errorMessage = uiState.errorMessage
 
-        // Ensure form sheets expand when switching to Donations, Contribute or Join tab
-        LaunchedEffect(selectedTab) {
-            if (selectedTab == TAB_DONATIONS || selectedTab == TAB_CONTRIBUTE || selectedTab == TAB_JOIN) {
+        // Ensure form sheets expand when switching to Donations, Contribute, Join or NGO.
+        LaunchedEffect(selectedTab, isAdmin) {
+            if (
+                selectedTab == TAB_DONATIONS ||
+                selectedTab == TAB_CONTRIBUTE ||
+                selectedTab == TAB_JOIN ||
+                selectedTab == ADMIN_NGO_TAB
+            ) {
                 isSheetExpanded = true
             }
 
             // Owner listings live behind an authenticated endpoint; refresh when opened.
+            // Admins use the moderation queue instead of their own listings.
             if (selectedTab == TAB_DONATIONS) {
-                viewModel.refreshMyListings()
+                if (isAdmin) {
+                    viewModel.refreshPendingListings()
+                } else {
+                    viewModel.refreshMyListings()
+                }
             }
         }
 
@@ -339,7 +365,7 @@ fun HomeScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .fillMaxHeight(0.85f)
-                            .padding(bottom = 68.dp),
+                            .padding(bottom = formSheetBottomPadding),
                     )
                 }
 
@@ -359,8 +385,24 @@ fun HomeScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .fillMaxHeight(0.85f)
-                            .padding(bottom = 68.dp),
+                            .padding(bottom = formSheetBottomPadding),
                     )
+                }
+
+                ADMIN_NGO_TAB -> {
+                    // Admin NGO tab: intentionally an empty bottom sheet.
+                    HomeBottomSheet(
+                        expanded = isSheetExpanded,
+                        onExpandedChange = { isSheetExpanded = it },
+                        title = "NGO",
+                        subtitle = "",
+                        onDragOffsetFractionChanged = { sheetOffsetFraction = it },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(bottom = 68.dp),
+                    ) {
+                        // Empty by design.
+                    }
                 }
 
                 else -> {
@@ -372,11 +414,13 @@ fun HomeScreen(
                         },
                         title = when {
                             selectedFoodItem != null -> ""
+                            isDonationsTab && isAdmin -> "Pending Listing"
                             isDonationsTab -> "Active Listing"
                             else -> DONATIONS_TITLE
                         },
                         subtitle = when {
                             selectedFoodItem != null -> ""
+                            isDonationsTab && isAdmin -> "Menunggu verifikasi"
                             isDonationsTab -> "Your shared items"
                             uiState.isLoading -> "Memuat listing…"
                             errorMessage != null && exploreListings.isEmpty() -> "Gagal memuat listing"
@@ -399,11 +443,39 @@ fun HomeScreen(
                             // Resolve the row from the cache so a detail refresh (contact,
                             // verification) updates the open sheet in place.
                             val detailItem =
-                                selectedId?.let { id -> foodList.firstOrNull { it.id == id } }
+                                selectedId?.let { id ->
+                                    foodList.firstOrNull { it.id == id }
+                                        ?: uiState.pendingListings.firstOrNull { it.id == id }
+                                }
 
                             when {
                                 detailItem != null -> FoodDetailView(
                                     foodItem = detailItem,
+                                )
+
+                                isDonations && isAdmin -> AdminDonationsSheetContent(
+                                    listings = uiState.pendingListings,
+                                    errorMessage = uiState.pendingListingsError,
+                                    onRefresh = viewModel::refreshPendingListings,
+                                    onOpen = { food ->
+                                        viewModel.selectFoodItem(food)
+                                        isSheetExpanded = true
+                                        onFoodItemClick(food)
+                                    },
+                                    onApprove = { food ->
+                                        viewModel.verifyListing(food.id, approved = true) { result ->
+                                            toastError(context, result)
+                                        }
+                                    },
+                                    onReject = { food, reason ->
+                                        viewModel.verifyListing(
+                                            foodId = food.id,
+                                            approved = false,
+                                            rejectionReason = reason,
+                                        ) { result ->
+                                            toastError(context, result)
+                                        }
+                                    },
                                 )
 
                                 isDonations -> DonationsSheetContent(
@@ -490,14 +562,13 @@ fun HomeScreen(
                     .align(Alignment.BottomCenter)
                     .fillMaxWidth()
                     .fillMaxHeight(0.85f)
-                    .padding(bottom = 68.dp),
+                    .padding(bottom = formSheetBottomPadding),
             )
         }
 
         // FLOATING CONTROLS: Bottom-Right Action Buttons (filter + compass)
         HomeFloatingActions(
             sheetOffsetFraction = sheetOffsetFraction,
-            onFilterClick = onFilterClick,
             onCompassClick = {
                 // Same behaviour as Mapbox's built-in compass: reset bearing/pitch
                 // to north while keeping the current center and zoom.
@@ -522,6 +593,7 @@ fun HomeScreen(
         // LAYER 3: Bottom Navigation Bar Stacked at the Foreground
         BottomNavigationBar(
             selectedTab = selectedTab,
+            isAdmin = isAdmin,
             onTabSelected = { tab ->
                 when (tab) {
                     // Explore: expand the sheet to display the list of food listings.
@@ -531,7 +603,7 @@ fun HomeScreen(
                         isSheetExpanded = true
                     }
 
-                    // Donations: show active listing.
+                    // Donations: show active listing (contributor) or pending queue (admin).
                     TAB_DONATIONS -> {
                         selectedTab = TAB_DONATIONS
                         viewModel.clearSelection()
@@ -552,111 +624,18 @@ fun HomeScreen(
                         isSheetExpanded = true
                     }
 
+                    // Admin-only NGO tab: empty bottom sheet.
+                    ADMIN_NGO_TAB -> {
+                        selectedTab = ADMIN_NGO_TAB
+                        viewModel.clearSelection()
+                        isSheetExpanded = true
+                    }
+
                     else -> Unit
                 }
             },
             modifier = Modifier.align(Alignment.BottomCenter),
         )
-    }
-}
-
-/** Active Listing Content displayed when the Donations tab is selected */
-@Composable
-private fun ActiveListingSheetContent(
-    onCreateListingClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val lightTealContainer = Color(0xFFE6F5F3)
-    val darkTealAccent = Color(0xFF0D7C66)
-    val cardBorderColor = Color(0xFFE8EEEE)
-    val textPrimary = Color(0xFF1E2D2C)
-    val textSecondary = Color(0xFF758584)
-
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(vertical = 12.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(containerColor = Color.White),
-            border = androidx.compose.foundation.BorderStroke(1.dp, cardBorderColor),
-            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 28.dp, horizontal = 20.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(52.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(lightTealContainer),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        painter = rememberIsometricBoxPainter(tint = darkTealAccent),
-                        contentDescription = null,
-                        tint = darkTealAccent,
-                        modifier = Modifier.size(26.dp),
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(14.dp))
-
-                Text(
-                    text = "No active listings yet",
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = textPrimary,
-                )
-
-                Spacer(modifier = Modifier.height(4.dp))
-
-                Text(
-                    text = "Share an item and make a contribution.",
-                    fontSize = 13.sp,
-                    color = textSecondary,
-                )
-
-                Spacer(modifier = Modifier.height(16.dp))
-
-                Button(
-                    onClick = onCreateListingClick,
-                    shape = RoundedCornerShape(12.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = darkTealAccent,
-                        contentColor = Color.White,
-                    ),
-                    contentPadding = androidx.compose.foundation.layout.PaddingValues(
-                        horizontal = 20.dp,
-                        vertical = 12.dp,
-                    ),
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(
-                            text = "+",
-                            fontSize = 18.sp,
-                            fontWeight = FontWeight.Bold,
-                        )
-
-                        Spacer(modifier = Modifier.width(6.dp))
-
-                        Text(
-                            text = "Create a listing",
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.SemiBold,
-                        )
-                    }
-                }
-            }
-        }
     }
 }
 
@@ -689,217 +668,6 @@ private fun FoodItem.toFormSeed(): ListingFormSeed {
         pickupNotes = pickupInstructions,
         expiryHours = remainingHours,
     )
-}
-
-/**
- * Donations tab: the signed-in user's listings with their verification summary and the
- * owner actions the backend allows (status, edit, delete, retry).
- */
-@Composable
-private fun DonationsSheetContent(
-    listings: List<FoodItem>,
-    summary: OwnedListingsSummary,
-    errorMessage: String?,
-    onRefresh: () -> Unit,
-    onCreateListingClick: () -> Unit,
-    onOpen: (FoodItem) -> Unit,
-    onSetStatus: (FoodItem, String) -> Unit,
-    onEdit: (FoodItem) -> Unit,
-    onDelete: (FoodItem) -> Unit,
-    onRetry: (FoodItem) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    var pendingDelete by remember { mutableStateOf<FoodItem?>(null) }
-
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(top = 8.dp),
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = "Total ${summary.total} • Menunggu ${summary.pending} • " +
-                    "Disetujui ${summary.approved} • Ditolak ${summary.rejected}",
-                fontSize = 12.sp,
-                color = Color(0xFF758584),
-                modifier = Modifier.weight(1f),
-            )
-
-            Text(
-                text = "Muat ulang",
-                fontSize = 12.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = PrimaryTeal,
-                modifier = Modifier
-                    .clickable { onRefresh() }
-                    .padding(6.dp),
-            )
-        }
-
-        errorMessage?.let { message ->
-            Spacer(modifier = Modifier.height(6.dp))
-            Text(
-                text = message,
-                fontSize = 12.sp,
-                color = Color(0xFFB3261E),
-            )
-        }
-
-        Spacer(modifier = Modifier.height(10.dp))
-
-        if (listings.isEmpty()) {
-            ActiveListingSheetContent(onCreateListingClick = onCreateListingClick)
-        } else {
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(max = 520.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-                contentPadding = PaddingValues(bottom = 16.dp),
-            ) {
-                items(items = listings, key = { it.id }) { item ->
-                    OwnerListingCard(
-                        foodItem = item,
-                        onClick = { onOpen(item) },
-                        onSetStatus = { status -> onSetStatus(item, status) },
-                        onEdit = { onEdit(item) },
-                        onDelete = { pendingDelete = item },
-                        onRetry = { onRetry(item) },
-                    )
-                }
-            }
-        }
-    }
-
-    pendingDelete?.let { item ->
-        AlertDialog(
-            onDismissRequest = { pendingDelete = null },
-            title = { Text(text = "Hapus listing?") },
-            text = {
-                Text(text = "\"${item.title}\" akan dihapus dari daftar dan dari server.")
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        onDelete(item)
-                        pendingDelete = null
-                    },
-                ) {
-                    Text(text = "Hapus", color = Color(0xFFB3261E))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { pendingDelete = null }) {
-                    Text(text = "Batal")
-                }
-            },
-        )
-    }
-}
-
-/** Painter helper for drawing the isometric box icon */
-@Composable
-private fun rememberIsometricBoxPainter(tint: Color): VectorPainter {
-    val imageVector = remember(tint) {
-        ImageVector.Builder(
-            name = "IsometricBox",
-            defaultWidth = 24.dp,
-            defaultHeight = 24.dp,
-            viewportWidth = 24f,
-            viewportHeight = 24f,
-        ).addPath(
-            pathData = addPathNodes("M12 3 L20 7 V17 L12 21 L4 17 V7 Z M12 11 V21 M12 11 L20 7 M12 11 L4 7"),
-            stroke = SolidColor(tint),
-            strokeLineWidth = 1.8f,
-            strokeLineCap = StrokeCap.Round,
-            strokeLineJoin = StrokeJoin.Round,
-        ).build()
-    }
-    return rememberVectorPainter(imageVector)
-}
-
-/** Spinner shown inside the sheet while `GET /api/foods` is in flight. */
-@Composable
-private fun SheetLoadingState(modifier: Modifier = Modifier) {
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(160.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        CircularProgressIndicator(color = PrimaryTeal)
-    }
-}
-
-/** Error message + retry shown inside the sheet when the request fails. */
-@Composable
-private fun SheetErrorState(
-    message: String,
-    onRetry: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(vertical = 24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Text(
-            text = message,
-            fontSize = 14.sp,
-            color = Color(0xFF757575),
-            textAlign = TextAlign.Center,
-        )
-
-        Spacer(modifier = Modifier.height(12.dp))
-
-        Button(
-            onClick = onRetry,
-            colors = ButtonDefaults.buttonColors(
-                containerColor = PrimaryTeal,
-                contentColor = Color.White,
-            ),
-        ) {
-            Text(text = "Coba lagi", fontSize = 14.sp)
-        }
-    }
-}
-
-/**
- * Shown when the client-side search matches none of the already-loaded listings.
- *
- * @param query Search text typed by the user.
- */
-@Composable
-private fun SheetEmptySearchState(
-    query: String,
-    modifier: Modifier = Modifier,
-) {
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 24.dp, vertical = 32.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Text(
-            text = "Tidak ada listing yang cocok dengan \"${query.trim()}\"",
-            fontSize = 14.sp,
-            color = Color(0xFF757575),
-            textAlign = TextAlign.Center,
-        )
-
-        Spacer(modifier = Modifier.height(6.dp))
-
-        Text(
-            text = "Coba kata kunci lain, misalnya nama makanan atau lokasi.",
-            fontSize = 12.sp,
-            color = Color(0xFF9E9E9E),
-            textAlign = TextAlign.Center,
-        )
-    }
 }
 
 /** Subtitle for the sheet header while a search is active, e.g. `2 hasil untuk "ayam"`. */

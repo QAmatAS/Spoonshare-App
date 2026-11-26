@@ -5,8 +5,17 @@ import com.example.mapboxtestapp.data.local.dao.SyncStateDao
 import com.example.mapboxtestapp.data.local.entity.ListingEntity
 import com.example.mapboxtestapp.data.local.entity.SyncStateEntity
 import com.example.mapboxtestapp.data.mapper.toEntity
+import com.example.mapboxtestapp.data.mapper.toFoodItem
+import com.example.mapboxtestapp.data.model.FoodItem
 import com.example.mapboxtestapp.data.model.OwnedListingsSummary
 import com.example.mapboxtestapp.data.remote.FoodApi
+import com.example.mapboxtestapp.data.remote.dto.VerifyListingRequest
+
+/** Result of one `GET /api/me/listings` pull: the header summary plus the owner's rows. */
+data class MyListingsSnapshot(
+    val summary: OwnedListingsSummary,
+    val listings: List<FoodItem>,
+)
 
 /**
  * Pulls the Explore feed into Room and refreshes single listings on demand.
@@ -83,10 +92,12 @@ class FeedSyncer(
 
     /**
      * `GET /api/me/listings` into the cache: the owner's own listings, including rejected
-     * and cancelled rows the Explore feed hides. Returns the server summary for the header
-     * badges.
+     * and cancelled rows the Explore feed hides.
+     *
+     * @return the server summary for the header badges plus the API rows (merged with any
+     *   still-queued local writes so Donations never hides an optimistic change).
      */
-    suspend fun pullMyListings(contributorId: String): OwnedListingsSummary {
+    suspend fun pullMyListings(contributorId: String): MyListingsSnapshot {
         val fetched = mutableListOf<ListingEntity>()
         var summary: OwnedListingsSummary? = null
         var page = 1
@@ -108,8 +119,10 @@ class FeedSyncer(
             page += 1
         } while (hasMore && page <= MAX_PAGES)
 
-        if (fetched.isNotEmpty()) {
-            listingDao.upsertAll(mergeWithLocal(fetched))
+        val merged = if (fetched.isNotEmpty()) {
+            mergeWithLocal(fetched).also { listingDao.upsertAll(it) }
+        } else {
+            emptyList()
         }
 
         // A complete own-listings pull also removes owner rows deleted server-side.
@@ -124,7 +137,63 @@ class FeedSyncer(
             )
         )
 
-        return summary ?: OwnedListingsSummary(total = fetched.size)
+        // Include optimistic rows that are not on the server yet (offline create/status/
+        // edit/delete) so the Donations tab matches what the outbox is about to send.
+        val pendingLocal = listingDao.pendingSyncRows()
+            .filter { it.contributorId == contributorId }
+
+        val listings = (merged + pendingLocal)
+            .distinctBy { it.foodId }
+            .sortedByDescending { it.createdAt.orEmpty() }
+            .map { it.toFoodItem() }
+
+        return MyListingsSnapshot(
+            summary = summary ?: OwnedListingsSummary(total = fetched.size),
+            listings = listings,
+        )
+    }
+
+    /**
+     * `GET /api/foods?verification_status=pending` for the admin moderation list.
+     *
+     * Deliberately not written into Room: pending rows belong to other contributors and
+     * should not leak into the admin's Explore/map caches.
+     */
+    suspend fun fetchPendingListings(): List<FoodItem> {
+        val fetched = mutableListOf<FoodItem>()
+        var page = 1
+        var hasMore: Boolean
+
+        do {
+            val response = api.getFoods(
+                verificationStatus = PENDING_VERIFICATION,
+                page = page,
+                limit = PAGE_SIZE,
+            )
+
+            fetched += response.data.orEmpty().mapNotNull { it.toEntity()?.toFoodItem() }
+            hasMore = response.hasMore == true
+            page += 1
+        } while (hasMore && page <= MAX_PAGES)
+
+        return fetched
+    }
+
+    /** `PATCH /api/foods/:id/verify` - admin decision for a pending listing. */
+    suspend fun verifyListing(
+        foodId: String,
+        approved: Boolean,
+        rejectionReason: String? = null,
+    ) {
+        api.verifyFood(
+            foodId = foodId,
+            body = VerifyListingRequest(
+                decision = if (approved) APPROVED_VERIFICATION else REJECTED_VERIFICATION,
+                reason = rejectionReason
+                    ?.trim()
+                    ?.takeIf { !approved && it.isNotEmpty() },
+            ),
+        )
     }
 
     /**
@@ -158,5 +227,8 @@ class FeedSyncer(
     private companion object {
         const val PAGE_SIZE = 100
         const val MAX_PAGES = 20
+        const val PENDING_VERIFICATION = "pending"
+        const val APPROVED_VERIFICATION = "approved"
+        const val REJECTED_VERIFICATION = "rejected"
     }
 }

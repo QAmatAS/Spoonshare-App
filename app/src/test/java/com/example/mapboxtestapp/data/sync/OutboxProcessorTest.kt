@@ -326,6 +326,11 @@ class OutboxProcessorTest {
             return DataEnvelope()
         }
 
+        override suspend fun verifyFood(
+            foodId: String,
+            body: com.example.mapboxtestapp.data.remote.dto.VerifyListingRequest,
+        ): DataEnvelope<FoodListingDto> = DataEnvelope()
+
         override suspend fun deleteFood(foodId: String): Response<ResponseBody> =
             deleteResponse ?: Response.success(null)
     }

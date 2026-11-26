@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -25,25 +24,22 @@ import com.example.mapboxtestapp.R
 import com.example.mapboxtestapp.ui.theme.PrimaryTeal
 
 /**
- * Floating action buttons anchored to the bottom-right of the Home screen
- * (filter and compass).
+ * Floating action button anchored to the bottom-right of the Home screen (compass).
  *
  * The compass button replaces Mapbox's built-in compass ornament: tapping it
  * resets the map orientation to north.
  *
- * The buttons follow the draggable bottom sheet and fade out once the sheet is
+ * The button follows the draggable bottom sheet and fades out once the sheet is
  * dragged past roughly a third of its travel, matching the Home screen design.
  *
  * @param sheetOffsetFraction Normalized sheet drag offset (0f = expanded, 1f = collapsed).
  * @param modifier Custom modifier for the root container (used to align it, e.g. `Alignment.BottomEnd`).
- * @param onFilterClick Callback when the filter button is tapped.
  * @param onCompassClick Callback when the compass button is tapped.
  */
 @Composable
 fun HomeFloatingActions(
     sheetOffsetFraction: Float,
     modifier: Modifier = Modifier,
-    onFilterClick: () -> Unit = {},
     onCompassClick: () -> Unit = {},
 ) {
     val isVisible = sheetOffsetFraction > 0.65f
@@ -65,27 +61,6 @@ fun HomeFloatingActions(
         verticalArrangement = Arrangement.spacedBy(12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        // Filter Button
-        Surface(
-            onClick = onFilterClick,
-            shape = RoundedCornerShape(14.dp),
-            color = Color.White,
-            shadowElevation = 6.dp,
-            modifier = Modifier.size(48.dp),
-        ) {
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier.fillMaxSize(),
-            ) {
-                Icon(
-                    painter = painterResource(id = R.drawable.ic_sliders),
-                    contentDescription = "Filter",
-                    tint = PrimaryTeal,
-                    modifier = Modifier.size(24.dp),
-                )
-            }
-        }
-
         // Compass Button (resets map orientation to north)
         Surface(
             onClick = onCompassClick,

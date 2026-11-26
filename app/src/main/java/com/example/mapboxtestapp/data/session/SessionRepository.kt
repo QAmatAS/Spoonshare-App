@@ -56,8 +56,10 @@ class SessionRepository(
 
         when (val result = authRepository.getCurrentUser()) {
             is AuthResult.Success -> {
-                userDao?.upsert(result.user.toEntity())
-                _state.value = SessionState.LoggedIn(result.user)
+                // Keep local profile edits until the backend has an update endpoint.
+                val merged = mergeLocalProfile(result.user, cachedUser)
+                userDao?.upsert(merged.toEntity())
+                _state.value = SessionState.LoggedIn(merged)
             }
 
             is AuthResult.Error -> when {
@@ -110,6 +112,70 @@ class SessionRepository(
         tokenStore.clear()
         _state.value = SessionState.LoggedOut
         scope.launch { userDao?.clear() }
+    }
+
+    /**
+     * Updates the profile fields cached on this device and publishes the new user to the
+     * session. The backend has no profile update endpoint yet, so this keeps the edit
+     * available offline and applies immediately across the UI.
+     *
+     * The name is kept when the caller sends a blank display name, matching the
+     * `/api/login` fallback (`personal_info.display_name` -> `name`).
+     */
+    suspend fun updateLocalProfile(
+        displayName: String,
+        bio: String,
+        phone: String,
+        avatarUrl: String,
+    ) {
+        val current = (_state.value as? SessionState.LoggedIn)?.user ?: return
+
+        val updated = current.copy(
+            displayName = displayName.takeIf { it.isNotBlank() } ?: current.name,
+            bio = bio,
+            phone = phone,
+            avatarUrl = avatarUrl,
+        )
+
+        userDao?.upsert(updated.toEntity())
+        tokenStore.markProfileEdited()
+        _state.value = SessionState.LoggedIn(updated)
+    }
+
+    /**
+     * Overlays locally edited personal info onto a server profile while the backend has no
+     * profile update endpoint. Applies only to the same user and only after a local edit.
+     */
+    private fun mergeLocalProfile(server: User, cached: User?): User {
+        if (cached == null || !tokenStore.hasProfileEdits() || cached.userId != server.userId) {
+            return server
+        }
+
+        return server.copy(
+            displayName = cached.displayName,
+            avatarUrl = cached.avatarUrl,
+            bio = cached.bio,
+            phone = cached.phone,
+        )
+    }
+
+    /**
+     * Re-reads `GET /api/me` (e.g. when the Profile screen opens), refreshing the cached
+     * profile and stats. A `401` signs the user out; network failures keep the cache.
+     */
+    suspend fun refreshProfile() {
+        if (_state.value !is SessionState.LoggedIn) return
+
+        when (val result = authRepository.getCurrentUser()) {
+            is AuthResult.Success -> {
+                // A refresh must not undo edits the server cannot accept yet.
+                val merged = mergeLocalProfile(result.user, userDao?.current()?.toUser())
+                userDao?.upsert(merged.toEntity())
+                _state.value = SessionState.LoggedIn(merged)
+            }
+
+            is AuthResult.Error -> if (result.code == 401) logout()
+        }
     }
 
     /** Invoked by [com.example.mapboxtestapp.data.remote.AuthInterceptor] on a 401. */

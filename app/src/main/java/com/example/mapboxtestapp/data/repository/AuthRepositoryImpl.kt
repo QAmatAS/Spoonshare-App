@@ -9,6 +9,7 @@ import com.example.mapboxtestapp.data.remote.dto.LoginRequest
 import com.example.mapboxtestapp.data.remote.dto.RegisterRequest
 import retrofit2.HttpException
 import java.io.IOException
+import java.util.Locale
 
 /**
  * [AuthRepository] backed by the real REST API at BuildConfig.API_BASE_URL.
@@ -117,7 +118,7 @@ class AuthRepositoryImpl(
             name = accountName,
             email = accountEmail,
             userId = userId.orEmpty(),
-            role = role ?: User.ROLE_CONTRIBUTOR,
+            role = (role ?: User.ROLE_CONTRIBUTOR).trim().lowercase(Locale.US),
             displayName = info?.displayName?.takeIf { it.isNotBlank() } ?: accountName,
             avatarUrl = info?.avatarUrl.orEmpty(),
             bio = info?.bio.orEmpty(),

@@ -25,10 +25,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.mapboxtestapp.R
 import com.example.mapboxtestapp.ui.components.AuthScreenScaffold
 import com.example.mapboxtestapp.ui.components.CustomTextField
 import com.example.mapboxtestapp.ui.components.PasswordTextField
-import com.example.mapboxtestapp.ui.components.SocialLoginSection
 import com.example.mapboxtestapp.ui.theme.PrimaryTeal
 import com.example.mapboxtestapp.ui.viewmodel.LoginUiState
 import com.example.mapboxtestapp.ui.viewmodel.LoginViewModel
@@ -39,7 +39,8 @@ import com.example.mapboxtestapp.ui.viewmodel.LoginViewModel
  * @param modifier Custom modifier for the root container.
  * @param viewModel ViewModel managing screen state and login logic.
  * @param onLoginSuccess Callback triggered when authentication succeeds.
- * @param onSocialLoginClick Callback when a social login icon is tapped.
+ * @param onSocialLoginClick Unused: the placeholder social login buttons were removed. Kept so
+ *   existing callers still compile.
  * @param customImagePainter Optional custom painter to override the bottom illustration.
  */
 @Composable
@@ -83,9 +84,10 @@ fun LoginScreenContent(
     customImagePainter: Painter? = null,
 ) {
     AuthScreenScaffold(
-        title = "Welcome Back",
-        subtitle = "Sign in to Continue",
-        imageContentDescription = "Login Cat Illustration",
+        title = "Selamat Datang",
+        subtitle = "Masuk untuk melanjutkan",
+        imageContentDescription = "Ilustrasi dua orang berbagi makanan",
+        imageRes = R.drawable.illus_login,
         modifier = modifier,
         imagePainter = customImagePainter,
         contentTopSpacing = 36.dp,
@@ -107,8 +109,7 @@ fun LoginScreenContent(
             label = "Password",
             value = uiState.password,
             onValueChange = onPasswordChange,
-            placeholder = "Isi Password Anda",
-            showVisibilityToggle = false,
+            placeholder = "Masukkan password",
         )
 
         if (uiState.errorMessage != null) {
@@ -125,7 +126,7 @@ fun LoginScreenContent(
         if (uiState.loggedInUser != null) {
             Spacer(modifier = Modifier.height(12.dp))
             Text(
-                text = "Login berhasil. Halo, ${uiState.loggedInUser.name}!",
+                text = "Berhasil masuk. Halo, ${uiState.loggedInUser.name}!",
                 color = PrimaryTeal,
                 fontSize = 14.sp,
                 fontWeight = FontWeight.SemiBold,
@@ -158,19 +159,12 @@ fun LoginScreenContent(
                 )
             } else {
                 Text(
-                    text = "Login",
+                    text = "Masuk",
                     fontSize = 16.sp,
                     fontWeight = FontWeight.SemiBold,
                 )
             }
         }
-
-        Spacer(modifier = Modifier.height(20.dp))
-
-        // Other Login Method
-        SocialLoginSection(
-            onSocialLoginClick = onSocialLoginClick,
-        )
     }
 }
 

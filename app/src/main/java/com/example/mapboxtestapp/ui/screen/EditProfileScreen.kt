@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.mapboxtestapp.R
 import com.example.mapboxtestapp.ui.components.FormFieldInput
+import com.example.mapboxtestapp.ui.components.RequiredFieldNote
 import com.example.mapboxtestapp.ui.components.ProfilePhotoPicker
 import com.example.mapboxtestapp.ui.theme.PrimaryTeal
 import com.example.mapboxtestapp.ui.viewmodel.EditProfileUiState
@@ -163,6 +164,10 @@ fun EditProfileContent(
                 color = TextSecondary,
             )
 
+            Spacer(modifier = Modifier.height(4.dp))
+
+            RequiredFieldNote()
+
             Spacer(modifier = Modifier.height(20.dp))
 
             Card(
@@ -198,7 +203,7 @@ fun EditProfileContent(
                         label = "Nomor telepon",
                         value = uiState.phone,
                         onValueChange = onPhoneChange,
-                        placeholder = "e.g. +6281234567890",
+                        placeholder = "Contoh: +6281234567890",
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
                     )
                 }
@@ -218,8 +223,7 @@ fun EditProfileContent(
             Spacer(modifier = Modifier.height(14.dp))
 
             Text(
-                text = "Perubahan disimpan di perangkat ini. Sinkronisasi ke server akan " +
-                    "aktif setelah endpoint profil tersedia.",
+                text = "Perubahan profil saat ini disimpan di perangkat ini.",
                 fontSize = 12.sp,
                 color = TextSecondary,
                 modifier = Modifier.fillMaxWidth(),

@@ -30,7 +30,7 @@ class ProfileComponentsTest {
         }
 
         composeRule.onNodeWithText("3").assertIsDisplayed()
-        composeRule.onNodeWithText("Total Contribution").assertIsDisplayed()
+        composeRule.onNodeWithText("Total Kontribusi").assertIsDisplayed()
         composeRule.onNodeWithText("2").assertIsDisplayed()
         composeRule.onNodeWithText("Disetujui").assertIsDisplayed()
     }
@@ -43,8 +43,8 @@ class ProfileComponentsTest {
             EmptyActiveListingCard(onCreateListingClick = { clicked = true })
         }
 
-        composeRule.onNodeWithText("No active listings yet").assertIsDisplayed()
-        composeRule.onNodeWithText("Create a listing").performClick()
+        composeRule.onNodeWithText("Belum ada listing aktif").assertIsDisplayed()
+        composeRule.onNodeWithText("Buat listing").performClick()
 
         composeRule.waitForIdle()
         assertTrue(clicked)

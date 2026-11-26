@@ -19,6 +19,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.example.mapboxtestapp.R
 import com.example.mapboxtestapp.ui.theme.PrimaryTeal
@@ -34,12 +35,14 @@ import com.example.mapboxtestapp.ui.theme.PrimaryTeal
  *
  * @param sheetOffsetFraction Normalized sheet drag offset (0f = expanded, 1f = collapsed).
  * @param modifier Custom modifier for the root container (used to align it, e.g. `Alignment.BottomEnd`).
+ * @param bottomInset Height of the bottom navigation bar the sheet rests on.
  * @param onCompassClick Callback when the compass button is tapped.
  */
 @Composable
 fun HomeFloatingActions(
     sheetOffsetFraction: Float,
     modifier: Modifier = Modifier,
+    bottomInset: Dp = 68.dp,
     onCompassClick: () -> Unit = {},
 ) {
     val isVisible = sheetOffsetFraction > 0.65f
@@ -52,7 +55,8 @@ fun HomeFloatingActions(
     if (fabAlpha <= 0f) return
 
     // Keep the buttons floating just above the bottom sheet as it moves.
-    val bottomPadding = 250.dp + (240.dp * (1f - sheetOffsetFraction))
+    // 182dp = collapsed sheet peek (140dp) + a gap, measured from the top of the bottom bar.
+    val bottomPadding = (bottomInset + 182.dp) + (240.dp * (1f - sheetOffsetFraction))
 
     Column(
         modifier = modifier
@@ -75,7 +79,7 @@ fun HomeFloatingActions(
             ) {
                 Icon(
                     painter = painterResource(id = R.drawable.ic_compass),
-                    contentDescription = "Reset north",
+                    contentDescription = "Arahkan peta ke utara",
                     tint = PrimaryTeal,
                     modifier = Modifier.size(24.dp),
                 )

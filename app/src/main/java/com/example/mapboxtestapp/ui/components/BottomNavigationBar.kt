@@ -29,8 +29,8 @@ import com.example.mapboxtestapp.ui.theme.PrimaryTeal
 /**
  * Layer 3: Dedicated Bottom Navigation Bar component stacked at the foreground of HomeScreen.
  *
- * Contributors see Explore / Donations / Contribute / Join. Admins see only
- * Explore / Donations / NGO.
+ * Contributors see Jelajah / Donasi / Kontribusi / Gabung. Admins see only
+ * Jelajah / Donasi / NGO.
  *
  * @param isAdmin Whether the signed-in user has the admin role.
  */
@@ -56,14 +56,14 @@ fun BottomNavigationBar(
         ) {
             BottomNavItem(
                 iconRes = R.drawable.ic_explore,
-                label = "Explore",
+                label = "Jelajah",
                 isSelected = selectedTab == 0,
                 onClick = { onTabSelected(0) },
             )
 
             BottomNavItem(
                 iconRes = R.drawable.ic_donations,
-                label = "Donations",
+                label = "Donasi",
                 isSelected = selectedTab == 1,
                 onClick = { onTabSelected(1) },
             )
@@ -78,14 +78,14 @@ fun BottomNavigationBar(
             } else {
                 BottomNavItem(
                     iconRes = R.drawable.ic_contribute,
-                    label = "Contribute",
+                    label = "Kontribusi",
                     isSelected = selectedTab == 2,
                     onClick = { onTabSelected(2) },
                 )
 
                 BottomNavItem(
                     iconRes = R.drawable.ic_contribute,
-                    label = "Join",
+                    label = "Gabung",
                     isSelected = selectedTab == 3,
                     onClick = { onTabSelected(3) },
                 )

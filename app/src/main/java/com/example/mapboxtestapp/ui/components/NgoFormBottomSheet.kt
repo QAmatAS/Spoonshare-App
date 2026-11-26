@@ -164,6 +164,10 @@ private fun NgoApplicationForm(
             color = TextDark,
         )
 
+        Spacer(modifier = Modifier.height(4.dp))
+
+        RequiredFieldNote()
+
         Spacer(modifier = Modifier.height(14.dp))
 
         FormFieldInput(
@@ -185,7 +189,7 @@ private fun NgoApplicationForm(
                 whatsapp = it
                 onFormChanged()
             },
-            placeholder = "e.g. +6281234567890",
+            placeholder = "Contoh: +6281234567890",
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
         )
 
@@ -198,7 +202,7 @@ private fun NgoApplicationForm(
                 email = it
                 onFormChanged()
             },
-            placeholder = "e.g. email@example.com",
+            placeholder = "Contoh: email@example.com",
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
         )
 
@@ -216,7 +220,7 @@ private fun NgoApplicationForm(
         Text(
             text = "Foto KTP hanya dilihat admin untuk verifikasi dan tidak ditampilkan ke pengguna lain.",
             fontSize = 12.sp,
-            color = Color(0xFF757575),
+            color = Color(0xFF5F6B6A),
         )
 
         state.formError?.let { message ->
@@ -250,6 +254,8 @@ private fun NgoApplicationForm(
                 Text(text = "Kirim pendaftaran", fontSize = 16.sp, fontWeight = FontWeight.Bold)
             }
         }
+
+        Spacer(modifier = Modifier.height(16.dp))
     }
 }
 

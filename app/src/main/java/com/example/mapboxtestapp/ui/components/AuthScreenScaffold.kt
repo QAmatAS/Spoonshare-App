@@ -1,5 +1,6 @@
 package com.example.mapboxtestapp.ui.components
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -38,6 +39,7 @@ import com.example.mapboxtestapp.ui.theme.TextDark
  * @param title Large script-style title.
  * @param subtitle Short line under the title.
  * @param imagePainter Optional custom painter to override the bottom illustration.
+ * @param imageRes Drawable used for the bottom illustration when [imagePainter] is null.
  * @param imageContentDescription Accessibility description for the illustration.
  * @param modifier Custom modifier for the root container.
  * @param contentTopSpacing Gap between the subtitle and [content].
@@ -51,6 +53,7 @@ fun AuthScreenScaffold(
     imageContentDescription: String,
     modifier: Modifier = Modifier,
     imagePainter: Painter? = null,
+    @DrawableRes imageRes: Int = R.drawable.illus_login,
     contentTopSpacing: Dp = 32.dp,
     imageHeight: Dp = 220.dp,
     content: @Composable ColumnScope.() -> Unit,
@@ -98,9 +101,9 @@ fun AuthScreenScaffold(
                 content()
             }
 
-            // Bottom illustration (cat with yellow umbrella).
+            // Bottom illustration (original vector artwork).
             Image(
-                painter = imagePainter ?: painterResource(id = R.drawable.login_image),
+                painter = imagePainter ?: painterResource(id = imageRes),
                 contentDescription = imageContentDescription,
                 modifier = Modifier
                     .fillMaxWidth()

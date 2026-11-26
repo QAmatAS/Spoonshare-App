@@ -56,7 +56,7 @@ fun PasswordTextField(
                         painter = painterResource(
                             id = if (isPasswordVisible) R.drawable.ic_eye else R.drawable.ic_eye_off
                         ),
-                        contentDescription = if (isPasswordVisible) "Hide password" else "Show password",
+                        contentDescription = if (isPasswordVisible) "Sembunyikan password" else "Tampilkan password",
                         tint = Color.Gray,
                     )
                 }

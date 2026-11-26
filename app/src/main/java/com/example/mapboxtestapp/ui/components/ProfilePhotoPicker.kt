@@ -66,8 +66,8 @@ fun ProfilePhotoPicker(
         AsyncImage(
             model = resolveApiUrl(avatarUrl),
             contentDescription = "Foto profil",
-            fallback = painterResource(id = R.drawable.jiwonaa),
-            error = painterResource(id = R.drawable.jiwonaa),
+            fallback = painterResource(id = R.drawable.ic_avatar_default),
+            error = painterResource(id = R.drawable.ic_avatar_default),
             contentScale = ContentScale.Crop,
             modifier = Modifier
                 .size(96.dp)

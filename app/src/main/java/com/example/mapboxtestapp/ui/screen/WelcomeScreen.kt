@@ -30,7 +30,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.mapboxtestapp.R
-import com.example.mapboxtestapp.ui.components.SocialLoginSection
 import com.example.mapboxtestapp.ui.theme.PacificoFontFamily
 import com.example.mapboxtestapp.ui.theme.PrimaryTeal
 import com.example.mapboxtestapp.ui.theme.TextDark
@@ -41,7 +40,8 @@ import com.example.mapboxtestapp.ui.theme.TextDark
  * @param modifier Custom modifier for the root container.
  * @param onLoginClick Callback when the Login button is tapped.
  * @param onSignUpClick Callback when the Sign Up button is tapped.
- * @param onSocialLoginClick Callback when a social login icon is tapped (returns platform identifier).
+ * @param onSocialLoginClick Unused: the placeholder social login buttons were removed. Kept so
+ *   existing callers still compile.
  * @param customImagePainter Optional custom painter to override the top illustration.
  */
 @Composable
@@ -62,7 +62,7 @@ fun WelcomeScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 28.dp, vertical = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.SpaceBetween
+            verticalArrangement = Arrangement.Center
         ) {
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -73,8 +73,8 @@ fun WelcomeScreen(
                 // Top Illustration
                 Image(
                     painter = customImagePainter
-                        ?: painterResource(id = R.drawable.welcome_splash),
-                    contentDescription = "Welcome Illustration",
+                        ?: painterResource(id = R.drawable.illus_welcome),
+                    contentDescription = "Ilustrasi dua orang berbagi makanan",
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(310.dp),
@@ -94,7 +94,7 @@ fun WelcomeScreen(
 
                 // Subtitle / Description Text
                 Text(
-                    text = "lorem ipsum dolor sit amet consectetur\nadipiscing elit excepteur id eiusmod irure\npariatur corrupti temporibus dolorem .",
+                    text = "Berbagi makanan layak konsumsi dengan sesama.\nTemukan, bagikan, dan ambil makanan\ndi sekitarmu dengan mudah.",
                     fontSize = 14.sp,
                     lineHeight = 20.sp,
                     color = TextDark,
@@ -123,7 +123,7 @@ fun WelcomeScreen(
                         elevation = ButtonDefaults.buttonElevation(0.dp, 0.dp),
                     ) {
                         Text(
-                            text = "Login",
+                            text = "Masuk",
                             fontSize = 16.sp,
                             fontWeight = FontWeight.SemiBold,
                         )
@@ -142,18 +142,13 @@ fun WelcomeScreen(
                         )
                     ) {
                         Text(
-                            text = "Sign Up",
+                            text = "Daftar",
                             fontSize = 16.sp,
                             fontWeight = FontWeight.SemiBold,
                         )
                     }
                 }
             }
-
-            // Bottom Social Login Section Composable
-            SocialLoginSection(
-                onSocialLoginClick = onSocialLoginClick,
-            )
         }
     }
 }

@@ -70,7 +70,7 @@ fun TopSearchBar(
             // Search icon from the drawable
             Icon(
                 painter = painterResource(id = R.drawable.ic_search),
-                contentDescription = "Search",
+                contentDescription = "Cari",
                 tint = Color(0xFF757575),
                 modifier = Modifier.size(24.dp),
             )
@@ -84,7 +84,7 @@ fun TopSearchBar(
             ) {
                 if (searchQuery.isEmpty()) {
                     Text(
-                        text = "Search",
+                        text = "Cari makanan atau lokasi",
                         color = Color.Gray,
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Normal,
@@ -107,10 +107,10 @@ fun TopSearchBar(
             // User Profile Avatar
             AsyncImage(
                 model = resolveApiUrl(avatarUrl),
-                contentDescription = "Profile Avatar",
+                contentDescription = "Foto profil",
                 contentScale = ContentScale.Crop,
-                fallback = painterResource(id = R.drawable.jiwonaa),
-                error = painterResource(id = R.drawable.jiwonaa),
+                fallback = painterResource(id = R.drawable.ic_avatar_default),
+                error = painterResource(id = R.drawable.ic_avatar_default),
                 modifier = Modifier
                     .size(42.dp)
                     .clip(CircleShape)

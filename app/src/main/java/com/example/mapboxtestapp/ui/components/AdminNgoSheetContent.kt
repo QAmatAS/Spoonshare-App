@@ -12,9 +12,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -126,39 +124,17 @@ fun AdminNgoSheetContent(
     }
 
     rejectTarget?.let { volunteer ->
-        AlertDialog(
-            onDismissRequest = { rejectTarget = null },
-            title = { Text(text = "Tolak pendaftaran?") },
-            text = {
-                Column {
-                    Text(text = "Pendaftaran ${volunteer.fullName} akan ditolak dan ia akan melihat alasannya.")
-                    Spacer(modifier = Modifier.height(10.dp))
-                    FormFieldInput(
-                        label = "Alasan penolakan *",
-                        value = rejectionReason,
-                        onValueChange = { rejectionReason = it },
-                        placeholder = "e.g. Foto KTP buram",
-                        singleLine = false,
-                        minLines = 2,
-                    )
-                }
+        RejectReasonDialog(
+            title = "Tolak pendaftaran?",
+            message = "Pendaftaran ${volunteer.fullName} akan ditolak dan ia akan melihat alasannya.",
+            reason = rejectionReason,
+            onReasonChange = { rejectionReason = it },
+            reasonPlaceholder = "Contoh: Foto KTP buram",
+            onConfirm = {
+                onReject(volunteer, rejectionReason.trim())
+                rejectTarget = null
             },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        onReject(volunteer, rejectionReason.trim())
-                        rejectTarget = null
-                    },
-                    enabled = rejectionReason.isNotBlank(),
-                ) {
-                    Text(text = "Tolak", color = Color(0xFFB3261E))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { rejectTarget = null }) {
-                    Text(text = "Batal")
-                }
-            },
+            onDismiss = { rejectTarget = null },
         )
     }
 }

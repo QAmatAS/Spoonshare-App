@@ -37,6 +37,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -116,6 +117,9 @@ private const val TAB_CONTRIBUTE = 2
 private const val TAB_JOIN = 3
 
 private const val DONATIONS_TITLE = "Makanan tersedia"
+
+// Fallback until the bottom bar has been measured.
+private val BOTTOM_BAR_MIN_HEIGHT = 68.dp
 
 /**
  * Home screen: map with a pin per listing plus a draggable list/detail sheet.
@@ -212,7 +216,16 @@ fun HomeScreen(
     // keyboard is open it covers that nav bar, so drop the extra gap and let the sheet
     // rest directly on top of the IME.
     val imeVisible = WindowInsets.ime.getBottom(LocalDensity.current) > 0
-    val formSheetBottomPadding = if (imeVisible) 0.dp else 68.dp
+
+    // Real height of the bottom navigation bar (it grows with the system navigation bar:
+    // 3-button navigation is taller than gesture navigation). Every sheet rests on top of
+    // it, so measuring it keeps the bottom of each sheet from being hidden behind the bar.
+    var bottomBarHeightPx by remember { mutableIntStateOf(0) }
+    val bottomBarHeight = maxOf(
+        with(LocalDensity.current) { bottomBarHeightPx.toDp() },
+        BOTTOM_BAR_MIN_HEIGHT,
+    )
+    val formSheetBottomPadding = if (imeVisible) 0.dp else bottomBarHeight
 
     // Pins stay visible for the list/detail sheet; only the full-height Contribute and
     // Join forms cover the map completely.
@@ -459,7 +472,7 @@ fun HomeScreen(
                         onDragOffsetFractionChanged = { sheetOffsetFraction = it },
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(bottom = 68.dp),
+                            .padding(bottom = bottomBarHeight),
                     ) {
                         AdminNgoSheetContent(
                             queue = volunteerState.queue,
@@ -503,14 +516,14 @@ fun HomeScreen(
                         },
                         title = when {
                             selectedFoodItem != null -> ""
-                            isDonationsTab && isAdmin -> "Pending Listing"
-                            isDonationsTab -> "Active Listing"
+                            isDonationsTab && isAdmin -> "Listing Menunggu"
+                            isDonationsTab -> "Listing Aktif"
                             else -> DONATIONS_TITLE
                         },
                         subtitle = when {
                             selectedFoodItem != null -> ""
                             isDonationsTab && isAdmin -> "Menunggu verifikasi"
-                            isDonationsTab -> "Your shared items"
+                            isDonationsTab -> "Makanan yang kamu bagikan"
                             uiState.isLoading -> "Memuat listing…"
                             errorMessage != null && exploreListings.isEmpty() -> "Gagal memuat listing"
                             isSearching -> searchResultSubtitle(filteredListings.size, searchQuery)
@@ -519,7 +532,7 @@ fun HomeScreen(
                         onDragOffsetFractionChanged = { sheetOffsetFraction = it },
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(bottom = 68.dp),
+                            .padding(bottom = bottomBarHeight),
                     ) {
                         AnimatedContent(
                             targetState = Pair(uiState.selectedFoodId, isDonationsTab),
@@ -671,6 +684,7 @@ fun HomeScreen(
         // FLOATING CONTROLS: Bottom-Right Action Buttons (filter + compass)
         HomeFloatingActions(
             sheetOffsetFraction = sheetOffsetFraction,
+            bottomInset = bottomBarHeight,
             onCompassClick = {
                 // Same behaviour as Mapbox's built-in compass: reset bearing/pitch
                 // to north while keeping the current center and zoom.
@@ -736,7 +750,9 @@ fun HomeScreen(
                     else -> Unit
                 }
             },
-            modifier = Modifier.align(Alignment.BottomCenter),
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .onSizeChanged { bottomBarHeightPx = it.height },
         )
     }
 }
@@ -808,4 +824,4 @@ private fun bottomSheetSwitchTransition(): ContentTransform {
 @Composable
 fun HomeScreenPreview() {
     HomeScreen()
-}
+}

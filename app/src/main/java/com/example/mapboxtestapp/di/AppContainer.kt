@@ -17,6 +17,8 @@ import com.example.mapboxtestapp.data.repository.AuthRepository
 import com.example.mapboxtestapp.data.repository.AuthRepositoryImpl
 import com.example.mapboxtestapp.data.repository.FoodRepository
 import com.example.mapboxtestapp.data.repository.FoodRepositoryImpl
+import com.example.mapboxtestapp.data.repository.VolunteerRepository
+import com.example.mapboxtestapp.data.repository.VolunteerRepositoryImpl
 import com.example.mapboxtestapp.data.session.SessionRepository
 import com.example.mapboxtestapp.data.sync.FeedSyncer
 import com.example.mapboxtestapp.data.sync.NotificationLifecycle
@@ -144,6 +146,8 @@ object AppContainer {
             gson = ApiClient.gson,
         )
     }
+
+    val volunteerRepository: VolunteerRepository by lazy { VolunteerRepositoryImpl() }
 
     fun init(context: Context) {
         if (::appContext.isInitialized) return

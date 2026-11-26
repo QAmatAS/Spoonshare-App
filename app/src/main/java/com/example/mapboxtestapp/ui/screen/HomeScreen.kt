@@ -42,9 +42,14 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.mapboxtestapp.data.mapper.parseIsoUtc
 import com.example.mapboxtestapp.data.model.FoodItem
+import com.example.mapboxtestapp.data.model.Volunteer
+import com.example.mapboxtestapp.data.remote.resolveApiUrl
 import com.example.mapboxtestapp.data.repository.FoodSyncResult
+import com.example.mapboxtestapp.data.session.SessionState
+import com.example.mapboxtestapp.di.AppContainer
 import com.example.mapboxtestapp.ui.components.ADMIN_NGO_TAB
 import com.example.mapboxtestapp.ui.components.AdminDonationsSheetContent
+import com.example.mapboxtestapp.ui.components.AdminNgoSheetContent
 import com.example.mapboxtestapp.ui.components.BottomNavigationBar
 import com.example.mapboxtestapp.ui.components.DonationsSheetContent
 import com.example.mapboxtestapp.ui.components.FoodDetailView
@@ -53,6 +58,7 @@ import com.example.mapboxtestapp.ui.components.FoodListingList
 import com.example.mapboxtestapp.ui.components.FoodMapPin
 import com.example.mapboxtestapp.ui.components.HomeBottomSheet
 import com.example.mapboxtestapp.ui.components.HomeFloatingActions
+import com.example.mapboxtestapp.ui.components.KtpPreviewDialog
 import com.example.mapboxtestapp.ui.components.ListingFormSeed
 import com.example.mapboxtestapp.ui.components.MapBoxView
 import com.example.mapboxtestapp.ui.components.NgoFormBottomSheet
@@ -61,6 +67,7 @@ import com.example.mapboxtestapp.ui.components.SheetErrorState
 import com.example.mapboxtestapp.ui.components.SheetLoadingState
 import com.example.mapboxtestapp.ui.components.TopSearchBar
 import com.example.mapboxtestapp.ui.viewmodel.HomeViewModel
+import com.example.mapboxtestapp.ui.viewmodel.VolunteerViewModel
 import com.mapbox.geojson.Point
 import com.mapbox.maps.CameraOptions
 import com.mapbox.maps.EdgeInsets
@@ -120,6 +127,7 @@ private const val DONATIONS_TITLE = "Makanan tersedia"
  * Donations expands it with the listings.
  *
  * @param viewModel ViewModel exposing the loading state and food listings.
+ * @param volunteerViewModel ViewModel of the NGO / Volunteer tabs (Join for users, NGO for admins).
  * @param onProfileClick Callback when the profile avatar is tapped.
  * @param onCompassClick Callback when the compass button is tapped.
  * @param onFoodItemClick Callback when a listing is opened (pin or card).
@@ -130,6 +138,7 @@ private const val DONATIONS_TITLE = "Makanan tersedia"
 fun HomeScreen(
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel = viewModel(),
+    volunteerViewModel: VolunteerViewModel = viewModel(),
     onProfileClick: () -> Unit = {},
     onCompassClick: () -> Unit = {},
     onFoodItemClick: (FoodItem) -> Unit = {},
@@ -139,6 +148,11 @@ fun HomeScreen(
     val uiState by viewModel.uiState.collectAsState()
     val context = LocalContext.current
     val isAdmin = uiState.isAdmin
+    val volunteerState by volunteerViewModel.uiState.collectAsState()
+    val session by AppContainer.sessionRepository.state.collectAsState()
+    val currentUser = (session as? SessionState.LoggedIn)?.user
+    // Applicant whose ID card the admin is looking at.
+    var ktpPreviewTarget by remember { mutableStateOf<Volunteer?>(null) }
 
     var selectedTab by remember { mutableIntStateOf(TAB_EXPLORE) }
     var sheetOffsetFraction by remember { mutableFloatStateOf(0f) } // 0f = expanded, 1f = collapsed
@@ -321,6 +335,14 @@ fun HomeScreen(
                     viewModel.refreshMyListings()
                 }
             }
+
+            // NGO data is online-only: reload whenever its tab opens.
+            if (selectedTab == TAB_JOIN) {
+                volunteerViewModel.refreshMine()
+            }
+            if (selectedTab == ADMIN_NGO_TAB && isAdmin) {
+                volunteerViewModel.refreshQueue()
+            }
         }
 
         AnimatedContent(
@@ -378,10 +400,24 @@ fun HomeScreen(
                                 selectedTab = TAB_EXPLORE
                             }
                         },
-                        onSubmit = { _, _, _, _ ->
-                            isSheetExpanded = true
-                            selectedTab = TAB_EXPLORE
+                        state = volunteerState,
+                        initialName = currentUser?.name.orEmpty(),
+                        initialEmail = currentUser?.email.orEmpty(),
+                        initialPhone = currentUser?.phone.orEmpty(),
+                        onRetry = volunteerViewModel::refreshMine,
+                        onSubmit = { fullName, whatsapp, email, ktpUri ->
+                            volunteerViewModel.submit(fullName, whatsapp, email, ktpUri) { success ->
+                                if (success) {
+                                    // Stay on the tab: it now shows "Menunggu verifikasi".
+                                    Toast.makeText(
+                                        context,
+                                        "Pendaftaran terkirim. Menunggu verifikasi admin.",
+                                        Toast.LENGTH_LONG,
+                                    ).show()
+                                }
+                            }
                         },
+                        onFormChanged = volunteerViewModel::clearFormError,
                         modifier = Modifier
                             .fillMaxWidth()
                             .fillMaxHeight(0.85f)
@@ -390,18 +426,46 @@ fun HomeScreen(
                 }
 
                 ADMIN_NGO_TAB -> {
-                    // Admin NGO tab: intentionally an empty bottom sheet.
                     HomeBottomSheet(
                         expanded = isSheetExpanded,
                         onExpandedChange = { isSheetExpanded = it },
                         title = "NGO",
-                        subtitle = "",
+                        subtitle = "Verifikasi pendaftaran volunteer",
                         onDragOffsetFractionChanged = { sheetOffsetFraction = it },
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(bottom = 68.dp),
                     ) {
-                        // Empty by design.
+                        AdminNgoSheetContent(
+                            queue = volunteerState.queue,
+                            summary = volunteerState.summary,
+                            isLoading = volunteerState.isLoading,
+                            errorMessage = volunteerState.queueError,
+                            onRefresh = volunteerViewModel::refreshQueue,
+                            onViewKtp = { volunteer -> ktpPreviewTarget = volunteer },
+                            onApprove = { volunteer ->
+                                volunteerViewModel.review(volunteer.id, approved = true) { error ->
+                                    Toast.makeText(
+                                        context,
+                                        error ?: "${volunteer.fullName} disetujui",
+                                        Toast.LENGTH_LONG,
+                                    ).show()
+                                }
+                            },
+                            onReject = { volunteer, reason ->
+                                volunteerViewModel.review(
+                                    id = volunteer.id,
+                                    approved = false,
+                                    reason = reason,
+                                ) { error ->
+                                    Toast.makeText(
+                                        context,
+                                        error ?: "${volunteer.fullName} ditolak",
+                                        Toast.LENGTH_LONG,
+                                    ).show()
+                                }
+                            },
+                        )
                     }
                 }
 
@@ -564,6 +628,19 @@ fun HomeScreen(
                     .fillMaxHeight(0.85f)
                     .padding(bottom = formSheetBottomPadding),
             )
+        }
+
+        // Admin: ID card of the applicant being reviewed (private, needs the Bearer token).
+        ktpPreviewTarget?.let { target ->
+            val ktpUrl = resolveApiUrl(target.ktpUrl)
+            if (ktpUrl != null) {
+                KtpPreviewDialog(
+                    title = target.fullName,
+                    imageUrl = ktpUrl,
+                    bearerToken = AppContainer.tokenStore.token(),
+                    onDismiss = { ktpPreviewTarget = null },
+                )
+            }
         }
 
         // FLOATING CONTROLS: Bottom-Right Action Buttons (filter + compass)

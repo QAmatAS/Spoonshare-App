@@ -31,8 +31,8 @@ class AdminComponentsTest {
             )
         }
 
-        composeRule.onNodeWithText("Explore").assertIsDisplayed()
-        composeRule.onNodeWithText("Donations").assertIsDisplayed()
+        composeRule.onNodeWithText("Jelajah").assertIsDisplayed()
+        composeRule.onNodeWithText("Donasi").assertIsDisplayed()
         composeRule.onNodeWithText("NGO").assertIsDisplayed()
         composeRule.onAllNodesWithText("Contribute").assertCountEquals(0)
         composeRule.onAllNodesWithText("Join").assertCountEquals(0)

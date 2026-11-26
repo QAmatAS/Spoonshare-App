@@ -91,8 +91,8 @@ fun ProfileHeaderSection(
                 .height(200.dp),
         ) {
             Image(
-                painter = painterResource(id = R.drawable.uuu),
-                contentDescription = "Header Banner",
+                painter = painterResource(id = R.drawable.profile_banner),
+                contentDescription = "Banner profil",
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize(),
             )
@@ -121,7 +121,7 @@ fun ProfileHeaderSection(
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        text = "Profile",
+                        text = "Profil",
                         color = Color.White,
                         fontSize = 24.sp,
                         fontWeight = FontWeight.Bold,
@@ -169,7 +169,7 @@ fun ProfileHeaderSection(
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
                                 painter = painterResource(id = R.drawable.ic_sliders),
-                                contentDescription = "Filter Options",
+                                contentDescription = "Filter",
                                 tint = DarkTealAccent,
                                 modifier = Modifier.size(20.dp),
                             )
@@ -190,9 +190,9 @@ fun ProfileHeaderSection(
         ) {
             AsyncImage(
                 model = resolveApiUrl(avatarUrl),
-                contentDescription = "Profile Picture",
-                fallback = painterResource(id = R.drawable.jiwonaa),
-                error = painterResource(id = R.drawable.jiwonaa),
+                contentDescription = "Foto profil",
+                fallback = painterResource(id = R.drawable.ic_avatar_default),
+                error = painterResource(id = R.drawable.ic_avatar_default),
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
                     .size(92.dp)
@@ -236,7 +236,7 @@ fun ProfileStatsCard(
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = "Total Contribution",
+                    text = "Total Kontribusi",
                     fontSize = 12.sp,
                     color = TextSecondary,
                 )
@@ -285,7 +285,7 @@ fun ProfileActiveListingSection(
     Column(modifier = modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                text = "Active Listing",
+                text = "Listing Aktif",
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold,
                 color = TextPrimary,
@@ -312,7 +312,7 @@ fun ProfileActiveListingSection(
 
         Text(
             text = if (activeListingCount == 0) {
-                "Your shared items"
+                "Makanan yang kamu bagikan"
             } else {
                 "$activeListingCount listing aktif dari kontribusimu"
             },
@@ -382,7 +382,7 @@ fun ProfileAccountSection(
 
     Column(modifier = modifier.fillMaxWidth()) {
         Text(
-            text = "Account",
+            text = "Akun",
             fontSize = 18.sp,
             fontWeight = FontWeight.Bold,
             color = TextPrimary,
@@ -406,14 +406,14 @@ fun ProfileAccountSection(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Notification",
+                        text = "Notifikasi",
                         fontSize = 15.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = TextPrimary,
                     )
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
-                        text = "Manage listing updates",
+                        text = "Atur pemberitahuan listing baru",
                         fontSize = 12.sp,
                         color = TextSecondary,
                     )
@@ -482,7 +482,7 @@ fun ProfileAccountSection(
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
-                    text = "Log Out",
+                    text = "Keluar",
                     color = LogoutText,
                     fontSize = 15.sp,
                     fontWeight = FontWeight.SemiBold,

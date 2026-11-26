@@ -142,6 +142,10 @@ fun FoodListingFormBottomSheet(
                     color = TextDark,
                 )
 
+                Spacer(modifier = Modifier.height(4.dp))
+
+                RequiredFieldNote()
+
                 Spacer(modifier = Modifier.height(14.dp))
 
                 if (showPhotoPicker) {
@@ -265,7 +269,7 @@ fun FoodListingFormBottomSheet(
                     label = "Nama lokasi *",
                     value = locationName,
                     onValueChange = { locationName = it; validationError = null },
-                    placeholder = "e.g. Kantin Pusat UB",
+                    placeholder = "Contoh: Kantin Pusat UB",
                 )
 
                 Spacer(modifier = Modifier.height(14.dp))
@@ -298,7 +302,7 @@ fun FoodListingFormBottomSheet(
                     label = "Petunjuk pengambilan",
                     value = pickupNotes,
                     onValueChange = { pickupNotes = it },
-                    placeholder = "e.g. Ambil di meja satpam",
+                    placeholder = "Contoh: Ambil di meja satpam",
                     singleLine = false,
                     minLines = 2,
                 )
@@ -319,9 +323,9 @@ fun FoodListingFormBottomSheet(
                 Spacer(modifier = Modifier.height(8.dp))
 
                 Text(
-                    text = "* Wajib diisi  •  Lokasi dapat diisi manual atau lewat GPS",
+                    text = "Lokasi dapat diisi manual atau lewat GPS.",
                     fontSize = 12.sp,
-                    color = Color(0xFF757575),
+                    color = Color(0xFF5F6B6A),
                 )
 
                 validationError?.let { error ->

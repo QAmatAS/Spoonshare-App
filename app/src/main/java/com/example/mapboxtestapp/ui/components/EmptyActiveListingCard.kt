@@ -46,7 +46,7 @@ private val TextSecondary = Color(0xFF758584)
 /**
  * Empty state shown when the user has no available or reserved listings.
  *
- * @param onCreateListingClick Callback when the "Create a listing" CTA is tapped.
+ * @param onCreateListingClick Callback when the "Buat listing" CTA is tapped.
  * @param modifier Custom modifier for the card container.
  */
 @Composable
@@ -85,7 +85,7 @@ fun EmptyActiveListingCard(
             Spacer(modifier = Modifier.height(14.dp))
 
             Text(
-                text = "No active listings yet",
+                text = "Belum ada listing aktif",
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Bold,
                 color = TextPrimary,
@@ -94,7 +94,7 @@ fun EmptyActiveListingCard(
             Spacer(modifier = Modifier.height(4.dp))
 
             Text(
-                text = "Share an item and make a contribution.",
+                text = "Bagikan makanan dan mulai berkontribusi.",
                 fontSize = 13.sp,
                 color = TextSecondary,
             )
@@ -133,7 +133,7 @@ fun CreateListingButton(
             )
             Spacer(modifier = Modifier.width(6.dp))
             Text(
-                text = "Create a listing",
+                text = "Buat listing",
                 fontSize = 14.sp,
                 fontWeight = FontWeight.SemiBold,
             )

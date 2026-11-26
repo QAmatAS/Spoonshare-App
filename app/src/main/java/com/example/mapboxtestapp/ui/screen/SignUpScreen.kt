@@ -25,6 +25,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.mapboxtestapp.R
 import com.example.mapboxtestapp.ui.components.AuthScreenScaffold
 import com.example.mapboxtestapp.ui.components.CustomTextField
 import com.example.mapboxtestapp.ui.components.PasswordTextField
@@ -83,9 +84,10 @@ fun SignUpScreenContent(
     customImagePainter: Painter? = null,
 ) {
     AuthScreenScaffold(
-        title = "Welcome",
-        subtitle = "Sign in to Continue",
-        imageContentDescription = "Sign Up Cat Illustration",
+        title = "Buat Akun",
+        subtitle = "Daftar untuk mulai berbagi makanan",
+        imageContentDescription = "Ilustrasi tas belanja berisi makanan",
+        imageRes = R.drawable.illus_signup,
         modifier = modifier,
         imagePainter = customImagePainter,
         contentTopSpacing = 32.dp,
@@ -96,7 +98,7 @@ fun SignUpScreenContent(
             label = "Email",
             value = uiState.email,
             onValueChange = onEmailChange,
-            placeholder = "MonaNekooo@gmail.com",
+            placeholder = "nama@email.com",
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
         )
 
@@ -107,27 +109,27 @@ fun SignUpScreenContent(
             label = "Username",
             value = uiState.name,
             onValueChange = onNameChange,
-            placeholder = "MonaNekooo LizYeyo",
+            placeholder = "Contoh: maya.lin",
         )
 
         Spacer(modifier = Modifier.height(16.dp))
 
         // Create Password Field
         PasswordTextField(
-            label = "Create Password",
+            label = "Buat password",
             value = uiState.password,
             onValueChange = onPasswordChange,
-            placeholder = "Isi Password Anda",
+            placeholder = "Minimal 6 karakter",
         )
 
         Spacer(modifier = Modifier.height(16.dp))
 
         // Confirm Password Field
         PasswordTextField(
-            label = "Confirm Password",
+            label = "Konfirmasi password",
             value = uiState.confirmPassword,
             onValueChange = onConfirmPasswordChange,
-            placeholder = "Konfirmasi Password Anda",
+            placeholder = "Ulangi password",
         )
 
         if (uiState.errorMessage != null) {
@@ -164,7 +166,7 @@ fun SignUpScreenContent(
                 )
             } else {
                 Text(
-                    text = "Sign Up",
+                    text = "Daftar",
                     fontSize = 16.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = PrimaryTeal,

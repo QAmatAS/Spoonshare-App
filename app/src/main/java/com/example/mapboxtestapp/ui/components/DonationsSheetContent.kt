@@ -119,7 +119,10 @@ fun DonationsSheetContent(
     pendingDelete?.let { item ->
         AlertDialog(
             onDismissRequest = { pendingDelete = null },
-            title = { Text(text = "Hapus listing?") },
+            containerColor = Color.White,
+            titleContentColor = Color(0xFF222222),
+            textContentColor = Color(0xFF222222),
+            title = { Text(text = "Hapus listing?", fontWeight = FontWeight.Bold) },
             text = {
                 Text(text = "\"${item.title}\" akan dihapus dari daftar dan dari server.")
             },
@@ -135,7 +138,7 @@ fun DonationsSheetContent(
             },
             dismissButton = {
                 TextButton(onClick = { pendingDelete = null }) {
-                    Text(text = "Batal")
+                    Text(text = "Batal", color = Color(0xFF5F6B6A))
                 }
             },
         )

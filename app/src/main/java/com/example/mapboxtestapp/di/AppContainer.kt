@@ -3,9 +3,12 @@ package com.example.mapboxtestapp.di
 import android.content.Context
 import com.example.mapboxtestapp.data.local.AppDatabase
 import com.example.mapboxtestapp.data.local.AvatarStore
+import com.example.mapboxtestapp.data.local.NotificationLocationStore
+import com.example.mapboxtestapp.data.local.NotificationSettingsStore
 import com.example.mapboxtestapp.data.local.PendingPhotoStore
 import com.example.mapboxtestapp.data.local.TokenStore
 import com.example.mapboxtestapp.data.local.dao.ListingDao
+import com.example.mapboxtestapp.data.local.dao.NotificationLogDao
 import com.example.mapboxtestapp.data.local.dao.OutboxDao
 import com.example.mapboxtestapp.data.local.dao.SyncStateDao
 import com.example.mapboxtestapp.data.local.dao.UserDao
@@ -18,6 +21,9 @@ import com.example.mapboxtestapp.data.repository.VolunteerRepository
 import com.example.mapboxtestapp.data.repository.VolunteerRepositoryImpl
 import com.example.mapboxtestapp.data.session.SessionRepository
 import com.example.mapboxtestapp.data.sync.FeedSyncer
+import com.example.mapboxtestapp.data.sync.NotificationLifecycle
+import com.example.mapboxtestapp.data.sync.NotificationPoller
+import com.example.mapboxtestapp.data.sync.NotificationScheduler
 import com.example.mapboxtestapp.data.sync.OutboxProcessor
 import com.example.mapboxtestapp.data.sync.OutboxScheduler
 import kotlinx.coroutines.CoroutineScope
@@ -51,9 +57,19 @@ object AppContainer {
 
     val outboxDao: OutboxDao by lazy { database.outboxDao() }
 
+    val notificationLogDao: NotificationLogDao by lazy { database.notificationLogDao() }
+
     val photoStore: PendingPhotoStore by lazy { PendingPhotoStore(appContext) }
 
     val avatarStore: AvatarStore by lazy { AvatarStore(appContext) }
+
+    val notificationSettingsStore: NotificationSettingsStore by lazy {
+        NotificationSettingsStore(appContext)
+    }
+
+    val notificationLocationStore: NotificationLocationStore by lazy {
+        NotificationLocationStore(appContext)
+    }
 
     // --- data layer --------------------------------------------------------
 
@@ -64,6 +80,7 @@ object AppContainer {
             authRepository = authRepository,
             tokenStore = tokenStore,
             userDao = userDao,
+            notificationLifecycle = notificationLifecycle,
         )
     }
 
@@ -89,6 +106,31 @@ object AppContainer {
         OutboxScheduler(
             context = appContext,
             processor = outboxProcessor,
+        )
+    }
+
+    val notificationScheduler: NotificationScheduler by lazy {
+        NotificationScheduler(
+            context = appContext,
+            settingsStore = notificationSettingsStore,
+        )
+    }
+
+    val notificationPoller: NotificationPoller by lazy {
+        NotificationPoller(
+            api = ApiClient.foodApi,
+            syncStateDao = syncStateDao,
+            notificationLogDao = notificationLogDao,
+        )
+    }
+
+    val notificationLifecycle: NotificationLifecycle by lazy {
+        NotificationLifecycle(
+            scheduler = notificationScheduler,
+            notificationLogDao = notificationLogDao,
+            syncStateDao = syncStateDao,
+            settingsStore = notificationSettingsStore,
+            locationStore = notificationLocationStore,
         )
     }
 
@@ -120,5 +162,11 @@ object AppContainer {
 
         // Drain anything left from a previous process, then keep retrying while offline.
         outboxScheduler.flushNow()
+
+        // Keep a previously enabled notification poll alive across app restarts.
+        if (notificationSettingsStore.settings().enabled) {
+            notificationScheduler.schedule()
+            notificationScheduler.runNow()
+        }
     }
 }

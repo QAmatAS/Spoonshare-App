@@ -5,6 +5,7 @@ import com.example.mapboxtestapp.data.remote.dto.DataEnvelope
 import com.example.mapboxtestapp.data.remote.dto.FoodListingDto
 import com.example.mapboxtestapp.data.remote.dto.FoodListResponse
 import com.example.mapboxtestapp.data.remote.dto.MyListingsResponse
+import com.example.mapboxtestapp.data.remote.dto.NewListingsResponse
 import com.example.mapboxtestapp.data.remote.dto.StatusUpdateRequest
 import com.example.mapboxtestapp.data.remote.dto.UpdateListingPayload
 import com.example.mapboxtestapp.data.remote.dto.VerifyListingRequest
@@ -47,6 +48,20 @@ interface FoodApi {
         @Query("page") page: Int = 1,
         @Query("limit") limit: Int = 20,
     ): FoodListResponse
+
+    /**
+     * `GET /api/foods/new` - polling feed for nearby notifications.
+     *
+     * `lat` + `lng` are required by the backend. `since` is the previous response's
+     * `server_time`; omit it on the first poll to prime the cursor.
+     */
+    @GET("api/foods/new")
+    suspend fun getNewListings(
+        @Query("lat") latitude: Double,
+        @Query("lng") longitude: Double,
+        @Query("radiusKm") radiusKm: Double = 10.0,
+        @Query("since") since: String? = null,
+    ): NewListingsResponse
 
     /**
      * `GET /api/foods/:id` - one listing plus its `contributor` contact block

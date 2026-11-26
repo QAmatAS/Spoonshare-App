@@ -133,6 +133,8 @@ private const val DONATIONS_TITLE = "Makanan tersedia"
  * @param onFoodItemClick Callback when a listing is opened (pin or card).
  * @param openContributeRequest One-shot request (e.g. from Profile) to open the Contribute tab.
  * @param onOpenContributeHandled Called after [openContributeRequest] has been applied.
+ * @param openFoodIdRequest Food id from a tapped notification, opened in the detail sheet.
+ * @param onOpenFoodHandled Called once [openFoodIdRequest] has been applied.
  */
 @Composable
 fun HomeScreen(
@@ -144,6 +146,8 @@ fun HomeScreen(
     onFoodItemClick: (FoodItem) -> Unit = {},
     openContributeRequest: Boolean = false,
     onOpenContributeHandled: () -> Unit = {},
+    openFoodIdRequest: String? = null,
+    onOpenFoodHandled: () -> Unit = {},
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val context = LocalContext.current
@@ -184,6 +188,16 @@ fun HomeScreen(
         }
     }
 
+    // Notification deep link: open the requested listing in the Explore detail sheet.
+    LaunchedEffect(openFoodIdRequest) {
+        val foodId = openFoodIdRequest ?: return@LaunchedEffect
+        selectedTab = TAB_EXPLORE
+        isSheetExpanded = true
+        editingListingId = null
+        viewModel.openFoodFromNotification(foodId)
+        onOpenFoodHandled()
+    }
+
     val foodList = uiState.listings
     // Search is applied locally over the whole cached feed; the ViewModel also asks the
     // backend for a text search in the background (no new screen-level state).
@@ -214,6 +228,17 @@ fun HomeScreen(
             center(Point.fromLngLat(INITIAL_LONGITUDE, INITIAL_LATITUDE))
             zoom(INITIAL_ZOOM)
             pitch(0.0)
+        }
+    }
+
+    // Cache a foreground location for the background notification poll. The map center is
+    // used instead of requiring background location permission.
+    LaunchedEffect(Unit) {
+        viewModel.saveNotificationLocation(INITIAL_LATITUDE, INITIAL_LONGITUDE)
+    }
+    LaunchedEffect(mapViewportState.cameraState) {
+        mapViewportState.cameraState?.center?.let { center ->
+            viewModel.saveNotificationLocation(center.latitude(), center.longitude())
         }
     }
 

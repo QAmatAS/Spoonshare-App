@@ -17,5 +17,6 @@ data class SyncStateEntity(
     companion object {
         const val SCOPE_FEED = "feed"
         const val SCOPE_ME = "me"
+        const val SCOPE_NOTIFICATIONS = "notifications"
     }
 }

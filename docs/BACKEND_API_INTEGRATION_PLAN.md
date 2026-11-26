@@ -272,6 +272,7 @@ delete all land; a stale pull never overwrites newer local content.
 **Done:** profile numbers match server, editable when B2 lands, renders offline, no fake values.
 
 ### Phase 8 — Nearby notifications (1–2 days) → P-23
+- Detailed implementation plan: `docs/NOTIFICATION_FEATURE_PHASE_PLAN.md`.
 - WorkManager poll `/api/foods/new` with `server_time` cursor; insert previews into Room; local
   notification policy (cooldown, quiet hours, daily cap), dedupe by `food_id`.
 - `POST_NOTIFICATIONS` permission; deep-link to cached detail; respect logout (clear cursor).

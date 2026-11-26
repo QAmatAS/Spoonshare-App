@@ -1,6 +1,7 @@
 package com.example.mapboxtestapp.ui.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -34,7 +35,20 @@ fun AppNavHost(
     modifier: Modifier = Modifier,
     navController: NavHostController = rememberNavController(),
     startDestination: AppDestination = AppDestination.Home,
+    notificationFoodId: String? = null,
+    onNotificationHandled: () -> Unit = {},
 ) {
+    // A notification may arrive while Profile/EditProfile is on top; return to Home so
+    // HomeScreen can resolve and open the requested listing.
+    LaunchedEffect(notificationFoodId) {
+        if (notificationFoodId != null) {
+            navController.navigate(AppDestination.Home.route) {
+                launchSingleTop = true
+                popUpTo(AppDestination.Home.route) { inclusive = false }
+            }
+        }
+    }
+
     NavHost(
         navController = navController,
         startDestination = startDestination.route,
@@ -94,6 +108,8 @@ fun AppNavHost(
                 onOpenContributeHandled = {
                     entry.savedStateHandle[OPEN_CONTRIBUTE_KEY] = false
                 },
+                openFoodIdRequest = notificationFoodId,
+                onOpenFoodHandled = onNotificationHandled,
             )
         }
 

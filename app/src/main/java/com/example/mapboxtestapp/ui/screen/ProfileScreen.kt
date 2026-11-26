@@ -64,9 +64,11 @@ fun ProfileScreen(
         user = uiState.user,
         activeListings = uiState.activeListings,
         errorMessage = uiState.errorMessage,
+        notificationsEnabled = uiState.notificationsEnabled,
         onEditProfileClick = onEditProfileClick,
         onFilterClick = onFilterClick,
         onCreateListingClick = onCreateListingClick,
+        onNotificationsEnabledChange = viewModel::setNotificationsEnabled,
         onLogOutClick = onLogOutClick,
         modifier = modifier,
     )
@@ -78,9 +80,11 @@ private fun ProfileContent(
     user: User?,
     activeListings: List<FoodItem>,
     errorMessage: String?,
+    notificationsEnabled: Boolean,
     onEditProfileClick: () -> Unit,
     onFilterClick: () -> Unit,
     onCreateListingClick: () -> Unit,
+    onNotificationsEnabledChange: (Boolean) -> Unit,
     onLogOutClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -181,6 +185,8 @@ private fun ProfileContent(
             Spacer(modifier = Modifier.height(24.dp))
 
             ProfileAccountSection(
+                notificationsEnabled = notificationsEnabled,
+                onNotificationsEnabledChange = onNotificationsEnabledChange,
                 onLogOutClick = onLogOutClick,
                 modifier = Modifier.padding(horizontal = 20.dp),
             )
@@ -226,9 +232,11 @@ fun ProfileScreenPreview() {
             ),
         ),
         errorMessage = null,
+        notificationsEnabled = false,
         onEditProfileClick = {},
         onFilterClick = {},
         onCreateListingClick = {},
+        onNotificationsEnabledChange = {},
         onLogOutClick = {},
     )
 }

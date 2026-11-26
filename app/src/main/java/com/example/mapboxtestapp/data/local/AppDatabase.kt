@@ -8,10 +8,12 @@ import androidx.room.TypeConverters
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.example.mapboxtestapp.data.local.dao.ListingDao
+import com.example.mapboxtestapp.data.local.dao.NotificationLogDao
 import com.example.mapboxtestapp.data.local.dao.OutboxDao
 import com.example.mapboxtestapp.data.local.dao.SyncStateDao
 import com.example.mapboxtestapp.data.local.dao.UserDao
 import com.example.mapboxtestapp.data.local.entity.ListingEntity
+import com.example.mapboxtestapp.data.local.entity.NotificationLogEntity
 import com.example.mapboxtestapp.data.local.entity.OutboxEntity
 import com.example.mapboxtestapp.data.local.entity.SyncStateEntity
 import com.example.mapboxtestapp.data.local.entity.UserEntity
@@ -20,7 +22,7 @@ import com.example.mapboxtestapp.data.local.entity.UserEntity
  * Local source of truth for everything the UI renders.
  *
  * v2 adds the offline write queue ([OutboxEntity]) and the pending-photo/error columns on
- * listings.
+ * listings. v3 adds the notification dedupe log ([NotificationLogEntity]).
  */
 @Database(
     entities = [
@@ -28,8 +30,9 @@ import com.example.mapboxtestapp.data.local.entity.UserEntity
         ListingEntity::class,
         SyncStateEntity::class,
         OutboxEntity::class,
+        NotificationLogEntity::class,
     ],
-    version = 2,
+    version = 3,
     exportSchema = true,
 )
 @TypeConverters(Converters::class)
@@ -42,6 +45,8 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun syncStateDao(): SyncStateDao
 
     abstract fun outboxDao(): OutboxDao
+
+    abstract fun notificationLogDao(): NotificationLogDao
 
     companion object {
         private const val NAME = "spoonshare.db"
@@ -70,9 +75,24 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
+        /** Adds the notification dedupe log used by the polling worker. */
+        val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `notification_log` (
+                        `foodId` TEXT NOT NULL,
+                        `notifiedAt` INTEGER NOT NULL,
+                        PRIMARY KEY(`foodId`)
+                    )
+                    """.trimIndent()
+                )
+            }
+        }
+
         fun build(context: Context): AppDatabase =
             Room.databaseBuilder(context.applicationContext, AppDatabase::class.java, NAME)
-                .addMigrations(MIGRATION_1_2)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
                 // Development safety net for schema experiments; remove before release.
                 .fallbackToDestructiveMigration(dropAllTables = true)
                 .build()

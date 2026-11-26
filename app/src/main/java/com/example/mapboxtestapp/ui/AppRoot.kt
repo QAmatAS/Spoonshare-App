@@ -34,7 +34,10 @@ import com.example.mapboxtestapp.ui.theme.TextDark
  * instead of leaving stale guest screens behind.
  */
 @Composable
-fun AppRoot() {
+fun AppRoot(
+    notificationFoodId: String? = null,
+    onNotificationHandled: () -> Unit = {},
+) {
     val sessionState by AppContainer.sessionRepository.state.collectAsState()
 
     when (sessionState) {
@@ -45,7 +48,11 @@ fun AppRoot() {
         }
 
         is SessionState.LoggedIn -> key(true) {
-            AppNavHost(startDestination = AppDestination.Home)
+            AppNavHost(
+                startDestination = AppDestination.Home,
+                notificationFoodId = notificationFoodId,
+                onNotificationHandled = onNotificationHandled,
+            )
         }
     }
 }

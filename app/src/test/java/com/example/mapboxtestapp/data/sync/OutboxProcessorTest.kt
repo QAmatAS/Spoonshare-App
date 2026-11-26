@@ -296,6 +296,14 @@ class OutboxProcessorTest {
         override suspend fun getFoodById(foodId: String): DataEnvelope<FoodListingDto> =
             DataEnvelope()
 
+        override suspend fun getNewListings(
+            latitude: Double,
+            longitude: Double,
+            radiusKm: Double,
+            since: String?,
+        ): com.example.mapboxtestapp.data.remote.dto.NewListingsResponse =
+            com.example.mapboxtestapp.data.remote.dto.NewListingsResponse()
+
         override suspend fun getMyListings(
             verificationStatus: String?,
             status: String?,

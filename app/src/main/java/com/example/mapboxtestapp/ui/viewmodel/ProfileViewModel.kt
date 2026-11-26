@@ -2,11 +2,13 @@ package com.example.mapboxtestapp.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.mapboxtestapp.data.local.NotificationSettingsStore
 import com.example.mapboxtestapp.data.model.FoodItem
 import com.example.mapboxtestapp.data.model.User
 import com.example.mapboxtestapp.data.repository.FoodRepository
 import com.example.mapboxtestapp.data.session.SessionRepository
 import com.example.mapboxtestapp.data.session.SessionState
+import com.example.mapboxtestapp.data.sync.NotificationScheduler
 import com.example.mapboxtestapp.di.AppContainer
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -28,6 +30,8 @@ data class ProfileUiState(
     val activeListings: List<FoodItem> = emptyList(),
     val isLoading: Boolean = true,
     val errorMessage: String? = null,
+    /** Persisted Account → Notification switch state. */
+    val notificationsEnabled: Boolean = false,
 )
 
 /**
@@ -39,9 +43,16 @@ data class ProfileUiState(
 class ProfileViewModel(
     private val sessionRepository: SessionRepository = AppContainer.sessionRepository,
     private val foodRepository: FoodRepository = AppContainer.foodRepository,
+    private val notificationSettingsStore: NotificationSettingsStore =
+        AppContainer.notificationSettingsStore,
+    private val notificationScheduler: NotificationScheduler = AppContainer.notificationScheduler,
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(ProfileUiState())
+    private val _uiState = MutableStateFlow(
+        ProfileUiState(
+            notificationsEnabled = notificationSettingsStore.settings().enabled,
+        )
+    )
     val uiState: StateFlow<ProfileUiState> = _uiState.asStateFlow()
 
     init {
@@ -65,6 +76,18 @@ class ProfileViewModel(
         }
 
         refresh()
+    }
+
+    /** Persists the Account → Notification switch and starts/stops the poll worker. */
+    fun setNotificationsEnabled(enabled: Boolean) {
+        notificationSettingsStore.setEnabled(enabled)
+        if (enabled) {
+            notificationScheduler.schedule()
+            notificationScheduler.runNow()
+        } else {
+            notificationScheduler.cancel()
+        }
+        _uiState.update { it.copy(notificationsEnabled = enabled) }
     }
 
     /** Re-reads `/api/me` and the owner listings; failures keep the cache visible. */

@@ -3,6 +3,8 @@ package com.example.mapboxtestapp.data.local
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Matrix
+import android.media.ExifInterface
 import android.net.Uri
 import java.io.File
 import java.io.FileOutputStream
@@ -66,16 +68,56 @@ class PendingPhotoStore(context: Context) : PhotoStore {
             )
         } ?: return null
 
-        val scaled = scaleDown(decoded)
+        val scaled = scaleDown(applyExifRotation(uri, decoded))
         val destination = File(directory, "${sanitize(foodId)}_${index + 1}.jpg")
 
         FileOutputStream(destination).use { output ->
             scaled.compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, output)
         }
 
-        if (scaled !== decoded) decoded.recycle()
+        // `scaled` may be `decoded` itself or a rotated / resized copy; the original is no
+        // longer needed once the copy is written.
+        if (scaled !== decoded && !decoded.isRecycled) decoded.recycle()
 
         return destination.absolutePath
+    }
+
+    /**
+     * Camera apps store a photo "sideways" and only note the turn in the EXIF data. Re-encoding
+     * drops that note, so the turn is applied here first. Any problem reading EXIF just keeps
+     * the bitmap as decoded.
+     */
+    private fun applyExifRotation(uri: Uri, bitmap: Bitmap): Bitmap {
+        val orientation = runCatching {
+            appContext.contentResolver.openInputStream(uri)?.use { stream ->
+                ExifInterface(stream).getAttributeInt(
+                    ExifInterface.TAG_ORIENTATION,
+                    ExifInterface.ORIENTATION_NORMAL,
+                )
+            }
+        }.getOrNull() ?: ExifInterface.ORIENTATION_NORMAL
+
+        val matrix = Matrix()
+        when (orientation) {
+            ExifInterface.ORIENTATION_ROTATE_90 -> matrix.postRotate(90f)
+            ExifInterface.ORIENTATION_ROTATE_180 -> matrix.postRotate(180f)
+            ExifInterface.ORIENTATION_ROTATE_270 -> matrix.postRotate(270f)
+            ExifInterface.ORIENTATION_FLIP_HORIZONTAL -> matrix.postScale(-1f, 1f)
+            ExifInterface.ORIENTATION_FLIP_VERTICAL -> matrix.postScale(1f, -1f)
+            ExifInterface.ORIENTATION_TRANSPOSE -> {
+                matrix.postRotate(90f)
+                matrix.postScale(-1f, 1f)
+            }
+            ExifInterface.ORIENTATION_TRANSVERSE -> {
+                matrix.postRotate(270f)
+                matrix.postScale(-1f, 1f)
+            }
+            else -> return bitmap
+        }
+
+        return runCatching {
+            Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, matrix, true)
+        }.getOrDefault(bitmap)
     }
 
     private fun scaleDown(bitmap: Bitmap): Bitmap {

@@ -261,7 +261,7 @@ fun ProfileStatsCard(
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = "Disetujui",
+                    text = "Terverifikasi",
                     fontSize = 12.sp,
                     color = TextSecondary,
                 )
@@ -285,7 +285,7 @@ fun ProfileActiveListingSection(
     Column(modifier = modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                text = "Listing Aktif",
+                text = "Donasi Aktif",
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold,
                 color = TextPrimary,
@@ -314,7 +314,7 @@ fun ProfileActiveListingSection(
             text = if (activeListingCount == 0) {
                 "Makanan yang kamu bagikan"
             } else {
-                "$activeListingCount listing aktif dari kontribusimu"
+                "$activeListingCount donasi aktif dari kontribusimu"
             },
             fontSize = 13.sp,
             color = TextSecondary,
@@ -413,7 +413,7 @@ fun ProfileAccountSection(
                     )
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
-                        text = "Atur pemberitahuan listing baru",
+                        text = "Atur pemberitahuan donasi baru",
                         fontSize = 12.sp,
                         color = TextSecondary,
                     )

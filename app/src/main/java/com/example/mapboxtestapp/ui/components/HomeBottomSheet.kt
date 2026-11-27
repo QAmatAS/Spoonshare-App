@@ -16,6 +16,7 @@ import androidx.compose.ui.unit.dp
  * @param title Header title text.
  * @param subtitle Subtitle description text.
  * @param onDragOffsetFractionChanged Callback providing normalized drag offset (0f = expanded, 1f = collapsed).
+ * @param onInfoClick When set, the header shows a round "i" help button.
  * @param content Content displayed below the header (e.g. a list of food listings).
  */
 @Composable
@@ -23,9 +24,10 @@ fun HomeBottomSheet(
     expanded: Boolean,
     onExpandedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
-    title: String = "Makanan tersedia",
-    subtitle: String = "3 listing di sekitar Malang",
+    title: String = "Makanan & minuman",
+    subtitle: String = "3 donasi di sekitar Malang",
     onDragOffsetFractionChanged: (Float) -> Unit = {},
+    onInfoClick: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit = {},
 ) {
     DraggableBottomSheet(
@@ -38,6 +40,7 @@ fun HomeBottomSheet(
         shadowElevation = 10.dp,
         bottomContentSpacer = 8.dp,
         onDragOffsetFractionChanged = onDragOffsetFractionChanged,
+        onInfoClick = onInfoClick,
         content = content,
     )
 }

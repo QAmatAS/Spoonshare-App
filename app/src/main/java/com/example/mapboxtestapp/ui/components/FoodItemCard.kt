@@ -81,29 +81,20 @@ private fun FoodItemCardContent(foodItem: FoodItem) {
             .padding(14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        // Left Image Container
+        // Left Image Container: the photo, or the category illustration when there is none.
         Box(
             modifier = Modifier
-                .size(72.dp)
-                .clip(RoundedCornerShape(12.dp))
+                .size(80.dp)
+                .clip(RoundedCornerShape(14.dp))
                 .background(Color(0xFFF4F5F7)),
             contentAlignment = Alignment.Center,
         ) {
-            if (!foodItem.imageUrl.isNullOrEmpty()) {
-                AsyncImage(
-                    model = foodItem.imageUrl,
-                    contentDescription = foodItem.title,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize(),
-                )
-            } else {
-                Icon(
-                    painter = painterResource(id = R.drawable.ic_image_placeholder),
-                    contentDescription = "Image Placeholder",
-                    tint = Color(0xFFB0BEC5),
-                    modifier = Modifier.size(30.dp),
-                )
-            }
+            FoodPhoto(
+                imageUrl = foodItem.imageUrl,
+                category = foodItem.category,
+                contentDescription = foodItem.title,
+                modifier = Modifier.fillMaxSize(),
+            )
         }
 
         Spacer(modifier = Modifier.width(14.dp))
@@ -142,6 +133,8 @@ private fun FoodItemCardContent(foodItem: FoodItem) {
                         color = PrimaryTeal,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                        softWrap = false,
                     )
                 }
             }
@@ -164,12 +157,10 @@ private fun FoodItemCardContent(foodItem: FoodItem) {
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                foodItem.tags.forEach { tag ->
-                    FoodTagChip(tag = tag)
-                }
-
-                // Admin verification state, next to availability and dietary tags.
-                foodItem.verificationTag?.let { tag ->
+                // Dietary + availability tags, then the admin verification state (once).
+                val chips = (foodItem.tags + listOfNotNull(foodItem.verificationTag))
+                    .distinctBy { it.text }
+                chips.forEach { tag ->
                     FoodTagChip(tag = tag)
                 }
 

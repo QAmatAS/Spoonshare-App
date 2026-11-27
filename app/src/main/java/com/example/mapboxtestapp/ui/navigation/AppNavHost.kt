@@ -1,9 +1,22 @@
 package com.example.mapboxtestapp.ui.navigation
 
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -53,6 +66,20 @@ fun AppNavHost(
         navController = navController,
         startDestination = startDestination.route,
         modifier = modifier,
+        // Screens fade and drift sideways a little instead of cutting abruptly.
+        enterTransition = {
+            fadeIn(animationSpec = tween(320)) +
+                slideInHorizontally(animationSpec = tween(320)) { it / 10 }
+        },
+        exitTransition = { fadeOut(animationSpec = tween(220)) },
+        popEnterTransition = {
+            fadeIn(animationSpec = tween(320)) +
+                slideInHorizontally(animationSpec = tween(320)) { -it / 10 }
+        },
+        popExitTransition = {
+            fadeOut(animationSpec = tween(220)) +
+                slideOutHorizontally(animationSpec = tween(320)) { it / 10 }
+        },
     ) {
         composable(AppDestination.Welcome.route) {
             WelcomeScreen(
@@ -114,6 +141,34 @@ fun AppNavHost(
         }
 
         composable(AppDestination.Profile.route) {
+            var showLogoutConfirm by remember { mutableStateOf(false) }
+
+            if (showLogoutConfirm) {
+                AlertDialog(
+                    onDismissRequest = { showLogoutConfirm = false },
+                    containerColor = Color.White,
+                    title = { Text(text = "Keluar dari akun?", fontWeight = FontWeight.Bold) },
+                    text = { Text(text = "Kamu perlu masuk lagi untuk membuka SpoonShare.") },
+                    confirmButton = {
+                        TextButton(
+                            onClick = {
+                                showLogoutConfirm = false
+                                // Clearing the session flips AppRoot back to the guest graph,
+                                // so the whole stack (Home + Profile) is discarded instead of popped.
+                                AppContainer.sessionRepository.logout()
+                            },
+                        ) {
+                            Text(text = "Keluar", color = Color(0xFFB3261E))
+                        }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { showLogoutConfirm = false }) {
+                            Text(text = "Batal", color = Color(0xFF5F6B6A))
+                        }
+                    },
+                )
+            }
+
             ProfileScreen(
                 onEditProfileClick = {
                     navController.navigateTo(AppDestination.EditProfile)
@@ -125,11 +180,7 @@ fun AppNavHost(
                         ?.set(OPEN_CONTRIBUTE_KEY, true)
                     navController.popBackStack()
                 },
-                onLogOutClick = {
-                    // Clearing the session flips AppRoot back to the guest graph, so the
-                    // whole stack (Home + Profile) is discarded instead of popped.
-                    AppContainer.sessionRepository.logout()
-                },
+                onLogOutClick = { showLogoutConfirm = true },
             )
         }
 

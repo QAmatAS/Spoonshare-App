@@ -64,7 +64,7 @@ fun AdminDonationsSheetContent(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = "Total ${listings.size} • Menunggu verifikasi ${listings.size}",
+                text = "${listings.size} donasi menunggu verifikasi",
                 fontSize = 12.sp,
                 color = Color(0xFF758584),
                 modifier = Modifier.weight(1f),
@@ -94,7 +94,7 @@ fun AdminDonationsSheetContent(
 
         if (listings.isEmpty()) {
             Text(
-                text = "Tidak ada listing yang menunggu verifikasi.",
+                text = "Tidak ada donasi yang menunggu verifikasi.",
                 fontSize = 13.sp,
                 color = Color(0xFF758584),
                 modifier = Modifier
@@ -126,7 +126,7 @@ fun AdminDonationsSheetContent(
 
     rejectTarget?.let { item ->
         RejectReasonDialog(
-            title = "Tolak listing?",
+            title = "Tolak donasi?",
             message = "\"${item.title}\" akan ditolak dan contributor akan melihat alasannya.",
             reason = rejectionReason,
             onReasonChange = { rejectionReason = it },

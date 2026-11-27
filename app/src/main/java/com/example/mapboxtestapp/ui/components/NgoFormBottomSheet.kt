@@ -62,6 +62,7 @@ private val ErrorRed = Color(0xFFB3261E)
  * @param onRetry Reloads the user's application.
  * @param onSubmit Sends the form; the photo [Uri] is what the user picked.
  * @param onFormChanged Called when the user edits anything, so an old error can be cleared.
+ * @param onInfoClick When set, the header shows a round "i" help button.
  */
 @Composable
 fun NgoFormBottomSheet(
@@ -75,6 +76,7 @@ fun NgoFormBottomSheet(
     onSubmit: (fullName: String, whatsapp: String, email: String, ktpUri: Uri?) -> Unit,
     onFormChanged: () -> Unit,
     modifier: Modifier = Modifier,
+    onInfoClick: (() -> Unit)? = null,
 ) {
     // A rejected applicant opens the form again with "Daftar ulang".
     // It resets by itself once the application changes (e.g. rejected -> pending again).
@@ -87,8 +89,9 @@ fun NgoFormBottomSheet(
     DraggableBottomSheet(
         expanded = expanded,
         onExpandedChange = onExpandedChange,
-        title = "Daftar Volunteer",
-        subtitle = "Bantu verifikasi dan distribusi pangan di sekitarmu.",
+        title = "Gabung Volunteer",
+        onInfoClick = onInfoClick,
+        subtitle = "Daftar sebagai relawan NGO.",
         modifier = modifier,
         shadowElevation = 12.dp,
         useImePadding = true,
@@ -158,7 +161,7 @@ private fun NgoApplicationForm(
             .padding(bottom = 12.dp),
     ) {
         Text(
-            text = "Data diri",
+            text = "Data Diri",
             fontSize = 18.sp,
             fontWeight = FontWeight.Bold,
             color = TextDark,

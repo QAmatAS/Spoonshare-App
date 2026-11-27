@@ -60,8 +60,10 @@ fun DonationsSheetContent(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = "Total ${summary.total} • Menunggu ${summary.pending} • " +
-                    "Disetujui ${summary.approved} • Ditolak ${summary.rejected}",
+                text = "Menunggu ${summary.pending} • Terverifikasi ${summary.approved} • " +
+                    "Ditolak ${summary.rejected}",
+                maxLines = 1,
+                softWrap = false,
                 fontSize = 12.sp,
                 color = Color(0xFF758584),
                 modifier = Modifier.weight(1f),
@@ -122,7 +124,7 @@ fun DonationsSheetContent(
             containerColor = Color.White,
             titleContentColor = Color(0xFF222222),
             textContentColor = Color(0xFF222222),
-            title = { Text(text = "Hapus listing?", fontWeight = FontWeight.Bold) },
+            title = { Text(text = "Hapus donasi?", fontWeight = FontWeight.Bold) },
             text = {
                 Text(text = "\"${item.title}\" akan dihapus dari daftar dan dari server.")
             },

@@ -85,7 +85,7 @@ fun EmptyActiveListingCard(
             Spacer(modifier = Modifier.height(14.dp))
 
             Text(
-                text = "Belum ada listing aktif",
+                text = "Belum ada donasi",
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Bold,
                 color = TextPrimary,
@@ -94,7 +94,7 @@ fun EmptyActiveListingCard(
             Spacer(modifier = Modifier.height(4.dp))
 
             Text(
-                text = "Bagikan makanan dan mulai berkontribusi.",
+                text = "Bagikan makanan atau minuman lebihmu, mulai dari sini.",
                 fontSize = 13.sp,
                 color = TextSecondary,
             )
@@ -133,9 +133,11 @@ fun CreateListingButton(
             )
             Spacer(modifier = Modifier.width(6.dp))
             Text(
-                text = "Buat listing",
+                text = "Bagikan donasi",
                 fontSize = 14.sp,
                 fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                softWrap = false,
             )
         }
     }

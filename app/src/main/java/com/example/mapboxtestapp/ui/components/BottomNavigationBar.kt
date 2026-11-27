@@ -70,7 +70,7 @@ fun BottomNavigationBar(
 
             if (isAdmin) {
                 BottomNavItem(
-                    iconRes = R.drawable.ic_contribute,
+                    iconRes = R.drawable.ic_join,
                     label = "NGO",
                     isSelected = selectedTab == ADMIN_NGO_TAB,
                     onClick = { onTabSelected(ADMIN_NGO_TAB) },
@@ -84,7 +84,7 @@ fun BottomNavigationBar(
                 )
 
                 BottomNavItem(
-                    iconRes = R.drawable.ic_contribute,
+                    iconRes = R.drawable.ic_join,
                     label = "Gabung",
                     isSelected = selectedTab == 3,
                     onClick = { onTabSelected(3) },

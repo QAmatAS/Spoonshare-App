@@ -25,7 +25,7 @@ import com.mapbox.maps.extension.compose.animation.viewport.rememberMapViewportS
  *   camera (e.g. reset north from a custom compass button). Defaults to a new
  *   state centered on [latitude]/[longitude].
  * @param content Map annotations (pins, callouts, ...) drawn above the map, e.g.
- *   [FoodMapPin].
+ *   [FoodMapPins].
  */
 @Composable
 fun MapBoxView(

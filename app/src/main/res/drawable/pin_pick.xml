@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Crosshair pin used while choosing a location on the map: teal teardrop with a white dot. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="58dp"
+    android:viewportWidth="48"
+    android:viewportHeight="58">
+    <path
+        android:fillColor="#33000000"
+        android:pathData="M15,55 a9,3 0 1 0 18,0 a9,3 0 1 0 -18,0 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M7.53,41.45 L24.00,57.00 L40.47,41.45 A24.00,24.00 0 1 0 7.53,41.45 Z" />
+    <path
+        android:fillColor="#1FB9AA"
+        android:pathData="M8.51,38.91 L24.00,55.00 L39.49,38.91 A21.50,21.50 0 1 0 8.51,38.91 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M17,24 a7,7 0 1 0 14,0 a7,7 0 1 0 -14,0 Z" />
+</vector>

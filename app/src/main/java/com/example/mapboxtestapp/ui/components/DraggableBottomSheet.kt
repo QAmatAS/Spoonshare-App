@@ -51,6 +51,7 @@ import androidx.compose.ui.unit.dp
  * @param bottomContentSpacer Optional gap rendered below [content].
  * @param onDragOffsetFractionChanged Optional callback providing the normalized drag
  *   offset (0f = expanded, 1f = collapsed).
+ * @param onInfoClick When set, the header shows a round "i" help button.
  * @param content Content displayed below the header.
  */
 @Composable
@@ -65,6 +66,7 @@ fun DraggableBottomSheet(
     useImePadding: Boolean = false,
     bottomContentSpacer: Dp = 0.dp,
     onDragOffsetFractionChanged: ((Float) -> Unit)? = null,
+    onInfoClick: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val density = LocalDensity.current
@@ -120,6 +122,7 @@ fun DraggableBottomSheet(
             BottomSheetHeader(
                 title = title,
                 subtitle = subtitle,
+                onInfoClick = onInfoClick,
                 modifier = Modifier
                     .fillMaxWidth()
                     .pointerInput(expanded, maxDragPx) {

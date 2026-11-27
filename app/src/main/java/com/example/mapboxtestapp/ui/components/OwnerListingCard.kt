@@ -4,6 +4,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -71,6 +72,17 @@ fun OwnerListingCard(
                 .padding(horizontal = 14.dp, vertical = 12.dp),
         ) {
             Row(verticalAlignment = Alignment.Top) {
+                FoodPhoto(
+                    imageUrl = foodItem.imageUrl,
+                    category = foodItem.category,
+                    contentDescription = foodItem.title,
+                    modifier = Modifier
+                        .size(64.dp)
+                        .clip(RoundedCornerShape(12.dp)),
+                )
+
+                Spacer(modifier = Modifier.width(12.dp))
+
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = foodItem.title,
@@ -93,11 +105,11 @@ fun OwnerListingCard(
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            Row(
+            FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalAlignment = Alignment.CenterVertically,
+                verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                foodItem.statusTags.forEach { tag ->
+                foodItem.statusTags.distinctBy { it.text }.forEach { tag ->
                     FoodTagChip(tag = tag)
                 }
 
@@ -122,7 +134,13 @@ fun OwnerListingCard(
                     ),
                     modifier = Modifier.height(36.dp),
                 ) {
-                    Text(text = "Coba lagi", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                    Text(
+                        text = "Coba lagi",
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                        softWrap = false,
+                    )
                 }
             }
 
@@ -158,7 +176,13 @@ fun OwnerListingCard(
                         horizontal = 12.dp,
                     ),
                 ) {
-                    Text(text = "Edit", fontSize = 13.sp, color = DarkTealAccent)
+                    Text(
+                        text = "Edit",
+                        fontSize = 13.sp,
+                        color = DarkTealAccent,
+                        maxLines = 1,
+                        softWrap = false,
+                    )
                 }
 
                 Spacer(modifier = Modifier.width(8.dp))
@@ -171,7 +195,13 @@ fun OwnerListingCard(
                         horizontal = 12.dp,
                     ),
                 ) {
-                    Text(text = "Hapus", fontSize = 13.sp, color = Color(0xFFB3261E))
+                    Text(
+                        text = "Hapus",
+                        fontSize = 13.sp,
+                        color = Color(0xFFB3261E),
+                        maxLines = 1,
+                        softWrap = false,
+                    )
                 }
             }
         }
@@ -190,6 +220,12 @@ private fun OwnerAction(text: String, onClick: () -> Unit) {
         modifier = Modifier.height(36.dp),
         contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp),
     ) {
-        Text(text = text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+        Text(
+            text = text,
+            fontSize = 13.sp,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+            softWrap = false,
+        )
     }
 }

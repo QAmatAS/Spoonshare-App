@@ -6,6 +6,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -69,41 +70,31 @@ fun SyncStatusBanner(
     }
 }
 
-/** Listing photo (or a placeholder when the backend has no image yet). */
+/**
+ * Listing photo. Without a photo (or while it loads / fails) the category illustration is
+ * shown instead of an empty box.
+ */
 @Composable
 fun FoodDetailPhoto(
     imageUrl: String?,
     contentDescription: String,
+    category: String = "",
     modifier: Modifier = Modifier,
 ) {
     Surface(
         modifier = modifier
             .fillMaxWidth()
-            .height(120.dp),
-        shape = RoundedCornerShape(14.dp),
+            .height(190.dp),
+        shape = RoundedCornerShape(16.dp),
         color = Color(0xFFF8F9FA),
         border = BorderStroke(1.dp, Color(0xFFE8E8E8)),
     ) {
-        Box(
-            contentAlignment = Alignment.Center,
+        FoodPhoto(
+            imageUrl = imageUrl,
+            category = category,
+            contentDescription = contentDescription,
             modifier = Modifier.fillMaxSize(),
-        ) {
-            if (!imageUrl.isNullOrEmpty()) {
-                AsyncImage(
-                    model = imageUrl,
-                    contentDescription = contentDescription,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize(),
-                )
-            } else {
-                Text(
-                    text = "Foto belum tersedia",
-                    color = Color(0xFF888888),
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Medium,
-                )
-            }
-        }
+        )
     }
 }
 
@@ -145,12 +136,16 @@ fun FoodDetailActions(
                     containerColor = PrimaryTeal,
                     contentColor = Color.White,
                 ),
+                contentPadding = PaddingValues(horizontal = 12.dp),
                 elevation = ButtonDefaults.buttonElevation(0.dp, 0.dp),
             ) {
+                // Short label + one line: "Buka di Google Maps" used to wrap onto two lines.
                 Text(
-                    text = "Buka di Google Maps",
-                    fontSize = 13.sp,
+                    text = "Buka Maps",
+                    fontSize = 14.sp,
                     fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    softWrap = false,
                 )
             }
         }
@@ -175,6 +170,7 @@ fun FoodDetailActions(
                     containerColor = Color(0xFF25D366),
                     contentColor = Color.White,
                 ),
+                contentPadding = PaddingValues(horizontal = 12.dp),
                 elevation = ButtonDefaults.buttonElevation(0.dp, 0.dp),
             ) {
                 Row(
@@ -192,6 +188,8 @@ fun FoodDetailActions(
                         text = "WhatsApp",
                         fontSize = 14.sp,
                         fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                        softWrap = false,
                     )
                 }
             }
@@ -215,7 +213,7 @@ fun FoodDetailInfoRow(
             text = label,
             fontSize = 13.sp,
             color = Color(0xFF888888),
-            modifier = Modifier.width(100.dp),
+            modifier = Modifier.width(104.dp),
         )
         Text(
             text = value,

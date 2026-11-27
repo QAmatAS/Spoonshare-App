@@ -135,7 +135,7 @@ fun EditProfileContent(
                 }
 
                 Text(
-                    text = "Ubah profil",
+                    text = "Ubah Profil",
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Bold,
                     color = TextPrimary,

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Map pin for the "meal" category: white outline, coloured teardrop, white glyph. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="58dp"
+    android:viewportWidth="48"
+    android:viewportHeight="58">
+    <path
+        android:fillColor="#33000000"
+        android:pathData="M15,55 a9,3 0 1 0 18,0 a9,3 0 1 0 -18,0 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M7.53,41.45 L24.00,57.00 L40.47,41.45 A24.00,24.00 0 1 0 7.53,41.45 Z" />
+    <path
+        android:fillColor="#F2762E"
+        android:pathData="M8.51,38.91 L24.00,55.00 L39.49,38.91 A21.50,21.50 0 1 0 8.51,38.91 Z" />
+    <group
+        android:translateX="13"
+        android:translateY="13"
+        android:scaleX="0.9167"
+        android:scaleY="0.9167">
+        <path
+            android:pathData="M7,3 V10 M5,3 V8 Q5,10 7,10 Q9,10 9,8 V3 M7,10 V21"
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="2"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path
+            android:pathData="M17,21 V12 M17,3 Q14,3 14,8 Q14,12 17,12 Q20,12 20,8 Q20,3 17,3 Z"
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="2"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+    </group>
+</vector>

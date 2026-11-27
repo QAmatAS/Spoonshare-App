@@ -1,6 +1,7 @@
 package com.example.mapboxtestapp.ui.components
 
 import android.net.Uri
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -23,9 +24,11 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -34,6 +37,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.VectorPainter
 import androidx.compose.ui.graphics.vector.addPathNodes
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
@@ -61,7 +65,7 @@ data class ListingFormSeed(
 )
 
 /**
- * Bottom sheet for submitting a new food contribution listing ("Kontribusi makanan").
+ * Bottom sheet for submitting a new food or drink donation ("Bagikan donasi"), or editing one.
  *
  * Collects everything `POST /api/foods` needs: photos, title, description, category,
  * portions + unit, pickup location, notes and how long the food stays good. The draft is
@@ -80,6 +84,12 @@ data class ListingFormSeed(
  * @param showPhotoPicker Whether the photo section is available (create only).
  * @param submitLabel Label of the primary button.
  * @param onSubmit Callback triggered when the validated form is submitted.
+ * @param onInfoClick When set, the header shows a round "i" help button.
+ * @param onPickOnMap When set, the location section offers "Pilih di peta". Called with the
+ *   coordinates typed so far (null when not valid); the host lets the user choose a point on
+ *   the map and returns it through [pickedLocation].
+ * @param pickedLocation Point chosen on the map; copied into the coordinate fields once and
+ *   then reported through [onPickedLocationConsumed].
  */
 @Composable
 fun FoodListingFormBottomSheet(
@@ -92,7 +102,12 @@ fun FoodListingFormBottomSheet(
     showPhotoPicker: Boolean = true,
     submitLabel: String = "Lanjutkan",
     onSubmit: (NewListingDraft) -> Unit = {},
+    onInfoClick: (() -> Unit)? = null,
+    onPickOnMap: ((Double?, Double?) -> Unit)? = null,
+    pickedLocation: PickedLocation? = null,
+    onPickedLocationConsumed: () -> Unit = {},
 ) {
+    val context = LocalContext.current
     var title by remember(seed) { mutableStateOf(seed?.title.orEmpty()) }
     var description by remember(seed) { mutableStateOf(seed?.description.orEmpty()) }
     var selectedCategory by remember(seed) {
@@ -119,11 +134,39 @@ fun FoodListingFormBottomSheet(
         }
     }
 
+    // Camera: the shot is written to a cache file through the app's FileProvider; the uri is
+    // kept across a possible activity restart while the camera app is in front.
+    var pendingCameraUri by rememberSaveable { mutableStateOf<Uri?>(null) }
+    val cameraLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.TakePicture()
+    ) { success ->
+        val uri = pendingCameraUri
+        if (success && uri != null) {
+            photoUris = (photoUris + uri).distinct().take(MAX_PHOTOS)
+        }
+        pendingCameraUri = null
+    }
+
+    // A point chosen on the map arrives from the host: copy it into the fields once.
+    LaunchedEffect(pickedLocation) {
+        pickedLocation?.let { point ->
+            latitudeText = formatCoordinate(point.latitude)
+            longitudeText = formatCoordinate(point.longitude)
+            validationError = null
+            onPickedLocationConsumed()
+        }
+    }
+
     DraggableBottomSheet(
         expanded = expanded,
         onExpandedChange = onExpandedChange,
-        title = "Kontribusi makanan",
-        subtitle = "Bagikan makanan layak konsumsi untuk sesama.",
+        title = if (seed == null) "Bagikan Donasi" else "Ubah Donasi",
+        subtitle = if (seed == null) {
+            "Bagikan makanan layak konsumsi."
+        } else {
+            "Perbarui detail donasimu."
+        },
+        onInfoClick = onInfoClick,
         modifier = modifier,
         shadowElevation = 12.dp,
         useImePadding = true,
@@ -136,7 +179,7 @@ fun FoodListingFormBottomSheet(
                 .padding(bottom = 12.dp),
         ) {
                 Text(
-                    text = "Detail makanan",
+                    text = "Detail Makanan",
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
                     color = TextDark,
@@ -151,6 +194,29 @@ fun FoodListingFormBottomSheet(
                 if (showPhotoPicker) {
                     PhotoPickerBox(
                         photoCount = photoUris.size,
+                        photoUris = photoUris,
+                        onTakePhotoClick = {
+                            if (photoUris.size >= MAX_PHOTOS) {
+                                Toast.makeText(
+                                    context,
+                                    "Maksimal $MAX_PHOTOS foto.",
+                                    Toast.LENGTH_SHORT,
+                                ).show()
+                            } else {
+                                try {
+                                    val uri = createCameraPhotoUri(context)
+                                    pendingCameraUri = uri
+                                    cameraLauncher.launch(uri)
+                                } catch (error: Exception) {
+                                    pendingCameraUri = null
+                                    Toast.makeText(
+                                        context,
+                                        "Kamera tidak dapat dibuka. Coba pilih dari galeri.",
+                                        Toast.LENGTH_LONG,
+                                    ).show()
+                                }
+                            }
+                        },
                         onAddPhotoClick = {
                             photoPicker.launch(
                                 PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
@@ -294,6 +360,7 @@ fun FoodListingFormBottomSheet(
                         longitudeText = it
                         validationError = null
                     },
+                    onPickOnMap = onPickOnMap,
                 )
 
                 Spacer(modifier = Modifier.height(14.dp))
@@ -323,7 +390,7 @@ fun FoodListingFormBottomSheet(
                 Spacer(modifier = Modifier.height(8.dp))
 
                 Text(
-                    text = "Lokasi dapat diisi manual atau lewat GPS.",
+                    text = "Setelah waktu ini habis, donasi otomatis tidak tampil lagi di peta.",
                     fontSize = 12.sp,
                     color = Color(0xFF5F6B6A),
                 )

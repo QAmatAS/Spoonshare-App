@@ -5,7 +5,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
@@ -34,14 +34,22 @@ fun FoodListingList(
         contentPadding = PaddingValues(bottom = 20.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        items(
+        itemsIndexed(
             items = foodItems,
-            key = { it.id },
-        ) { item ->
-            FoodItemCard(
-                foodItem = item,
-                onClick = { onItemClick(item) },
-            )
+            key = { _, item -> item.id },
+        ) { index, item ->
+            // The first cards slide in one after another; later ones just appear while scrolling.
+            FadeSlideIn(
+                modifier = Modifier.animateItem(),
+                delayMillis = if (index < 6) index * 70 else 0,
+                durationMillis = if (index < 6) 420 else 1,
+                offsetY = if (index < 6) 18.dp else 0.dp,
+            ) {
+                FoodItemCard(
+                    foodItem = item,
+                    onClick = { onItemClick(item) },
+                )
+            }
         }
     }
 }

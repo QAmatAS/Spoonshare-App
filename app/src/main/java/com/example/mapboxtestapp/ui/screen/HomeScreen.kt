@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.runtime.Composable
@@ -56,17 +57,23 @@ import com.example.mapboxtestapp.ui.components.DonationsSheetContent
 import com.example.mapboxtestapp.ui.components.FoodDetailView
 import com.example.mapboxtestapp.ui.components.FoodListingFormBottomSheet
 import com.example.mapboxtestapp.ui.components.FoodListingList
-import com.example.mapboxtestapp.ui.components.FoodMapPin
+import com.example.mapboxtestapp.ui.components.FoodMapPins
+import com.example.mapboxtestapp.ui.components.HelpDialog
+import com.example.mapboxtestapp.ui.components.HelpTopic
+import com.example.mapboxtestapp.ui.components.HelpTopics
 import com.example.mapboxtestapp.ui.components.HomeBottomSheet
 import com.example.mapboxtestapp.ui.components.HomeFloatingActions
 import com.example.mapboxtestapp.ui.components.KtpPreviewDialog
 import com.example.mapboxtestapp.ui.components.ListingFormSeed
 import com.example.mapboxtestapp.ui.components.MapBoxView
+import com.example.mapboxtestapp.ui.components.MapLocationPickOverlay
 import com.example.mapboxtestapp.ui.components.NgoFormBottomSheet
+import com.example.mapboxtestapp.ui.components.PickedLocation
 import com.example.mapboxtestapp.ui.components.SheetEmptySearchState
 import com.example.mapboxtestapp.ui.components.SheetErrorState
 import com.example.mapboxtestapp.ui.components.SheetLoadingState
 import com.example.mapboxtestapp.ui.components.TopSearchBar
+import com.example.mapboxtestapp.ui.components.WelcomeGreeting
 import com.example.mapboxtestapp.ui.viewmodel.HomeViewModel
 import com.example.mapboxtestapp.ui.viewmodel.VolunteerViewModel
 import com.mapbox.geojson.Point
@@ -75,14 +82,25 @@ import com.mapbox.maps.EdgeInsets
 import com.mapbox.maps.extension.compose.animation.viewport.rememberMapViewportState
 import com.mapbox.maps.plugin.animation.MapAnimationOptions
 import kotlinx.coroutines.delay
+import kotlin.math.cos
+import kotlin.math.sqrt
 
 // Fallback camera: Malang, East Java.
-private const val INITIAL_LATITUDE = -7.978
-private const val INITIAL_LONGITUDE = 112.634
-private const val INITIAL_ZOOM = 14.0
+// The map opens on the Universitas Brawijaya campus (around FILKOM, Jl. Veteran), where the
+// demo donations are. Pins far outside NEARBY_RADIUS_METERS do not pull the camera away.
+private const val INITIAL_LATITUDE = -7.9523
+private const val INITIAL_LONGITUDE = 112.6137
+private const val INITIAL_ZOOM = 15.2
+private const val NEARBY_RADIUS_METERS = 3000.0
 private const val FIT_PIN_ZOOM = 13.5
 private const val MAX_FIT_ZOOM = 16.0
 private const val CAMERA_ANIMATION_MS = 700L
+
+// Zoom used when choosing a location on the map (street level).
+private const val PICK_LOCATION_ZOOM = 16.5
+
+// Far enough below the screen to hide a sheet completely.
+private const val OFF_SCREEN_OFFSET_PX = 6000
 
 // Wait this long after the last keystroke before re-fitting the camera to the results.
 private const val CAMERA_FIT_DEBOUNCE_MS = 250L
@@ -116,7 +134,8 @@ private const val TAB_DONATIONS = 1
 private const val TAB_CONTRIBUTE = 2
 private const val TAB_JOIN = 3
 
-private const val DONATIONS_TITLE = "Makanan tersedia"
+// Sheet titles are kept short (22 sp, one line) next to the round "i" button.
+private const val EXPLORE_TITLE = "Jelajah Donasi"
 
 // Fallback until the bottom bar has been measured.
 private val BOTTOM_BAR_MIN_HEIGHT = 68.dp
@@ -161,12 +180,21 @@ fun HomeScreen(
     val currentUser = (session as? SessionState.LoggedIn)?.user
     // Applicant whose ID card the admin is looking at.
     var ktpPreviewTarget by remember { mutableStateOf<Volunteer?>(null) }
+    // Help dialog ("i" button) currently open, if any.
+    var helpTopic by remember { mutableStateOf<HelpTopic?>(null) }
+    val greetingName = currentUser?.displayName?.takeIf { it.isNotBlank() }
+        ?: currentUser?.name.orEmpty()
+    val greetingKey = currentUser?.email?.takeIf { it.isNotBlank() } ?: currentUser?.name
 
     var selectedTab by remember { mutableIntStateOf(TAB_EXPLORE) }
     var sheetOffsetFraction by remember { mutableFloatStateOf(0f) } // 0f = expanded, 1f = collapsed
     var editingListingId by remember { mutableStateOf<String?>(null) }
     // Start collapsed (Explore) so the map and its pins are visible.
     var isSheetExpanded by remember { mutableStateOf(false) }
+    // "Pilih di peta": the form sheets slide out of the way while the user moves the map under a
+    // fixed pin; the chosen point is handed back to the form that asked for it.
+    var pickingLocation by remember { mutableStateOf(false) }
+    var pickedLocation by remember { mutableStateOf<PickedLocation?>(null) }
 
     // Admins only have Explore/Donations/NGO; leave contributor-only tabs if the role
     // changes while the screen is alive.
@@ -260,11 +288,19 @@ fun HomeScreen(
         // Debounce so a fast typist doesn't make the camera flap on every keystroke.
         delay(CAMERA_FIT_DEBOUNCE_MS)
 
-        val points = pinnedListings.mapNotNull { item ->
+        // Never move the map under the user's finger while they choose a location.
+        if (pickingLocation) return@LaunchedEffect
+
+        val allPoints = pinnedListings.mapNotNull { item ->
             val latitude = item.latitude ?: return@mapNotNull null
             val longitude = item.longitude ?: return@mapNotNull null
             Point.fromLngLat(longitude, latitude)
         }
+        // Keep the view on the campus cluster; one far-away listing must not zoom the map out
+        // to the whole city. If nothing is nearby (e.g. a search hit elsewhere), fit them all.
+        val points = allPoints
+            .filter { distanceMeters(it.latitude(), it.longitude(), INITIAL_LATITUDE, INITIAL_LONGITUDE) <= NEARBY_RADIUS_METERS }
+            .ifEmpty { allPoints }
         if (points.isEmpty()) return@LaunchedEffect
 
         val fitted = runCatching {
@@ -296,6 +332,22 @@ fun HomeScreen(
         )
     }
 
+    // Starts "Pilih di peta": move the map to the typed point (if any) and hide the sheets.
+    val startPickingLocation: (Double?, Double?) -> Unit = { latitude, longitude ->
+        if (latitude != null && longitude != null) {
+            mapViewportState.easeTo(
+                CameraOptions.Builder()
+                    .center(Point.fromLngLat(longitude, latitude))
+                    .zoom(PICK_LOCATION_ZOOM)
+                    .bearing(0.0)
+                    .pitch(0.0)
+                    .build(),
+                MapAnimationOptions.Builder().duration(CAMERA_ANIMATION_MS).build(),
+            )
+        }
+        pickingLocation = true
+    }
+
     // Back button: close the topmost sheet layer first instead of leaving the screen.
     when {
         // Edit form sits above the donations sheet.
@@ -324,17 +376,16 @@ fun HomeScreen(
         ) {
             // LAYER 1b: Food pins. Tapping one opens its detail in the sheet.
             if (showPins) {
-                pinnedListings.forEach { food ->
-                    FoodMapPin(
-                        foodItem = food,
-                        onClick = {
-                            viewModel.selectFoodItem(food)
-                            isSheetExpanded = true
-                            selectedTab = TAB_EXPLORE
-                            onFoodItemClick(food)
-                        },
-                    )
-                }
+                FoodMapPins(
+                    foodItems = pinnedListings,
+                    selectedFoodId = uiState.selectedFoodId,
+                    onPinClick = { food ->
+                        viewModel.selectFoodItem(food)
+                        isSheetExpanded = true
+                        selectedTab = TAB_EXPLORE
+                        onFoodItemClick(food)
+                    },
+                )
             }
         }
 
@@ -388,7 +439,11 @@ fun HomeScreen(
             transitionSpec = { bottomSheetSwitchTransition() },
             contentAlignment = Alignment.BottomCenter,
             label = "BottomSheetSwitchAnimation",
-            modifier = Modifier.align(Alignment.BottomCenter),
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                // While a map point is being chosen the sheet is moved off screen (not removed),
+                // so everything typed into the form is still there afterwards.
+                .offset { IntOffset(0, if (pickingLocation) OFF_SCREEN_OFFSET_PX else 0) },
         ) { targetTab ->
             when (targetTab) {
                 TAB_CONTRIBUTE -> {
@@ -404,6 +459,10 @@ fun HomeScreen(
                         },
                         latitude = cameraCenter?.latitude() ?: INITIAL_LATITUDE,
                         longitude = cameraCenter?.longitude() ?: INITIAL_LONGITUDE,
+                        onInfoClick = { helpTopic = HelpTopics.Contribute },
+                        onPickOnMap = startPickingLocation,
+                        pickedLocation = pickedLocation,
+                        onPickedLocationConsumed = { pickedLocation = null },
                         onSubmit = { draft ->
                             viewModel.createListing(draft) { result ->
                                 when (result) {
@@ -442,6 +501,7 @@ fun HomeScreen(
                         initialName = currentUser?.name.orEmpty(),
                         initialEmail = currentUser?.email.orEmpty(),
                         initialPhone = currentUser?.phone.orEmpty(),
+                        onInfoClick = { helpTopic = HelpTopics.Join },
                         onRetry = volunteerViewModel::refreshMine,
                         onSubmit = { fullName, whatsapp, email, ktpUri ->
                             volunteerViewModel.submit(fullName, whatsapp, email, ktpUri) { success ->
@@ -467,8 +527,9 @@ fun HomeScreen(
                     HomeBottomSheet(
                         expanded = isSheetExpanded,
                         onExpandedChange = { isSheetExpanded = it },
-                        title = "NGO",
-                        subtitle = "Verifikasi pendaftaran volunteer",
+                        title = "Verifikasi Volunteer",
+                        subtitle = "Tinjau pendaftaran volunteer NGO",
+                        onInfoClick = { helpTopic = HelpTopics.NgoAdmin },
                         onDragOffsetFractionChanged = { sheetOffsetFraction = it },
                         modifier = Modifier
                             .fillMaxWidth()
@@ -516,18 +577,26 @@ fun HomeScreen(
                         },
                         title = when {
                             selectedFoodItem != null -> ""
-                            isDonationsTab && isAdmin -> "Listing Menunggu"
-                            isDonationsTab -> "Listing Aktif"
-                            else -> DONATIONS_TITLE
+                            isDonationsTab && isAdmin -> "Antrean Verifikasi"
+                            isDonationsTab -> "Donasi Saya"
+                            else -> EXPLORE_TITLE
                         },
                         subtitle = when {
                             selectedFoodItem != null -> ""
-                            isDonationsTab && isAdmin -> "Menunggu verifikasi"
-                            isDonationsTab -> "Makanan yang kamu bagikan"
-                            uiState.isLoading -> "Memuat listing…"
-                            errorMessage != null && exploreListings.isEmpty() -> "Gagal memuat listing"
+                            isDonationsTab && isAdmin -> "Donasi menunggu persetujuanmu"
+                            isDonationsTab -> "Yang kamu bagikan dan statusnya"
+                            uiState.isLoading -> "Memuat donasi…"
+                            errorMessage != null && exploreListings.isEmpty() -> "Gagal memuat donasi"
                             isSearching -> searchResultSubtitle(filteredListings.size, searchQuery)
-                            else -> "${exploreListings.size} listing di sekitar Malang"
+                            else -> "${exploreListings.size} donasi di sekitar Malang"
+                        },
+                        // The header (and so the button) is hidden while a detail is open.
+                        onInfoClick = {
+                            helpTopic = when {
+                                isDonationsTab && isAdmin -> HelpTopics.DonationsAdmin
+                                isDonationsTab -> HelpTopics.DonationsUser
+                                else -> HelpTopics.Explore
+                            }
                         },
                         onDragOffsetFractionChanged = { sheetOffsetFraction = it },
                         modifier = Modifier
@@ -651,6 +720,9 @@ fun HomeScreen(
                 seed = editingItem.toFormSeed(),
                 showPhotoPicker = false,
                 submitLabel = "Simpan perubahan",
+                onPickOnMap = startPickingLocation,
+                pickedLocation = pickedLocation,
+                onPickedLocationConsumed = { pickedLocation = null },
                 onSubmit = { draft ->
                     viewModel.editListing(editingItem.id, draft) { result ->
                         if (result is FoodSyncResult.Success) {
@@ -662,6 +734,7 @@ fun HomeScreen(
                 },
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
+                    .offset { IntOffset(0, if (pickingLocation) OFF_SCREEN_OFFSET_PX else 0) }
                     .fillMaxWidth()
                     .fillMaxHeight(0.85f)
                     .padding(bottom = formSheetBottomPadding),
@@ -679,6 +752,21 @@ fun HomeScreen(
                     onDismiss = { ktpPreviewTarget = null },
                 )
             }
+        }
+
+        // Welcome banner after signing in / signing up (once per sign-in).
+        WelcomeGreeting(
+            userKey = greetingKey,
+            name = greetingName,
+            isAdmin = isAdmin,
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .statusBarsPadding()
+                .padding(start = 20.dp, end = 20.dp, top = 84.dp),
+        )
+
+        helpTopic?.let { topic ->
+            HelpDialog(topic = topic, onDismiss = { helpTopic = null })
         }
 
         // FLOATING CONTROLS: Bottom-Right Action Buttons (filter + compass)
@@ -754,6 +842,26 @@ fun HomeScreen(
                 .align(Alignment.BottomCenter)
                 .onSizeChanged { bottomBarHeightPx = it.height },
         )
+
+        // "Pilih di peta": fixed pin + confirm bar above everything, including the bottom bar.
+        if (pickingLocation) {
+            val pickCenter = mapViewportState.cameraState?.center
+
+            MapLocationPickOverlay(
+                latitude = pickCenter?.latitude(),
+                longitude = pickCenter?.longitude(),
+                onConfirm = {
+                    mapViewportState.cameraState?.center?.let { center ->
+                        pickedLocation = PickedLocation(center.latitude(), center.longitude())
+                    }
+                    pickingLocation = false
+                },
+                onCancel = { pickingLocation = false },
+            )
+
+            // Back leaves the picker (the sheets come back with the form intact).
+            BackHandler { pickingLocation = false }
+        }
     }
 }
 
@@ -786,6 +894,13 @@ private fun FoodItem.toFormSeed(): ListingFormSeed {
         pickupNotes = pickupInstructions,
         expiryHours = remainingHours,
     )
+}
+
+/** Rough ground distance in metres between two coordinates (fine for a few km). */
+private fun distanceMeters(lat1: Double, lon1: Double, lat2: Double, lon2: Double): Double {
+    val dy = (lat2 - lat1) * 110_540.0
+    val dx = (lon2 - lon1) * 111_320.0 * cos(Math.toRadians((lat1 + lat2) / 2.0))
+    return sqrt(dx * dx + dy * dy)
 }
 
 /** Subtitle for the sheet header while a search is active, e.g. `2 hasil untuk "ayam"`. */

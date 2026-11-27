@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -86,25 +87,17 @@ fun FoodDetailView(
         Spacer(modifier = Modifier.height(10.dp))
 
 
-        // Status Tags Row
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            foodItem.statusTags.forEach { tag ->
-                FoodTagChip(tag = tag, compact = false)
-            }
-        }
-
-        Spacer(modifier = Modifier.height(12.dp))
-
-        // Primary Tags Row
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            foodItem.tags.forEach { tag ->
-                FoodTagChip(tag = tag, compact = false)
+        // One wrapping row of chips. The mapper puts the availability label in both
+        // `statusTags` and `tags`, so identical texts are shown only once.
+        val chips = (foodItem.statusTags + foodItem.tags).distinctBy { it.text }
+        if (chips.isNotEmpty()) {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                chips.forEach { tag ->
+                    FoodTagChip(tag = tag, compact = false)
+                }
             }
         }
 
@@ -116,6 +109,7 @@ fun FoodDetailView(
         FoodDetailPhoto(
             imageUrl = foodItem.imageUrl,
             contentDescription = foodItem.title,
+            category = foodItem.category,
         )
 
         Spacer(modifier = Modifier.height(16.dp))
@@ -144,10 +138,14 @@ fun FoodDetailView(
         FoodDetailInfoRow(label = "Lokasi", value = foodItem.location)
         Spacer(modifier = Modifier.height(8.dp))
         FoodDetailInfoRow(label = "Alamat", value = foodItem.address)
-        Spacer(modifier = Modifier.height(8.dp))
-        FoodDetailInfoRow(label = "Koordinat", value = foodItem.coordinates)
-        Spacer(modifier = Modifier.height(12.dp))
-        FoodDetailInfoRow(label = "pengambilan", value = foodItem.pickupInstructions)
+        if (foodItem.coordinates.isNotBlank()) {
+            Spacer(modifier = Modifier.height(8.dp))
+            FoodDetailInfoRow(label = "Koordinat", value = foodItem.coordinates)
+        }
+        if (foodItem.pickupInstructions.isNotBlank()) {
+            Spacer(modifier = Modifier.height(8.dp))
+            FoodDetailInfoRow(label = "Pengambilan", value = foodItem.pickupInstructions)
+        }
 
         Spacer(modifier = Modifier.height(14.dp))
 

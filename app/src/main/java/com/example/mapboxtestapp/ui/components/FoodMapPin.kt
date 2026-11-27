@@ -89,6 +89,7 @@ private fun pinDrawableOf(kind: FoodKind): Int = when (kind) {
     FoodKind.BAKERY -> R.drawable.pin_bakery
     FoodKind.FRESH -> R.drawable.pin_fresh
     FoodKind.DRINK -> R.drawable.pin_drink
+    FoodKind.OTHER -> R.drawable.pin_other
 }
 
 /**

@@ -57,6 +57,7 @@ import com.example.mapboxtestapp.ui.components.DonationsSheetContent
 import com.example.mapboxtestapp.ui.components.FoodDetailView
 import com.example.mapboxtestapp.ui.components.FoodListingFormBottomSheet
 import com.example.mapboxtestapp.ui.components.FoodListingList
+import com.example.mapboxtestapp.ui.components.DiscardChangesDialog
 import com.example.mapboxtestapp.ui.components.FoodMapPins
 import com.example.mapboxtestapp.ui.components.HelpDialog
 import com.example.mapboxtestapp.ui.components.HelpTopic
@@ -195,6 +196,12 @@ fun HomeScreen(
     // fixed pin; the chosen point is handed back to the form that asked for it.
     var pickingLocation by remember { mutableStateOf(false) }
     var pickedLocation by remember { mutableStateOf<PickedLocation?>(null) }
+    // Unsaved-changes guard: the open form reports `formDirty`; leaving it then asks first.
+    var formDirty by remember { mutableStateOf(false) }
+    var pendingLeave by remember { mutableStateOf<(() -> Unit)?>(null) }
+    val guardLeave: (() -> Unit) -> Unit = { action ->
+        if (formDirty) pendingLeave = action else action()
+    }
 
     // Admins only have Explore/Donations/NGO; leave contributor-only tabs if the role
     // changes while the screen is alive.
@@ -351,17 +358,19 @@ fun HomeScreen(
     // Back button: close the topmost sheet layer first instead of leaving the screen.
     when {
         // Edit form sits above the donations sheet.
-        editingListingId != null -> BackHandler { editingListingId = null }
+        editingListingId != null -> BackHandler { guardLeave { editingListingId = null } }
 
         // A listing detail is shown inside the sheet.
         selectedFoodItem != null -> BackHandler { viewModel.clearSelection() }
 
         // Any expanded bottom sheet collapses to its peek state.
         isSheetExpanded -> BackHandler {
-            isSheetExpanded = false
-            // The Contribute/Join forms only exist while expanded, so return to Explore.
-            if (selectedTab == TAB_CONTRIBUTE || selectedTab == TAB_JOIN) {
-                selectedTab = TAB_EXPLORE
+            guardLeave {
+                isSheetExpanded = false
+                // The Contribute/Join forms only exist while expanded, so return to Explore.
+                if (selectedTab == TAB_CONTRIBUTE || selectedTab == TAB_JOIN) {
+                    selectedTab = TAB_EXPLORE
+                }
             }
         }
     }
@@ -452,11 +461,16 @@ fun HomeScreen(
                     FoodListingFormBottomSheet(
                         expanded = isSheetExpanded,
                         onExpandedChange = { expanded ->
-                            isSheetExpanded = expanded
-                            if (!expanded) {
-                                selectedTab = TAB_EXPLORE
+                            if (expanded) {
+                                isSheetExpanded = true
+                            } else {
+                                guardLeave {
+                                    isSheetExpanded = false
+                                    selectedTab = TAB_EXPLORE
+                                }
                             }
                         },
+                        onDirtyChange = { formDirty = it },
                         latitude = cameraCenter?.latitude() ?: INITIAL_LATITUDE,
                         longitude = cameraCenter?.longitude() ?: INITIAL_LONGITUDE,
                         onInfoClick = { helpTopic = HelpTopics.Contribute },
@@ -713,8 +727,9 @@ fun HomeScreen(
             FoodListingFormBottomSheet(
                 expanded = true,
                 onExpandedChange = { expanded ->
-                    if (!expanded) editingListingId = null
+                    if (!expanded) guardLeave { editingListingId = null }
                 },
+                onDirtyChange = { formDirty = it },
                 latitude = editingItem.latitude ?: INITIAL_LATITUDE,
                 longitude = editingItem.longitude ?: INITIAL_LONGITUDE,
                 seed = editingItem.toFormSeed(),
@@ -799,6 +814,8 @@ fun HomeScreen(
             selectedTab = selectedTab,
             isAdmin = isAdmin,
             onTabSelected = { tab ->
+                // Tapping the tab you are already on never asks; leaving a half-filled form does.
+                val navigate: () -> Unit = {
                 when (tab) {
                     // Explore: expand the sheet to display the list of food listings.
                     TAB_EXPLORE -> {
@@ -837,11 +854,25 @@ fun HomeScreen(
 
                     else -> Unit
                 }
+                }
+
+                if (tab == selectedTab && editingListingId == null) navigate() else guardLeave(navigate)
             },
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .onSizeChanged { bottomBarHeightPx = it.height },
         )
+
+        pendingLeave?.let { leave ->
+            DiscardChangesDialog(
+                onKeepEditing = { pendingLeave = null },
+                onDiscard = {
+                    pendingLeave = null
+                    formDirty = false
+                    leave()
+                },
+            )
+        }
 
         // "Pilih di peta": fixed pin + confirm bar above everything, including the bottom bar.
         if (pickingLocation) {

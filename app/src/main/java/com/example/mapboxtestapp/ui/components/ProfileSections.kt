@@ -169,7 +169,7 @@ fun ProfileHeaderSection(
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
                                 painter = painterResource(id = R.drawable.ic_sliders),
-                                contentDescription = "Filter",
+                                contentDescription = "Pengaturan izin",
                                 tint = DarkTealAccent,
                                 modifier = Modifier.size(20.dp),
                             )

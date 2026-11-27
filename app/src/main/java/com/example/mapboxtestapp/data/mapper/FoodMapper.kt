@@ -19,8 +19,8 @@ fun FoodListingDto.toFoodItem(): FoodItem? = toEntity()?.toFoodItem()
 /** Turns `available` into the Indonesian label shown on the card. */
 internal fun statusLabel(status: String?): String = when (status?.lowercase(Locale.US)) {
     "available" -> "Tersedia"
-    "reserved", "claimed" -> "Diklaim"
-    "completed", "picked_up" -> "Selesai"
+    "reserved", "claimed" -> "Dipesan"
+    "completed", "picked_up" -> "Sudah diambil"
     "expired" -> "Kedaluwarsa"
     "cancelled" -> "Dibatalkan"
     else -> "Tersedia"

@@ -15,6 +15,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -25,6 +28,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.mapboxtestapp.data.model.FoodItem
 import com.example.mapboxtestapp.data.model.FoodTag
 import com.example.mapboxtestapp.data.model.User
+import com.example.mapboxtestapp.ui.components.PermissionSettingsDialog
 import com.example.mapboxtestapp.ui.components.ProfileAccountSection
 import com.example.mapboxtestapp.ui.components.ProfileActiveListingSection
 import com.example.mapboxtestapp.ui.components.ProfileHeaderSection
@@ -89,6 +93,12 @@ private fun ProfileContent(
     modifier: Modifier = Modifier,
 ) {
     val scrollState = rememberScrollState()
+    // The sliders button on the banner opens the permission overview.
+    var showPermissionSettings by remember { mutableStateOf(false) }
+
+    if (showPermissionSettings) {
+        PermissionSettingsDialog(onDismiss = { showPermissionSettings = false })
+    }
 
     val displayName = user?.displayName?.takeIf { it.isNotBlank() } ?: user?.name ?: "Memuat profil…"
     val email = user?.email.orEmpty()
@@ -110,7 +120,10 @@ private fun ProfileContent(
             ProfileHeaderSection(
                 user = user,
                 onEditProfileClick = onEditProfileClick,
-                onFilterClick = onFilterClick,
+                onFilterClick = {
+                    showPermissionSettings = true
+                    onFilterClick()
+                },
             )
 
             Spacer(modifier = Modifier.height(56.dp))
@@ -227,7 +240,7 @@ fun ProfileScreenPreview() {
                 portionText = "3 porsi",
                 category = "Sayuran",
                 location = "Jl. Merdeka No. 18, Malang",
-                tags = listOf(FoodTag("Diklaim", isPrimary = true)),
+                tags = listOf(FoodTag("Dipesan", isPrimary = true)),
                 status = "reserved",
             ),
         ),

@@ -5,6 +5,7 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,7 +14,9 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -24,6 +27,7 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -31,6 +35,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -90,6 +95,9 @@ data class ListingFormSeed(
  *   the map and returns it through [pickedLocation].
  * @param pickedLocation Point chosen on the map; copied into the coordinate fields once and
  *   then reported through [onPickedLocationConsumed].
+ * @param onDirtyChange Reports whether the form holds changes that are not submitted yet, so
+ *   the host can ask before the user leaves (Back, another tab). Reported as false again when
+ *   the form leaves the screen.
  */
 @Composable
 fun FoodListingFormBottomSheet(
@@ -106,6 +114,7 @@ fun FoodListingFormBottomSheet(
     onPickOnMap: ((Double?, Double?) -> Unit)? = null,
     pickedLocation: PickedLocation? = null,
     onPickedLocationConsumed: () -> Unit = {},
+    onDirtyChange: (Boolean) -> Unit = {},
 ) {
     val context = LocalContext.current
     var title by remember(seed) { mutableStateOf(seed?.title.orEmpty()) }
@@ -125,6 +134,25 @@ fun FoodListingFormBottomSheet(
     var isUnitDropdownExpanded by remember { mutableStateOf(false) }
     var latitudeText by remember(seed) { mutableStateOf(formatCoordinate(latitude)) }
     var longitudeText by remember(seed) { mutableStateOf(formatCoordinate(longitude)) }
+
+    // Unsaved-changes tracking: compare every field with what the form started with.
+    val startLatitudeText = remember(seed) { formatCoordinate(latitude) }
+    val startLongitudeText = remember(seed) { formatCoordinate(longitude) }
+    val isDirty = title != seed?.title.orEmpty() ||
+        description != seed?.description.orEmpty() ||
+        selectedCategory != (seed?.category ?: CATEGORIES.first()) ||
+        portions != (seed?.portions ?: 5).toString() ||
+        unit != (seed?.unit ?: UNITS.first()) ||
+        locationName != seed?.locationName.orEmpty() ||
+        address != seed?.address.orEmpty() ||
+        pickupNotes != seed?.pickupNotes.orEmpty() ||
+        expiryHours != (seed?.expiryHours ?: 24).toString() ||
+        photoUris.isNotEmpty() ||
+        latitudeText != startLatitudeText ||
+        longitudeText != startLongitudeText
+
+    LaunchedEffect(isDirty) { onDirtyChange(isDirty) }
+    DisposableEffect(Unit) { onDispose { onDirtyChange(false) } }
 
     val photoPicker = rememberLauncherForActivityResult(
         ActivityResultContracts.PickMultipleVisualMedia(MAX_PHOTOS)
@@ -276,6 +304,15 @@ fun FoodListingFormBottomSheet(
                             CATEGORIES.forEach { option ->
                                 DropdownMenuItem(
                                     text = { Text(text = option, fontSize = 14.sp) },
+                                    // Same colour as the pin of that category on the map.
+                                    leadingIcon = {
+                                        Box(
+                                            modifier = Modifier
+                                                .size(12.dp)
+                                                .clip(CircleShape)
+                                                .background(foodKindOf(option).color),
+                                        )
+                                    },
                                     onClick = {
                                         selectedCategory = option
                                         isCategoryDropdownExpanded = false

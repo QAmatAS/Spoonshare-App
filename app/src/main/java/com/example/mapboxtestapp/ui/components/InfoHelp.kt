@@ -65,10 +65,13 @@ object HelpTopics {
     val DonationsUser = HelpTopic(
         emoji = "🎁",
         title = "Donasi Saya",
-        summary = "Semua donasi yang kamu bagikan beserta statusnya, supaya mudah dipantau dan diperbarui.",
+        summary = "Semua donasi yang kamu bagikan beserta statusnya. Tombol di tiap kartu hanya muncul untuk donasimu sendiri.",
         steps = listOf(
-            "Menunggu verifikasi: admin sedang memeriksa, belum tampil di peta.",
-            "Terverifikasi: sudah tampil di Jelajah. Tandai Reservasi atau Diambil saat ada yang mengambil.",
+            "Menunggu verifikasi: admin sedang memeriksa, belum tampil di Jelajah.",
+            "Tersedia + Terverifikasi: tampil di Jelajah dan bisa diambil orang.",
+            "Tandai dipesan: ada orang yang sudah berjanji mengambil. Donasi disembunyikan dari Jelajah supaya tidak ada yang datang sia-sia. Bisa dikembalikan lewat Tersedia lagi.",
+            "Sudah diambil: makanan sudah diterima. Donasi selesai.",
+            "Batalkan donasi: donasi dihentikan dan tidak bisa diaktifkan lagi.",
             "Ditolak: baca alasannya, lalu perbaiki lewat Edit.",
         ),
     )
@@ -89,8 +92,8 @@ object HelpTopics {
         title = "Bagikan Donasi",
         summary = "Bagikan makanan atau minuman layak konsumsi yang berlebih kepada orang di sekitarmu.",
         steps = listOf(
-            "Isi foto, judul, kategori, dan jumlah porsi.",
-            "Tentukan lokasi pengambilan dan batas waktu konsumsi.",
+            "Ambil foto dengan kamera atau pilih dari galeri, lalu isi judul, kategori, dan jumlah porsi.",
+            "Tentukan lokasi pengambilan: ketik koordinat, pakai lokasi saat ini, atau pilih langsung di peta.",
             "Kirim. Donasimu tampil di peta setelah diverifikasi admin.",
         ),
     )

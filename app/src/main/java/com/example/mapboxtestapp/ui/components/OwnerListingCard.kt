@@ -13,14 +13,17 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -57,6 +60,8 @@ fun OwnerListingCard(
 ) {
     val isAvailable = foodItem.status == "available"
     val isReserved = foodItem.status == "reserved"
+    val isApproved = foodItem.verificationStatus == "approved"
+    var confirmCancel by remember { mutableStateOf(false) }
 
     Card(
         onClick = onClick,
@@ -125,107 +130,110 @@ fun OwnerListingCard(
 
             if (foodItem.isSyncFailed) {
                 Spacer(modifier = Modifier.height(10.dp))
-                Button(
+                AppButton(
+                    text = "Coba lagi",
                     onClick = onRetry,
-                    shape = RoundedCornerShape(10.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = Color(0xFF9A6700),
-                        contentColor = Color.White,
-                    ),
-                    modifier = Modifier.height(36.dp),
-                ) {
-                    Text(
-                        text = "Coba lagi",
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        maxLines = 1,
-                        softWrap = false,
-                    )
-                }
+                )
+            }
+
+            // What the status buttons mean, in one line (only for approved, still open listings).
+            if (isApproved && (isAvailable || isReserved)) {
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = if (isAvailable) {
+                        "Tampil di Jelajah. Tandai \"Dipesan\" jika sudah ada yang berjanji mengambil."
+                    } else {
+                        "Disembunyikan dari Jelajah. Tandai \"Sudah diambil\" setelah makanan diambil."
+                    },
+                    fontSize = 12.sp,
+                    color = TextSecondary,
+                )
             }
 
             Spacer(modifier = Modifier.height(10.dp))
 
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                if (isAvailable) {
-                    OwnerAction("Reservasi", onClick = { onSetStatus("reserved") })
+            // Status actions of the donor (the backend only lets the owner change these).
+            if (isAvailable || isReserved) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    if (isAvailable) {
+                        AppButton(
+                            text = "Tandai dipesan",
+                            onClick = { onSetStatus("reserved") },
+                        )
+                    }
+                    if (isReserved) {
+                        AppButton(
+                            text = "Sudah diambil",
+                            onClick = { onSetStatus("picked_up") },
+                        )
+                        AppButton(
+                            text = "Tersedia lagi",
+                            onClick = { onSetStatus("available") },
+                            style = AppButtonStyle.Secondary,
+                        )
+                    }
+                    AppButton(
+                        text = "Batalkan donasi",
+                        onClick = { confirmCancel = true },
+                        style = AppButtonStyle.Danger,
+                    )
                 }
-                if (isReserved) {
-                    OwnerAction("Diambil", onClick = { onSetStatus("picked_up") })
-                }
-                if (isAvailable || isReserved) {
-                    OwnerAction("Batalkan", onClick = { onSetStatus("cancelled") })
-                }
-            }
 
-            Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(8.dp))
+            }
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.End,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                OutlinedButton(
+                AppButton(
+                    text = "Edit",
                     onClick = onEdit,
-                    shape = RoundedCornerShape(10.dp),
-                    modifier = Modifier.height(36.dp),
-                    contentPadding = androidx.compose.foundation.layout.PaddingValues(
-                        horizontal = 12.dp,
-                    ),
-                ) {
-                    Text(
-                        text = "Edit",
-                        fontSize = 13.sp,
-                        color = DarkTealAccent,
-                        maxLines = 1,
-                        softWrap = false,
-                    )
-                }
+                    style = AppButtonStyle.Secondary,
+                )
 
                 Spacer(modifier = Modifier.width(8.dp))
 
-                OutlinedButton(
+                AppButton(
+                    text = "Hapus",
                     onClick = onDelete,
-                    shape = RoundedCornerShape(10.dp),
-                    modifier = Modifier.height(36.dp),
-                    contentPadding = androidx.compose.foundation.layout.PaddingValues(
-                        horizontal = 12.dp,
-                    ),
-                ) {
-                    Text(
-                        text = "Hapus",
-                        fontSize = 13.sp,
-                        color = Color(0xFFB3261E),
-                        maxLines = 1,
-                        softWrap = false,
-                    )
-                }
+                    style = AppButtonStyle.Danger,
+                )
             }
         }
     }
-}
 
-@Composable
-private fun OwnerAction(text: String, onClick: () -> Unit) {
-    Button(
-        onClick = onClick,
-        shape = RoundedCornerShape(10.dp),
-        colors = ButtonDefaults.buttonColors(
-            containerColor = DarkTealAccent,
-            contentColor = Color.White,
-        ),
-        modifier = Modifier.height(36.dp),
-        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp),
-    ) {
-        Text(
-            text = text,
-            fontSize = 13.sp,
-            fontWeight = FontWeight.SemiBold,
-            maxLines = 1,
-            softWrap = false,
+    if (confirmCancel) {
+        AlertDialog(
+            onDismissRequest = { confirmCancel = false },
+            title = { Text(text = "Batalkan donasi ini?", fontWeight = FontWeight.Bold) },
+            text = {
+                Text(
+                    text = "Donasi \"${foodItem.title}\" tidak akan tampil lagi di Jelajah dan " +
+                        "tidak bisa diaktifkan kembali.",
+                    fontSize = 14.sp,
+                )
+            },
+            confirmButton = {
+                AppButton(
+                    text = "Ya, batalkan",
+                    onClick = {
+                        confirmCancel = false
+                        onSetStatus("cancelled")
+                    },
+                    style = AppButtonStyle.DangerFilled,
+                    height = 40.dp,
+                )
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmCancel = false }) {
+                    Text(text = "Kembali", color = AppColors.BrandDark, fontWeight = FontWeight.SemiBold)
+                }
+            },
         )
     }
 }

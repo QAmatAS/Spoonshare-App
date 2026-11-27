@@ -99,7 +99,7 @@ fun LocationPickerSection(
         if (granted) {
             fillFromCurrentLocation()
         } else {
-            locationError = "Izin lokasi diperlukan untuk mengambil lokasi saat ini."
+            locationError = "Izin lokasi ditolak. Kamu tetap bisa mengetik koordinat atau memilih titik di peta."
         }
     }
 

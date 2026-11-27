@@ -132,41 +132,17 @@ fun AdminPendingListingCard(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Button(
+                AppButton(
+                    text = "Setujui",
                     onClick = onApprove,
-                    shape = RoundedCornerShape(10.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = DarkTealAccent,
-                        contentColor = Color.White,
-                    ),
-                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-                    modifier = Modifier.height(38.dp),
-                ) {
-                    Text(
-                        text = "Setujui",
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        maxLines = 1,
-                        softWrap = false,
-                    )
-                }
-
-                OutlinedButton(
+                    height = 38.dp,
+                )
+                AppButton(
+                    text = "Tolak",
                     onClick = onReject,
-                    shape = RoundedCornerShape(10.dp),
-                    border = BorderStroke(1.dp, RejectRed),
-                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-                    modifier = Modifier.height(38.dp),
-                ) {
-                    Text(
-                        text = "Tolak",
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = RejectRed,
-                        maxLines = 1,
-                        softWrap = false,
-                    )
-                }
+                    style = AppButtonStyle.Danger,
+                    height = 38.dp,
+                )
             }
         }
     }

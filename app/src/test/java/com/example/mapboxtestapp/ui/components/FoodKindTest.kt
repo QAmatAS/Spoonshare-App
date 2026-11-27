@@ -24,9 +24,13 @@ class FoodKindTest {
     @Test
     fun everythingElseFallsBackToMeal() {
         assertEquals(FoodKind.MEAL, foodKindOf("Makanan Berat"))
-        assertEquals(FoodKind.MEAL, foodKindOf("Bahan Makanan"))
-        assertEquals(FoodKind.MEAL, foodKindOf("Lainnya"))
         assertEquals(FoodKind.MEAL, foodKindOf(""))
+    }
+
+    @Test
+    fun everyFormCategoryHasItsOwnPinGroup() {
+        assertEquals(FoodKind.FRESH, foodKindOf("Bahan Makanan"))
+        assertEquals(FoodKind.OTHER, foodKindOf("Lainnya"))
     }
 
     @Test

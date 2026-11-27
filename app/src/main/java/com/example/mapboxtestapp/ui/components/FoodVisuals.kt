@@ -26,18 +26,26 @@ enum class FoodKind(
     MEAL("Makanan berat", R.drawable.ph_meal, R.drawable.ic_pin_meal, Color(0xFFF2762E)),
     SNACK("Camilan", R.drawable.ph_snack, R.drawable.ic_pin_snack, Color(0xFFE3A008)),
     BAKERY("Roti & kue", R.drawable.ph_bakery, R.drawable.ic_pin_bakery, Color(0xFFE5547E)),
-    FRESH("Buah & sayur", R.drawable.ph_fresh, R.drawable.ic_pin_fresh, Color(0xFF3DAA5C)),
+    FRESH("Buah, sayur & bahan", R.drawable.ph_fresh, R.drawable.ic_pin_fresh, Color(0xFF3DAA5C)),
     DRINK("Minuman", R.drawable.ph_drink, R.drawable.ic_pin_drink, Color(0xFF2F8FE0)),
+    OTHER("Lainnya", R.drawable.ph_meal, R.drawable.ic_pin_other, Color(0xFF6B7A90)),
 }
 
-/** Maps the category text of a listing ("Makanan Berat", "Minuman", "Bakery", ...) to a [FoodKind]. */
+/**
+ * Maps the category text of a listing to a [FoodKind]. The seven categories of the donation
+ * form map one to one onto the pin groups:
+ * Makanan Berat -> MEAL, Makanan Ringan -> SNACK, Minuman -> DRINK, Bakery -> BAKERY,
+ * Buah & Sayur and Bahan Makanan -> FRESH, Lainnya -> OTHER.
+ * Older or free-form text still falls back to MEAL.
+ */
 fun foodKindOf(category: String): FoodKind {
     val text = category.lowercase(Locale.ROOT)
     return when {
         "minum" in text -> FoodKind.DRINK
         "bakery" in text || "roti" in text || "kue" in text -> FoodKind.BAKERY
-        "buah" in text || "sayur" in text -> FoodKind.FRESH
+        "buah" in text || "sayur" in text || "bahan" in text -> FoodKind.FRESH
         "ringan" in text || "snack" in text -> FoodKind.SNACK
+        "lain" in text -> FoodKind.OTHER
         else -> FoodKind.MEAL
     }
 }

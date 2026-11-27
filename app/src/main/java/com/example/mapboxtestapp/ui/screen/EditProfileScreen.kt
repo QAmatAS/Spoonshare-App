@@ -1,6 +1,7 @@
 package com.example.mapboxtestapp.ui.screen
 
 import android.net.Uri
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -32,6 +33,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -43,6 +47,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.mapboxtestapp.R
+import com.example.mapboxtestapp.ui.components.DiscardChangesDialog
 import com.example.mapboxtestapp.ui.components.FormFieldInput
 import com.example.mapboxtestapp.ui.components.RequiredFieldNote
 import com.example.mapboxtestapp.ui.components.ProfilePhotoPicker
@@ -79,9 +84,35 @@ fun EditProfileScreen(
         if (uiState.saved) onSaved()
     }
 
+    // Unsaved-changes guard: remember what the form started with (the ViewModel fills it in
+    // a moment after opening) and ask before leaving if anything differs.
+    val currentValues = listOf(uiState.displayName, uiState.bio, uiState.phone, uiState.avatarUrl)
+    var startValues by remember { mutableStateOf<List<String>?>(null) }
+    var showDiscardDialog by remember { mutableStateOf(false) }
+
+    LaunchedEffect(uiState.displayName.isNotBlank()) {
+        if (startValues == null && uiState.displayName.isNotBlank()) {
+            startValues = currentValues
+        }
+    }
+
+    val isDirty = startValues != null && !uiState.saved && currentValues != startValues
+
+    BackHandler(enabled = isDirty) { showDiscardDialog = true }
+
+    if (showDiscardDialog) {
+        DiscardChangesDialog(
+            onKeepEditing = { showDiscardDialog = false },
+            onDiscard = {
+                showDiscardDialog = false
+                onBack()
+            },
+        )
+    }
+
     EditProfileContent(
         uiState = uiState,
-        onBack = onBack,
+        onBack = { if (isDirty) showDiscardDialog = true else onBack() },
         onDisplayNameChange = viewModel::onDisplayNameChange,
         onBioChange = viewModel::onBioChange,
         onPhoneChange = viewModel::onPhoneChange,

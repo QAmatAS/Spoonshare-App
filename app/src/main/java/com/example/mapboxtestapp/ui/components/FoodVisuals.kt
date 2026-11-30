@@ -11,12 +11,6 @@ import coil.compose.AsyncImage
 import com.example.mapboxtestapp.R
 import java.util.Locale
 
-/**
- * Visual group of a listing, derived from its free-form category text.
- *
- * It only drives looks (map pin colour + glyph, placeholder illustration); it never
- * changes what is stored or sent to the backend.
- */
 enum class FoodKind(
     val label: String,
     @DrawableRes val placeholder: Int,
@@ -31,13 +25,6 @@ enum class FoodKind(
     OTHER("Lainnya", R.drawable.ph_meal, R.drawable.ic_pin_other, Color(0xFF6B7A90)),
 }
 
-/**
- * Maps the category text of a listing to a [FoodKind]. The seven categories of the donation
- * form map one to one onto the pin groups:
- * Makanan Berat -> MEAL, Makanan Ringan -> SNACK, Minuman -> DRINK, Bakery -> BAKERY,
- * Buah & Sayur and Bahan Makanan -> FRESH, Lainnya -> OTHER.
- * Older or free-form text still falls back to MEAL.
- */
 fun foodKindOf(category: String): FoodKind {
     val text = category.lowercase(Locale.ROOT)
     return when {
@@ -50,10 +37,6 @@ fun foodKindOf(category: String): FoodKind {
     }
 }
 
-/**
- * Listing photo. While the photo loads, when it fails, or when the listing has none, a
- * category illustration is shown instead of an empty grey box.
- */
 @Composable
 fun FoodPhoto(
     imageUrl: String?,

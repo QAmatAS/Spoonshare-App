@@ -10,16 +10,7 @@ import javax.crypto.spec.GCMParameterSpec
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 
-/**
- * Stores the JWT between app launches.
- *
- * The token is encrypted with an AES/GCM key that lives in the Android Keystore, so the
- * ciphertext in SharedPreferences is useless on its own (backup extraction / rooted
- * filesystem reads). The decrypted copy is kept in memory to keep the OkHttp interceptor
- * off the main thread-safe prefs path on every request.
- */
 class TokenStore(context: Context) {
-
     private val prefs = context.applicationContext
         .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
@@ -29,14 +20,12 @@ class TokenStore(context: Context) {
     @Volatile
     private var loaded = false
 
-    /** Returns the stored token, or `null` when the user is signed out. */
     fun token(): String? {
         if (!loaded) load()
         return cachedToken
     }
 
     fun save(token: String) {
-        // Update memory first: even if disk encryption fails the current session works.
         cachedToken = token
         loaded = true
 
@@ -59,11 +48,6 @@ class TokenStore(context: Context) {
             .apply()
     }
 
-    /**
-     * Marks that the cached profile has personal-info changes the backend does not know
-     * about yet (there is no `PATCH /api/me` endpoint). While set, `/api/me` refreshes
-     * keep the locally edited name/bio/phone/avatar instead of overwriting them.
-     */
     fun markProfileEdited() {
         prefs.edit().putBoolean(KEY_PROFILE_EDITED, true).apply()
     }

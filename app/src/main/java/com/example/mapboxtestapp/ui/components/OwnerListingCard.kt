@@ -40,14 +40,6 @@ private val BorderColor = Color(0xFFE8EEEE)
 private val TextSecondary = Color(0xFF758584)
 private val DarkTealAccent = Color(0xFF0D7C66)
 
-/**
- * Owner-facing card used in the Donations tab.
- *
- * Unlike [FoodItemCard] it exposes the actions the backend allows for the owner:
- * availability transitions (`PATCH /:id/status`), edit (`PATCH /:id`), delete
- * (`DELETE /:id`) and retry for a failed queued write. Rejection reasons and sync state
- * are shown inline.
- */
 @Composable
 fun OwnerListingCard(
     foodItem: FoodItem,
@@ -136,7 +128,6 @@ fun OwnerListingCard(
                 )
             }
 
-            // What the status buttons mean, in one line (only for approved, still open listings).
             if (isApproved && (isAvailable || isReserved)) {
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
@@ -152,7 +143,6 @@ fun OwnerListingCard(
 
             Spacer(modifier = Modifier.height(10.dp))
 
-            // Status actions of the donor (the backend only lets the owner change these).
             if (isAvailable || isReserved) {
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),

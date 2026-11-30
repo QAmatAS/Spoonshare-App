@@ -7,25 +7,11 @@ import android.net.Uri
 import java.io.File
 import java.io.FileOutputStream
 
-/**
- * Copies a picked profile photo into app-private storage and downscales it, so the avatar
- * keeps working after the temporary photo-picker URI permission expires.
- *
- * Files live under `filesDir/avatars/avatar_<timestamp>.jpg`. A new pick gets a fresh file
- * name (busting Coil's URL cache) and removes the previous file.
- */
 class AvatarStore(context: Context) {
-
     private val appContext = context.applicationContext
 
     private val directory = File(appContext.filesDir, AVATAR_DIR).apply { mkdirs() }
 
-    /**
-     * Copies [uri] into app storage.
-     *
-     * @return a `file://` URL suitable for [com.example.mapboxtestapp.data.model.User.avatarUrl].
-     * @throws IllegalArgumentException when the image cannot be decoded.
-     */
     fun save(uri: Uri): String {
         val resolver = appContext.contentResolver
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
@@ -63,12 +49,6 @@ class AvatarStore(context: Context) {
         return "file://${destination.absolutePath}"
     }
 
-    /**
-     * Deletes stored avatar files except the one currently referenced.
-     *
-     * Call after saving, so cancelling an edit never removes the avatar that is still
-     * shown in the profile.
-     */
     fun cleanup(keepUrl: String?) {
         val keepPath = keepUrl
             ?.takeIf { it.startsWith("file://") }

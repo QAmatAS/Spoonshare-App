@@ -1,12 +1,5 @@
 package com.example.mapboxtestapp.data.model
 
-/**
- * A volunteer application (the "NGO" feature).
- *
- * @property ktpUrl Relative API path of the ID-card photo; it is only readable with the
- *   Bearer token (the owner or an admin), never as a public URL.
- * @property rejectionReason Admin's reason when [status] is [STATUS_REJECTED].
- */
 data class Volunteer(
     val id: String,
     val userId: String,
@@ -29,7 +22,6 @@ data class Volunteer(
     }
 }
 
-/** Counts shown in the admin NGO header. */
 data class VolunteerSummary(
     val total: Int = 0,
     val pending: Int = 0,

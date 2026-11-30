@@ -30,19 +30,8 @@ import com.example.mapboxtestapp.ui.screen.ProfileScreen
 import com.example.mapboxtestapp.ui.screen.SignUpScreen
 import com.example.mapboxtestapp.ui.screen.WelcomeScreen
 
-/** Saved-state key used to ask the Home screen to open the Contribute form on return. */
 private const val OPEN_CONTRIBUTE_KEY = "open_contribute"
 
-/**
- * Single place that wires every screen together.
- *
- * Because the screens live in a real navigation graph, the system back button
- * (or back gesture) automatically pops back to the previously visited screen -
- * e.g. back on the Login screen returns to the Welcome screen.
- *
- * @param navController Controller used to navigate; overridable for tests/previews.
- * @param startDestination First screen shown when the app starts.
- */
 @Composable
 fun AppNavHost(
     modifier: Modifier = Modifier,
@@ -51,8 +40,6 @@ fun AppNavHost(
     notificationFoodId: String? = null,
     onNotificationHandled: () -> Unit = {},
 ) {
-    // A notification may arrive while Profile/EditProfile is on top; return to Home so
-    // HomeScreen can resolve and open the requested listing.
     LaunchedEffect(notificationFoodId) {
         if (notificationFoodId != null) {
             navController.navigate(AppDestination.Home.route) {
@@ -66,7 +53,6 @@ fun AppNavHost(
         navController = navController,
         startDestination = startDestination.route,
         modifier = modifier,
-        // Screens fade and drift sideways a little instead of cutting abruptly.
         enterTransition = {
             fadeIn(animationSpec = tween(320)) +
                 slideInHorizontally(animationSpec = tween(320)) { it / 10 }
@@ -153,8 +139,6 @@ fun AppNavHost(
                         TextButton(
                             onClick = {
                                 showLogoutConfirm = false
-                                // Clearing the session flips AppRoot back to the guest graph,
-                                // so the whole stack (Home + Profile) is discarded instead of popped.
                                 AppContainer.sessionRepository.logout()
                             },
                         ) {
@@ -174,7 +158,6 @@ fun AppNavHost(
                     navController.navigateTo(AppDestination.EditProfile)
                 },
                 onCreateListingClick = {
-                    // Return to Home and open the Contribute form automatically.
                     navController.previousBackStackEntry
                         ?.savedStateHandle
                         ?.set(OPEN_CONTRIBUTE_KEY, true)
@@ -193,9 +176,6 @@ fun AppNavHost(
     }
 }
 
-/**
- * Navigates to [destination] without stacking the same screen twice.
- */
 private fun NavHostController.navigateTo(destination: AppDestination) {
     navigate(destination.route) {
         launchSingleTop = true

@@ -18,12 +18,6 @@ import com.example.mapboxtestapp.data.local.entity.OutboxEntity
 import com.example.mapboxtestapp.data.local.entity.SyncStateEntity
 import com.example.mapboxtestapp.data.local.entity.UserEntity
 
-/**
- * Local source of truth for everything the UI renders.
- *
- * v2 adds the offline write queue ([OutboxEntity]) and the pending-photo/error columns on
- * listings. v3 adds the notification dedupe log ([NotificationLogEntity]).
- */
 @Database(
     entities = [
         UserEntity::class,
@@ -37,7 +31,6 @@ import com.example.mapboxtestapp.data.local.entity.UserEntity
 )
 @TypeConverters(Converters::class)
 abstract class AppDatabase : RoomDatabase() {
-
     abstract fun listingDao(): ListingDao
 
     abstract fun userDao(): UserDao
@@ -51,7 +44,6 @@ abstract class AppDatabase : RoomDatabase() {
     companion object {
         private const val NAME = "spoonshare.db"
 
-        /** Adds the outbox table and the pending-photo/error columns without data loss. */
         val MIGRATION_1_2 = object : Migration(1, 2) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL(
@@ -75,7 +67,6 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
-        /** Adds the notification dedupe log used by the polling worker. */
         val MIGRATION_2_3 = object : Migration(2, 3) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL(
@@ -93,7 +84,6 @@ abstract class AppDatabase : RoomDatabase() {
         fun build(context: Context): AppDatabase =
             Room.databaseBuilder(context.applicationContext, AppDatabase::class.java, NAME)
                 .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
-                // Development safety net for schema experiments; remove before release.
                 .fallbackToDestructiveMigration(dropAllTables = true)
                 .build()
     }

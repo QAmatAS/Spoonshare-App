@@ -17,19 +17,10 @@ import java.io.File
 import java.io.IOException
 import kotlin.coroutines.cancellation.CancellationException
 
-/**
- * [VolunteerRepository] backed by the real REST API.
- *
- * - `getMine`  -> GET   /api/volunteers/me
- * - `apply`    -> POST  /api/volunteers            (multipart: `data` JSON + `ktp` file)
- * - `list`     -> GET   /api/volunteers            (admin)
- * - `review`   -> PATCH /api/volunteers/{id}/review (admin)
- */
 class VolunteerRepositoryImpl(
     private val api: VolunteerApi = ApiClient.volunteerApi,
     private val gson: Gson = ApiClient.gson,
 ) : VolunteerRepository {
-
     override suspend fun getMine(): VolunteerResult<Volunteer?> =
         runRequest { api.me().data?.toVolunteer() }
 
@@ -90,7 +81,6 @@ class VolunteerRepositoryImpl(
             }
         }
 
-    /** Converts any network/HTTP failure into [VolunteerResult.Error]. */
     private suspend fun <T> runRequest(block: suspend () -> T): VolunteerResult<T> =
         try {
             VolunteerResult.Success(block())

@@ -8,10 +8,8 @@ import androidx.room.Update
 import com.example.mapboxtestapp.data.local.entity.OutboxEntity
 import kotlinx.coroutines.flow.Flow
 
-/** Queue of pending writes, drained by the outbox worker/processor. */
 @Dao
 interface OutboxDao {
-
     @Insert
     suspend fun insert(entry: OutboxEntity): Long
 

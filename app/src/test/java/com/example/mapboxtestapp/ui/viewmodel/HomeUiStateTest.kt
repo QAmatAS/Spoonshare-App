@@ -5,7 +5,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class HomeUiStateTest {
-
     @Test
     fun `explore listings only include approved listings that are not expired`() {
         val approved = listing(id = "approved", verificationStatus = "approved")

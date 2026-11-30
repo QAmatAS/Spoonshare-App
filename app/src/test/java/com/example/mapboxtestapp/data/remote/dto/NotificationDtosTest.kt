@@ -4,9 +4,7 @@ import com.google.gson.Gson
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/** Defensive parsing for `GET /api/foods/new` item shapes. */
 class NotificationDtosTest {
-
     @Test
     fun `parses server cursor and preview items`() {
         val json = """

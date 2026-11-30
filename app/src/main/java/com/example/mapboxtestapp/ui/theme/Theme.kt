@@ -16,11 +16,6 @@ private val DarkColorScheme = darkColorScheme(
     tertiary = Pink80
 )
 
-/**
- * SpoonShare's own light palette. Every screen is designed on a white surface with teal
- * accents, so dialogs, text fields and sheets must follow it instead of the phone's
- * wallpaper colors or dark mode (which made some text unreadable).
- */
 private val LightColorScheme = lightColorScheme(
     primary = PrimaryTeal,
     onPrimary = Color.White,
@@ -36,10 +31,6 @@ private val LightColorScheme = lightColorScheme(
     error = Color(0xFFB3261E),
 )
 
-/**
- * @param darkTheme Off by default: the app only ships a light design.
- * @param dynamicColor Off by default so the brand colors are not replaced by wallpaper colors.
- */
 @Composable
 fun MapboxTestAppTheme(
     darkTheme: Boolean = false,

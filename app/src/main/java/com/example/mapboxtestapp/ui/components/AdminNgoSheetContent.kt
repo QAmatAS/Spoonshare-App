@@ -29,18 +29,6 @@ import com.example.mapboxtestapp.data.model.Volunteer
 import com.example.mapboxtestapp.data.model.VolunteerSummary
 import com.example.mapboxtestapp.ui.theme.PrimaryTeal
 
-/**
- * Admin NGO tab: pending volunteer applications with view-KTP / approve / reject.
- *
- * @param queue Pending applications from `GET /api/volunteers?status=pending`.
- * @param summary Header counts (pending / approved / rejected).
- * @param isLoading True while the queue is being (re)loaded.
- * @param errorMessage Optional load error.
- * @param onRefresh Reloads the queue.
- * @param onViewKtp Opens the ID-card photo of an application.
- * @param onApprove Approves the application.
- * @param onReject Rejects the application with a reason.
- */
 @Composable
 fun AdminNgoSheetContent(
     queue: List<Volunteer>,

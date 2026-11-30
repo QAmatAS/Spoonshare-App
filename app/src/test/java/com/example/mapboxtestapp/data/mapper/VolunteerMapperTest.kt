@@ -12,9 +12,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** DTO -> model mapping of the NGO feature, including the real backend JSON shape. */
 class VolunteerMapperTest {
-
     @Test
     fun `backend json maps to a volunteer`() {
         val json = """

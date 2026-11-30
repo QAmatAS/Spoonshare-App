@@ -9,17 +9,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/**
- * Applies the Room v2 -> v3 migration SQL to a real SQLite database and verifies the
- * notification dedupe table works.
- *
- * This deliberately avoids `room-testing` (its bundled kotlinx.serialization version is
- * incompatible with this project's Kotlin toolchain); the exported `3.json` schema is still
- * produced by KSP for review.
- */
 @RunWith(AndroidJUnit4::class)
 class AppDatabaseMigrationTest {
-
     @Test
     fun migrate2To3_createsNotificationLog() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext

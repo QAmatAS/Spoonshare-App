@@ -32,12 +32,7 @@ import org.junit.Test
 import retrofit2.HttpException
 import retrofit2.Response
 
-/**
- * Covers the outbox state machine: successful create/delete, `409` idempotency, and a
- * terminal validation error.
- */
 class OutboxProcessorTest {
-
     private val gson = Gson()
 
     private fun listing(foodId: String) = ListingEntity(
@@ -186,8 +181,6 @@ class OutboxProcessorTest {
     }
 
     private fun httpError(code: Int) = HttpException(Response.error<Any>(code, "{}".toResponseBody()))
-
-    // --- fakes ---------------------------------------------------------------
 
     private class FakePhotoStore : PhotoStore {
         val deleted = mutableListOf<String>()

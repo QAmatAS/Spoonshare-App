@@ -9,24 +9,11 @@ import android.net.Uri
 import java.io.File
 import java.io.FileOutputStream
 
-/**
- * Copies photos picked for an offline listing into app-private storage and downscales
- * them, so a create can be queued and later uploaded even if the original content URI
- * (gallery/cloud) is no longer readable.
- *
- * Files live under `filesDir/pending_photos/<food_id>_<n>.jpg` and are deleted once the
- * upload succeeds or the listing is deleted.
- */
 class PendingPhotoStore(context: Context) : PhotoStore {
-
     private val appContext = context.applicationContext
 
     private val directory = File(appContext.filesDir, PENDING_DIR).apply { mkdirs() }
 
-    /**
-     * @return absolute paths of the photos that were copied, in the given order.
-     * @throws IllegalArgumentException when none of the selected photos could be read.
-     */
     override fun importPhotos(uris: List<Uri>, foodId: String): List<String> {
         if (uris.isEmpty()) return emptyList()
 
@@ -75,18 +62,11 @@ class PendingPhotoStore(context: Context) : PhotoStore {
             scaled.compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, output)
         }
 
-        // `scaled` may be `decoded` itself or a rotated / resized copy; the original is no
-        // longer needed once the copy is written.
         if (scaled !== decoded && !decoded.isRecycled) decoded.recycle()
 
         return destination.absolutePath
     }
 
-    /**
-     * Camera apps store a photo "sideways" and only note the turn in the EXIF data. Re-encoding
-     * drops that note, so the turn is applied here first. Any problem reading EXIF just keeps
-     * the bitmap as decoded.
-     */
     private fun applyExifRotation(uri: Uri, bitmap: Bitmap): Bitmap {
         val orientation = runCatching {
             appContext.contentResolver.openInputStream(uri)?.use { stream ->

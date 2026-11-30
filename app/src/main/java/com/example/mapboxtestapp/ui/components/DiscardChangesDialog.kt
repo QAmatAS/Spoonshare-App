@@ -8,13 +8,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-/**
- * Asked when the user tries to leave a form (Back, another tab, dragging the sheet down)
- * while it still holds text or photos that were not submitted.
- *
- * @param onKeepEditing Close the dialog and stay in the form (the safe default).
- * @param onDiscard Leave the form; everything typed is lost.
- */
 @Composable
 fun DiscardChangesDialog(
     onKeepEditing: () -> Unit,

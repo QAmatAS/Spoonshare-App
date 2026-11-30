@@ -52,11 +52,6 @@ import com.example.mapboxtestapp.data.repository.NewListingDraft
 import com.example.mapboxtestapp.ui.theme.PrimaryTeal
 import com.example.mapboxtestapp.ui.theme.TextDark
 
-/**
- * Pre-filled values when the sheet is used to edit an existing listing.
- *
- * @property expiryHours remaining shelf life, reset by the owner on save.
- */
 data class ListingFormSeed(
     val title: String,
     val description: String,
@@ -69,36 +64,6 @@ data class ListingFormSeed(
     val expiryHours: Int,
 )
 
-/**
- * Bottom sheet for submitting a new food or drink donation ("Bagikan donasi"), or editing one.
- *
- * Collects everything `POST /api/foods` needs: photos, title, description, category,
- * portions + unit, pickup location, notes and how long the food stays good. The draft is
- * saved locally first (offline-friendly); [onSubmit] only forwards it to the ViewModel.
- *
- * The same sheet edits an existing listing by passing [seed] and
- * `showPhotoPicker = false` (photos are preserved by the repository).
- *
- * @param expanded Whether the bottom sheet is currently expanded on screen.
- * @param onExpandedChange Callback when sheet expansion changes via drag or close.
- * @param latitude / @param longitude Initial coordinates shown in the form. Create mode
- *   seeds them from the map centre; edit mode seeds them from the existing listing. The
- *   user can change them manually or fill them from the GPS button.
- * @param modifier Custom modifier for the bottom sheet container.
- * @param seed Initial values for edit mode.
- * @param showPhotoPicker Whether the photo section is available (create only).
- * @param submitLabel Label of the primary button.
- * @param onSubmit Callback triggered when the validated form is submitted.
- * @param onInfoClick When set, the header shows a round "i" help button.
- * @param onPickOnMap When set, the location section offers "Pilih di peta". Called with the
- *   coordinates typed so far (null when not valid); the host lets the user choose a point on
- *   the map and returns it through [pickedLocation].
- * @param pickedLocation Point chosen on the map; copied into the coordinate fields once and
- *   then reported through [onPickedLocationConsumed].
- * @param onDirtyChange Reports whether the form holds changes that are not submitted yet, so
- *   the host can ask before the user leaves (Back, another tab). Reported as false again when
- *   the form leaves the screen.
- */
 @Composable
 fun FoodListingFormBottomSheet(
     expanded: Boolean,
@@ -135,7 +100,6 @@ fun FoodListingFormBottomSheet(
     var latitudeText by remember(seed) { mutableStateOf(formatCoordinate(latitude)) }
     var longitudeText by remember(seed) { mutableStateOf(formatCoordinate(longitude)) }
 
-    // Unsaved-changes tracking: compare every field with what the form started with.
     val startLatitudeText = remember(seed) { formatCoordinate(latitude) }
     val startLongitudeText = remember(seed) { formatCoordinate(longitude) }
     val isDirty = title != seed?.title.orEmpty() ||
@@ -162,8 +126,6 @@ fun FoodListingFormBottomSheet(
         }
     }
 
-    // Camera: the shot is written to a cache file through the app's FileProvider; the uri is
-    // kept across a possible activity restart while the camera app is in front.
     var pendingCameraUri by rememberSaveable { mutableStateOf<Uri?>(null) }
     val cameraLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.TakePicture()
@@ -175,7 +137,6 @@ fun FoodListingFormBottomSheet(
         pendingCameraUri = null
     }
 
-    // A point chosen on the map arrives from the host: copy it into the fields once.
     LaunchedEffect(pickedLocation) {
         pickedLocation?.let { point ->
             latitudeText = formatCoordinate(point.latitude)
@@ -199,7 +160,6 @@ fun FoodListingFormBottomSheet(
         shadowElevation = 12.dp,
         useImePadding = true,
     ) {
-        // Form content inside vertical scroll
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -277,7 +237,6 @@ fun FoodListingFormBottomSheet(
 
                 Spacer(modifier = Modifier.height(14.dp))
 
-                // Category, portions and unit
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -304,7 +263,6 @@ fun FoodListingFormBottomSheet(
                             CATEGORIES.forEach { option ->
                                 DropdownMenuItem(
                                     text = { Text(text = option, fontSize = 14.sp) },
-                                    // Same colour as the pin of that category on the map.
                                     leadingIcon = {
                                         Box(
                                             modifier = Modifier
@@ -483,11 +441,6 @@ fun FoodListingFormBottomSheet(
     }
 }
 
-/**
- * Validates the form and converts it into a [NewListingDraft].
- *
- * @return the draft (or `null`) plus the validation message to show.
- */
 private fun buildDraft(
     title: String,
     description: String,

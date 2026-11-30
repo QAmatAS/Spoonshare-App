@@ -33,15 +33,6 @@ import com.example.mapboxtestapp.ui.theme.PrimaryTeal
 import com.example.mapboxtestapp.ui.viewmodel.SignUpUiState
 import com.example.mapboxtestapp.ui.viewmodel.SignUpViewModel
 
-/**
- * Sign Up Screen Composable connected to [SignUpViewModel] and the backend
- * (`POST /api/users`).
- *
- * @param modifier Custom modifier for the root container.
- * @param viewModel ViewModel managing screen state and registration logic.
- * @param onSignUpSuccess Callback triggered when the account is created.
- * @param customImagePainter Optional custom painter to override the bottom illustration.
- */
 @Composable
 fun SignUpScreen(
     modifier: Modifier = Modifier,
@@ -69,9 +60,6 @@ fun SignUpScreen(
     )
 }
 
-/**
- * Stateless Sign Up Screen Content Composable.
- */
 @Composable
 fun SignUpScreenContent(
     uiState: SignUpUiState,
@@ -93,7 +81,6 @@ fun SignUpScreenContent(
         contentTopSpacing = 32.dp,
         imageHeight = 200.dp,
     ) {
-        // Email Field
         CustomTextField(
             label = "Email",
             value = uiState.email,
@@ -104,7 +91,6 @@ fun SignUpScreenContent(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // Name Field (sent to the backend as `name`)
         CustomTextField(
             label = "Username",
             value = uiState.name,
@@ -114,7 +100,6 @@ fun SignUpScreenContent(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // Create Password Field
         PasswordTextField(
             label = "Buat password",
             value = uiState.password,
@@ -124,7 +109,6 @@ fun SignUpScreenContent(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // Confirm Password Field
         PasswordTextField(
             label = "Konfirmasi password",
             value = uiState.confirmPassword,
@@ -145,7 +129,6 @@ fun SignUpScreenContent(
 
         Spacer(modifier = Modifier.height(28.dp))
 
-        // Sign Up Button
         OutlinedButton(
             onClick = onSignUpClick,
             enabled = !uiState.isLoading,

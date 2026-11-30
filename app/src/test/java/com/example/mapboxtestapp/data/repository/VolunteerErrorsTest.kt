@@ -3,9 +3,7 @@ package com.example.mapboxtestapp.data.repository
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/** Error text shown to the user for failed NGO requests. */
 class VolunteerErrorsTest {
-
     @Test
     fun `backend message wins over the status fallback`() {
         val body = """{ "error": { "message": "Volunteer application already submitted" } }"""

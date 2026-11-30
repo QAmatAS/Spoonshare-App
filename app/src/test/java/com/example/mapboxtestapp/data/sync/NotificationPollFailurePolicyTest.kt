@@ -10,7 +10,6 @@ import retrofit2.Response
 import java.io.IOException
 
 class NotificationPollFailurePolicyTest {
-
     @Test
     fun `client errors fail and do not retry`() {
         assertTrue(

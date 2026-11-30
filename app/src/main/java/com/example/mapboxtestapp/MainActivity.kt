@@ -13,13 +13,10 @@ import com.example.mapboxtestapp.ui.AppRoot
 import com.example.mapboxtestapp.ui.theme.MapboxTestAppTheme
 
 class MainActivity : ComponentActivity() {
-
-    /** Food id from a tapped notification; consumed by Home once it is composed. */
     private val pendingFoodId = mutableStateOf<String?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // The app is light-only: keep dark system-bar icons even when the phone is in dark mode.
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
             navigationBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),

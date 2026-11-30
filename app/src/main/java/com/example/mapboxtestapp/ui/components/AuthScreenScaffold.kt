@@ -32,20 +32,6 @@ import com.example.mapboxtestapp.ui.theme.PacificoFontFamily
 import com.example.mapboxtestapp.ui.theme.PrimaryTeal
 import com.example.mapboxtestapp.ui.theme.TextDark
 
-/**
- * Shared scaffold for the Login and Sign Up screens: brand title, subtitle, form content
- * and the bottom illustration.
- *
- * @param title Large script-style title.
- * @param subtitle Short line under the title.
- * @param imagePainter Optional custom painter to override the bottom illustration.
- * @param imageRes Drawable used for the bottom illustration when [imagePainter] is null.
- * @param imageContentDescription Accessibility description for the illustration.
- * @param modifier Custom modifier for the root container.
- * @param contentTopSpacing Gap between the subtitle and [content].
- * @param imageHeight Height of the bottom illustration.
- * @param content Form fields and actions.
- */
 @Composable
 fun AuthScreenScaffold(
     title: String,
@@ -65,7 +51,6 @@ fun AuthScreenScaffold(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                // Shrink the scroll viewport above the keyboard so focused fields stay visible.
                 .imePadding()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 28.dp, vertical = 20.dp),
@@ -101,7 +86,6 @@ fun AuthScreenScaffold(
                 content()
             }
 
-            // Bottom illustration (original vector artwork).
             Image(
                 painter = imagePainter ?: painterResource(id = imageRes),
                 contentDescription = imageContentDescription,

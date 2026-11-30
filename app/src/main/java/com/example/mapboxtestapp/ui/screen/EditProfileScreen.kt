@@ -60,17 +60,6 @@ private val TextPrimary = Color(0xFF1E2D2C)
 private val TextSecondary = Color(0xFF758584)
 private val CardBorderColor = Color(0xFFE8EEEE)
 
-/**
- * "Ubah profil" screen: edit the name, bio, phone and avatar shown on the profile.
- *
- * The current values are seeded from the cached session profile. The backend has no
- * profile update endpoint yet, so [EditProfileViewModel] stores the changes in the local
- * session cache and the Profile screen reflects them immediately.
- *
- * @param viewModel Backs the form with the session profile.
- * @param onBack Callback when the back button is tapped.
- * @param onSaved Callback once the changes have been applied.
- */
 @Composable
 fun EditProfileScreen(
     modifier: Modifier = Modifier,
@@ -84,8 +73,6 @@ fun EditProfileScreen(
         if (uiState.saved) onSaved()
     }
 
-    // Unsaved-changes guard: remember what the form started with (the ViewModel fills it in
-    // a moment after opening) and ask before leaving if anything differs.
     val currentValues = listOf(uiState.displayName, uiState.bio, uiState.phone, uiState.avatarUrl)
     var startValues by remember { mutableStateOf<List<String>?>(null) }
     var showDiscardDialog by remember { mutableStateOf(false) }
@@ -123,7 +110,6 @@ fun EditProfileScreen(
     )
 }
 
-/** Stateless body so previews can render the form without a ViewModel. */
 @Composable
 fun EditProfileContent(
     uiState: EditProfileUiState,
@@ -144,7 +130,6 @@ fun EditProfileContent(
             .verticalScroll(rememberScrollState())
             .navigationBarsPadding(),
     ) {
-        // Top bar
         Surface(
             color = Color.White,
             shadowElevation = 2.dp,
@@ -180,7 +165,6 @@ fun EditProfileContent(
                 .padding(horizontal = 20.dp, vertical = 20.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            // Avatar upload field
             ProfilePhotoPicker(
                 avatarUrl = uiState.avatarUrl,
                 onPhotoPicked = onAvatarPicked,

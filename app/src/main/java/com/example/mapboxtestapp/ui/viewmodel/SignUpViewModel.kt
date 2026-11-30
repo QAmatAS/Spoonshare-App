@@ -1,7 +1,6 @@
 package com.example.mapboxtestapp.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
-//import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.example.mapboxtestapp.data.model.User
 import com.example.mapboxtestapp.data.repository.AuthResult
@@ -13,9 +12,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-/**
- * UI State for the SignUp screen.
- */
 data class SignUpUiState(
     val name: String = "",
     val email: String = "",
@@ -27,15 +23,9 @@ data class SignUpUiState(
     val isRegistered: Boolean = false,
 )
 
-/**
- * ViewModel managing UI state and registration flow for Sign Up.
- *
- * Talks to the backend through [AuthRepository] (`POST /api/users`).
- */
 class SignUpViewModel(
     private val sessionRepository: SessionRepository = AppContainer.sessionRepository,
 ) : ViewModel() {
-
     private val _uiState = MutableStateFlow(SignUpUiState())
     val uiState: StateFlow<SignUpUiState> = _uiState.asStateFlow()
 
@@ -102,20 +92,7 @@ class SignUpViewModel(
         }
     }
 
-//    fun resetSignUpState() {
-//        _uiState.update { SignUpUiState() }
-//    }
-
     companion object {
         private val EMAIL_REGEX = Regex("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")
-
-//        fun provideFactory(
-//            repository: AuthRepository = AuthRepositoryImpl(),
-//        ): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
-//            @Suppress("UNCHECKED_CAST")
-//            override fun <T : ViewModel> create(modelClass: Class<T>): T {
-//                return SignUpViewModel(repository) as T
-//            }
-//        }
     }
 }

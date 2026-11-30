@@ -30,10 +30,6 @@ import com.example.mapboxtestapp.data.model.FoodItem
 import com.example.mapboxtestapp.data.model.OwnedListingsSummary
 import com.example.mapboxtestapp.ui.theme.PrimaryTeal
 
-/**
- * Donations tab: the signed-in user's listings with their verification summary and the
- * owner actions the backend allows (status, edit, delete, retry).
- */
 @Composable
 fun DonationsSheetContent(
     listings: List<FoodItem>,

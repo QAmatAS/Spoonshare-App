@@ -43,16 +43,6 @@ import com.example.mapboxtestapp.ui.theme.PacificoFontFamily
 import com.example.mapboxtestapp.ui.theme.PrimaryTeal
 import com.example.mapboxtestapp.ui.theme.TextDark
 
-/**
- * Welcome Screen Composable matching the design reference.
- *
- * @param modifier Custom modifier for the root container.
- * @param onLoginClick Callback when the Login button is tapped.
- * @param onSignUpClick Callback when the Sign Up button is tapped.
- * @param onSocialLoginClick Unused: the placeholder social login buttons were removed. Kept so
- *   existing callers still compile.
- * @param customImagePainter Optional custom painter to override the top illustration.
- */
 @Composable
 fun WelcomeScreen(
     modifier: Modifier = Modifier,
@@ -61,7 +51,6 @@ fun WelcomeScreen(
     onSocialLoginClick: (String) -> Unit = {},
     customImagePainter: Painter? = null,
 ) {
-    // The illustration floats up and down slowly.
     val floating = rememberInfiniteTransition(label = "WelcomeFloat")
     val floatOffset by floating.animateFloat(
         initialValue = 0f,
@@ -91,7 +80,6 @@ fun WelcomeScreen(
             ) {
                 Spacer(modifier = Modifier.height(16.dp))
 
-                // Top Illustration
                 FadeSlideIn(offsetY = 28.dp, durationMillis = 700) {
                     Image(
                         painter = customImagePainter
@@ -106,7 +94,6 @@ fun WelcomeScreen(
                 }
                 Spacer(modifier = Modifier.height(16.dp))
 
-                // Brand Title - SpoonShare
                 FadeSlideIn(delayMillis = 250) {
                     Text(
                         text = "SpoonShare",
@@ -118,7 +105,6 @@ fun WelcomeScreen(
                 }
                 Spacer(modifier = Modifier.height(12.dp))
 
-                // Subtitle / Description Text
                 FadeSlideIn(delayMillis = 450) {
                     Text(
                         text = "Berbagi makanan layak konsumsi dengan sesama.\nTemukan, bagikan, dan ambil makanan\ndi sekitarmu dengan mudah.",
@@ -131,14 +117,12 @@ fun WelcomeScreen(
                 }
                 Spacer(modifier = Modifier.height(32.dp))
 
-                // Action Buttons (Login & Sign Up)
                 FadeSlideIn(delayMillis = 650, modifier = Modifier.fillMaxWidth()) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(16.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        // Login Button
                         Button(
                             onClick = onLoginClick,
                             modifier = Modifier
@@ -158,7 +142,6 @@ fun WelcomeScreen(
                             )
                         }
 
-                        // Sign Up Button
                         OutlinedButton(
                             onClick = onSignUpClick,
                             modifier = Modifier

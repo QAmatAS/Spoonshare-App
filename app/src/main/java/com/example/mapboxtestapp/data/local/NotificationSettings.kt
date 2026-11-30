@@ -2,18 +2,6 @@ package com.example.mapboxtestapp.data.local
 
 import android.content.Context
 
-/**
- * User-configurable notification settings.
- *
- * Persisted in SharedPreferences for now (same lightweight approach as [TokenStore]); a
- * DataStore migration can happen later without changing the UI-facing model.
- *
- * @property enabled Master switch from the Profile → Account section.
- * @property radiusKm Nearby radius sent to `GET /api/foods/new`.
- * @property quietStartHour First quiet hour (inclusive), 0–23.
- * @property quietEndHour First non-quiet hour (exclusive), 0–23.
- * @property dailyCap Maximum notification posts per calendar day.
- */
 data class NotificationSettings(
     val enabled: Boolean = false,
     val radiusKm: Int = DEFAULT_RADIUS_KM,
@@ -29,12 +17,7 @@ data class NotificationSettings(
     }
 }
 
-/**
- * SharedPreferences-backed store for [NotificationSettings] plus the small amount of
- * runtime state the notification policy needs (daily counter and last post time).
- */
 class NotificationSettingsStore(context: Context) {
-
     private val prefs = context.applicationContext
         .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
@@ -71,7 +54,6 @@ class NotificationSettingsStore(context: Context) {
         prefs.edit().putInt(KEY_DAILY_CAP, cap.coerceAtLeast(1)).apply()
     }
 
-    /** Number of notifications already posted for [dateKey] (`yyyy-MM-dd`). */
     fun notifiedToday(dateKey: String): Int =
         if (prefs.getString(KEY_COUNTER_DATE, null) == dateKey) {
             prefs.getInt(KEY_NOTIFIED_TODAY, 0)
@@ -79,7 +61,6 @@ class NotificationSettingsStore(context: Context) {
             0
         }
 
-    /** Records one posted notification for [dateKey]. */
     fun markNotified(dateKey: String, timestamp: Long) {
         val count = notifiedToday(dateKey) + 1
         prefs.edit()
@@ -91,7 +72,6 @@ class NotificationSettingsStore(context: Context) {
 
     fun lastNotifiedAt(): Long = prefs.getLong(KEY_LAST_NOTIFIED_AT, 0L)
 
-    /** Used on logout: keeps the user's settings but clears the per-session counters. */
     fun clearRuntimeState() {
         prefs.edit()
             .remove(KEY_COUNTER_DATE)

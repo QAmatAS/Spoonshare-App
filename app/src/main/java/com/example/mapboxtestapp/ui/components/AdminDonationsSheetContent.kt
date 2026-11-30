@@ -29,18 +29,6 @@ import com.example.mapboxtestapp.data.model.FoodItem
 import com.example.mapboxtestapp.data.model.FoodTag
 import com.example.mapboxtestapp.ui.theme.PrimaryTeal
 
-/**
- * Admin Donations tab: pending listings from
- * `GET /api/foods?verification_status=pending` with approve/reject actions.
- *
- * @param listings Pending listings returned by the API.
- * @param errorMessage Optional request error.
- * @param onRefresh Reloads the pending queue.
- * @param onOpen Opens the listing detail.
- * @param onApprove Approves the listing.
- * @param onReject Rejects the listing with a reason.
- * @param modifier Custom modifier for the section.
- */
 @Composable
 fun AdminDonationsSheetContent(
     listings: List<FoodItem>,

@@ -11,20 +11,9 @@ import retrofit2.HttpException
 import java.io.IOException
 import java.util.Locale
 
-/**
- * [AuthRepository] backed by the real REST API at BuildConfig.API_BASE_URL.
- *
- * - `login`           -> POST /api/login
- * - `register`        -> POST /api/register
- * - `getCurrentUser`  -> GET /api/me
- *
- * Registration does not return a token: the backend only issues one from `/api/login`,
- * so the session layer logs in right after a successful sign-up.
- */
 class AuthRepositoryImpl(
     private val api: AuthApi = ApiClient.authApi,
 ) : AuthRepository {
-
     override suspend fun login(email: String, password: String): AuthResult =
         runAuthRequest {
             val response = api.login(
@@ -70,10 +59,6 @@ class AuthRepositoryImpl(
             )
         }
 
-    /**
-     * Runs [request] and converts any network/HTTP failure into [AuthResult.Error]
-     * so the ViewModel never has to deal with exceptions.
-     */
     private suspend fun runAuthRequest(request: suspend () -> AuthResult): AuthResult =
         try {
             request()
@@ -87,7 +72,6 @@ class AuthRepositoryImpl(
             AuthResult.Error(e.message ?: "Terjadi kesalahan tak terduga")
         }
 
-    /** Uses the backend's `{ "error": { "message": ... } }` body when available. */
     private fun HttpException.toReadableMessage(): String {
         val serverMessage = runCatching {
             response()?.errorBody()?.string()

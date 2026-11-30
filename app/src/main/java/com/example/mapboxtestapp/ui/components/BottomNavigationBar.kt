@@ -26,14 +26,6 @@ import androidx.compose.ui.unit.sp
 import com.example.mapboxtestapp.R
 import com.example.mapboxtestapp.ui.theme.PrimaryTeal
 
-/**
- * Layer 3: Dedicated Bottom Navigation Bar component stacked at the foreground of HomeScreen.
- *
- * Contributors see Jelajah / Donasi / Kontribusi / Gabung. Admins see only
- * Jelajah / Donasi / NGO.
- *
- * @param isAdmin Whether the signed-in user has the admin role.
- */
 @Composable
 fun BottomNavigationBar(
     selectedTab: Int,
@@ -94,7 +86,6 @@ fun BottomNavigationBar(
     }
 }
 
-/** Tab index used only by the admin navigation (Explore / Donations / NGO). */
 const val ADMIN_NGO_TAB = 4
 
 @Composable

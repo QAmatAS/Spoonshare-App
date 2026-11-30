@@ -24,20 +24,6 @@ import androidx.compose.ui.unit.dp
 import com.example.mapboxtestapp.R
 import com.example.mapboxtestapp.ui.theme.PrimaryTeal
 
-/**
- * Floating action button anchored to the bottom-right of the Home screen (compass).
- *
- * The compass button replaces Mapbox's built-in compass ornament: tapping it
- * resets the map orientation to north.
- *
- * The button follows the draggable bottom sheet and fades out once the sheet is
- * dragged past roughly a third of its travel, matching the Home screen design.
- *
- * @param sheetOffsetFraction Normalized sheet drag offset (0f = expanded, 1f = collapsed).
- * @param modifier Custom modifier for the root container (used to align it, e.g. `Alignment.BottomEnd`).
- * @param bottomInset Height of the bottom navigation bar the sheet rests on.
- * @param onCompassClick Callback when the compass button is tapped.
- */
 @Composable
 fun HomeFloatingActions(
     sheetOffsetFraction: Float,
@@ -54,8 +40,6 @@ fun HomeFloatingActions(
 
     if (fabAlpha <= 0f) return
 
-    // Keep the buttons floating just above the bottom sheet as it moves.
-    // 182dp = collapsed sheet peek (140dp) + a gap, measured from the top of the bottom bar.
     val bottomPadding = (bottomInset + 182.dp) + (240.dp * (1f - sheetOffsetFraction))
 
     Column(
@@ -65,7 +49,6 @@ fun HomeFloatingActions(
         verticalArrangement = Arrangement.spacedBy(12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        // Compass Button (resets map orientation to north)
         Surface(
             onClick = onCompassClick,
             shape = CircleShape,

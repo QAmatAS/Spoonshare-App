@@ -9,12 +9,7 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/**
- * Verifies the backend food JSON contract is mapped onto the UI model used by
- * the list and the map pin.
- */
 class FoodMapperTest {
-
     private val json = """
         {
             "food_id": "food_demo01",

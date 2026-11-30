@@ -38,7 +38,6 @@ import com.example.mapboxtestapp.ui.theme.TextDark
 private val InfoFill = Color(0xFFE0F2F1)
 private val BodyGray = Color(0xFF5F6B6A)
 
-/** Content of one help dialog: what a feature is, how to use it and (optionally) a pin legend. */
 data class HelpTopic(
     val emoji: String,
     val title: String,
@@ -47,7 +46,6 @@ data class HelpTopic(
     val showPinLegend: Boolean = false,
 )
 
-/** Help texts, one per tab (user and admin variants). */
 object HelpTopics {
     val Explore = HelpTopic(
         emoji = "🗺️",
@@ -121,10 +119,6 @@ object HelpTopics {
     )
 }
 
-/**
- * Small round "i" button for the sheet headers. The visible circle is 26 dp but the touch
- * target is 40 dp.
- */
 @Composable
 fun InfoButton(
     onClick: () -> Unit,
@@ -163,7 +157,6 @@ private fun InfoBadge(size: Int = 26) {
     }
 }
 
-/** Dialog explaining a feature: what it is, how to use it, and the pin colours for Jelajah. */
 @Composable
 fun HelpDialog(
     topic: HelpTopic,

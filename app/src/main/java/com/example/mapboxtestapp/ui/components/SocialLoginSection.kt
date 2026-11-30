@@ -29,13 +29,6 @@ import com.example.mapboxtestapp.ui.theme.SocialLightBlue
 import com.example.mapboxtestapp.ui.theme.SocialPink
 import com.example.mapboxtestapp.ui.theme.TextDark
 
-/**
- * Reusable Social Login Section Composable component.
- *
- * @param onSocialLoginClick Callback invoked when a social circle button is clicked.
- *                           Provides a string identifier ('light_blue', 'pink', 'dark_blue').
- * @param modifier Custom modifier for the root container.
- */
 @Composable
 fun SocialLoginSection(
     modifier: Modifier = Modifier,
@@ -57,7 +50,6 @@ fun SocialLoginSection(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // Social Icon Circles
         Row(
             horizontalArrangement = Arrangement.spacedBy(16.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -75,9 +67,6 @@ fun SocialLoginSection(
     }
 }
 
-/**
- * Circle button component for social login methods.
- */
 @Composable
 fun SocialCircleButton(
     color: Color,

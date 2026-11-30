@@ -16,17 +16,13 @@ import com.example.mapboxtestapp.MainActivity
 import com.example.mapboxtestapp.R
 import com.example.mapboxtestapp.data.sync.NotificationPreview
 
-/** Notification channel setup and rendering for nearby-listing notifications. */
 object NotificationHelper {
-
     const val CHANNEL_ID = "new_nearby_listings"
     const val CHANNEL_NAME = "Nearby listings"
     const val CHANNEL_DESCRIPTION = "New approved food listings near you"
 
-    /** Intent extra consumed by [MainActivity] to open a listing detail. */
     const val EXTRA_FOOD_ID = "notification_food_id"
 
-    /** Safe to call on every app start; creates the channel only once. */
     fun createChannel(context: Context) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
 
@@ -42,7 +38,6 @@ object NotificationHelper {
         manager.createNotificationChannel(channel)
     }
 
-    /** Posts one notification for [preview]; silently no-ops without permission. */
     @SuppressLint("MissingPermission")
     fun showNewListing(context: Context, preview: NotificationPreview) {
         if (!canPostNotifications(context)) return

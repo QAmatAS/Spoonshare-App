@@ -19,7 +19,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.mapboxtestapp.ui.theme.PrimaryTeal
 
-/** Spinner shown inside a listing sheet while the feed request is in flight. */
 @Composable
 fun SheetLoadingState(modifier: Modifier = Modifier) {
     Box(
@@ -32,7 +31,6 @@ fun SheetLoadingState(modifier: Modifier = Modifier) {
     }
 }
 
-/** Error message + retry shown inside a listing sheet when the request fails. */
 @Composable
 fun SheetErrorState(
     message: String,
@@ -66,11 +64,6 @@ fun SheetErrorState(
     }
 }
 
-/**
- * Shown when the client-side search matches none of the already-loaded listings.
- *
- * @param query Search text typed by the user.
- */
 @Composable
 fun SheetEmptySearchState(
     query: String,

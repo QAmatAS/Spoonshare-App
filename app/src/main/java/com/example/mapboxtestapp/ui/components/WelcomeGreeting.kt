@@ -31,28 +31,15 @@ import androidx.compose.ui.unit.sp
 import com.example.mapboxtestapp.ui.theme.PrimaryTeal
 import kotlinx.coroutines.delay
 
-/**
- * Remembers which account has already been greeted in this app process, so the banner
- * shows once after signing in and not every time Home is re-created (e.g. back from Profile).
- */
 object GreetingTracker {
     @Volatile
     var greetedKey: String? = null
 
-    /** Called on logout so the next sign-in is greeted again. */
     fun reset() {
         greetedKey = null
     }
 }
 
-/**
- * Welcome banner that slides in from the top for a few seconds after signing in or
- * signing up, then slides away on its own.
- *
- * @param userKey Stable id of the signed-in account (e.g. its e-mail); `null` shows nothing.
- * @param name Display name; only the first word is used.
- * @param isAdmin Admins get a different second line.
- */
 @Composable
 fun WelcomeGreeting(
     userKey: String?,

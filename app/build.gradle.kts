@@ -6,20 +6,6 @@ plugins {
     alias(libs.plugins.ksp)
 }
 
-// Backend base URL.
-//
-// The default points at the deployed SpoonShare API. The host is public HTTPS, so the
-// app works on Wi-Fi, mobile data and emulators without `adb reverse`, LAN IPs or
-// firewall rules.
-//
-// For local development the old bridge is still available:
-//   adb reverse tcp:3000 tcp:3000
-//   ./gradlew assembleDebug -PapiBaseUrl=http://localhost:3000
-// The `connectDevApi` task below performs that reverse automatically on every build.
-//
-// Other overrides:
-//   ./gradlew assembleDebug -PapiBaseUrl=http://192.168.1.35:3000   (LAN IP)
-//   ./gradlew assembleDebug -PapiBaseUrl=http://10.0.2.2:3000       (emulator alias)
 val apiBaseUrl: String =
     (providers.gradleProperty("apiBaseUrl").orNull
         ?: "https://ralwa.honeyotu.my.id").trimEnd('/') + "/"
@@ -40,7 +26,6 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         buildConfigField("String", "API_BASE_URL", "\"$apiBaseUrl\"")
-        // Rollout flag: build with -PnotificationsEnabled=false to disable polling/posting.
         buildConfigField(
             "boolean",
             "NOTIFICATIONS_ENABLED",
@@ -65,19 +50,10 @@ android {
     }
 }
 
-// Room keeps its schema history so migrations stay reviewable in git.
 ksp {
     arg("room.schemaLocation", "$projectDir/schemas")
 }
 
-// ---------------------------------------------------------------------------
-// Dev API bridge
-// ---------------------------------------------------------------------------
-// The app talks to `http://localhost:3000` (see apiBaseUrl above). `adb reverse`
-// mirrors the host's port 3000 into every connected device, so requests travel
-// over the USB cable: no LAN IP to update, no router client isolation, no
-// inbound firewall rule needed. When no device is attached, adb exits with an
-// error that is ignored, so the build itself always succeeds.
 val adbExecutable: File = run {
     val sdkDir = Properties().apply {
         val props = rootProject.file("local.properties")
@@ -98,9 +74,6 @@ val connectDevApi = tasks.register<Exec>("connectDevApi") {
     commandLine(adbExecutable.absolutePath, "reverse", "tcp:3000", "tcp:3000")
 }
 
-// Android Studio's Run builds with assembleDebug and installs the APK itself,
-// so hook the bridge onto the build instead of only onto installDebug. Variant
-// tasks are created after configuration, hence the lazy `matching`/`configureEach`.
 tasks.matching { it.name == "assembleDebug" || it.name == "installDebug" }
     .configureEach { finalizedBy(connectDevApi) }
 
@@ -129,7 +102,6 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     debugImplementation(libs.androidx.compose.ui.tooling)
 
-//    INI TAMBAHAN
     implementation("com.mapbox.maps:android-ndk27:11.33.0")
     implementation("com.mapbox.extension:maps-compose-ndk27:11.33.0")
     implementation("androidx.compose.material3:material3:1.2.1")

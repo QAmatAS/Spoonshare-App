@@ -6,7 +6,6 @@ import com.example.mapboxtestapp.data.remote.dto.VolunteerDto
 import com.example.mapboxtestapp.data.remote.dto.VolunteerSummaryDto
 import java.util.Locale
 
-/** Returns `null` for a record without an id, so a broken row never reaches the UI. */
 fun VolunteerDto.toVolunteer(): Volunteer? {
     val id = volunteerId?.takeIf { it.isNotBlank() } ?: return null
 

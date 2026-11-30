@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Folders the app shares with other apps through FileProvider. -->
 <paths>
-    <!-- Camera shots: cache/camera/ (see CameraCapture.kt). -->
     <cache-path
         name="camera"
         path="camera/" />

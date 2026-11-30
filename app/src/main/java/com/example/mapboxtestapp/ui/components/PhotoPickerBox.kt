@@ -29,18 +29,6 @@ import coil.compose.AsyncImage
 import com.example.mapboxtestapp.ui.theme.PrimaryTeal
 import com.example.mapboxtestapp.ui.theme.TextDark
 
-/**
- * Photo section of the donation form: two buttons (gallery / camera), the chosen photos as
- * small thumbnails, and a "Hapus semua" link.
- *
- * @param photoCount Number of photos currently selected.
- * @param onAddPhotoClick Opens the system photo picker (gallery).
- * @param onClearPhotos Callback when the user taps "Hapus semua".
- * @param maxPhotos Maximum number of photos allowed, shown in the label.
- * @param modifier Custom modifier for the container.
- * @param photoUris The selected photos, shown as thumbnails.
- * @param onTakePhotoClick Opens the camera. When null the camera button is not shown.
- */
 @Composable
 fun PhotoPickerBox(
     photoCount: Int,

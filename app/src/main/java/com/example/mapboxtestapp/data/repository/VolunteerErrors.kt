@@ -6,10 +6,6 @@ import com.google.gson.Gson
 internal const val VOLUNTEER_OFFLINE_MESSAGE =
     "Tidak dapat terhubung ke server. Periksa koneksi internet lalu coba lagi."
 
-/**
- * Message to show for an HTTP error: the backend's `{ "error": { "message": ... } }`
- * text when present, otherwise a fallback for the status [code].
- */
 internal fun volunteerErrorMessage(code: Int, errorBody: String?, gson: Gson = Gson()): String {
     val serverMessage = runCatching {
         errorBody

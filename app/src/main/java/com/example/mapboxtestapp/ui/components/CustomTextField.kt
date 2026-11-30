@@ -19,22 +19,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.mapboxtestapp.ui.theme.PrimaryTeal
 
-/**
- * Reusable labeled text field component matching app design style.
- *
- * @param label Header text displayed above the text field.
- * @param value Current input text value.
- * @param onValueChange Callback when text changes.
- * @param modifier Custom modifier for the root container.
- * @param placeholder Placeholder text when empty.
- * @param helperText Optional note/message displayed below the text field.
- * @param isError Indicates if the text field is in an error state.
- * @param helperTextColor Custom color for helper text. Defaults to error red if isError is true, or gray otherwise.
- * @param singleLine Whether the text field should be single line.
- * @param visualTransformation Visual transformation for text (e.g. password masking).
- * @param keyboardOptions Keyboard options (e.g. keyboard type).
- * @param trailingIcon Optional trailing icon composable.
- */
 @Composable
 fun CustomTextField(
     label: String,

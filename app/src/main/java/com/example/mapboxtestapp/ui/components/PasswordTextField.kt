@@ -16,16 +16,6 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import com.example.mapboxtestapp.R
 
-/**
- * Password field with an optional visibility toggle.
- *
- * @param label Header text displayed above the field.
- * @param value Current password value.
- * @param onValueChange Callback when the text changes.
- * @param placeholder Placeholder text when empty.
- * @param modifier Custom modifier for the field container.
- * @param showVisibilityToggle Whether to show the eye button that reveals the password.
- */
 @Composable
 fun PasswordTextField(
     label: String,
@@ -56,7 +46,7 @@ fun PasswordTextField(
                         painter = painterResource(
                             id = if (isPasswordVisible) R.drawable.ic_eye else R.drawable.ic_eye_off
                         ),
-                        contentDescription = if (isPasswordVisible) "Hide password" else "Show password",
+                        contentDescription = if (isPasswordVisible) "Sembunyikan password" else "Tampilkan password",
                         tint = Color.Gray,
                     )
                 }

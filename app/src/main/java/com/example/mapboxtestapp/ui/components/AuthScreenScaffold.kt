@@ -1,5 +1,6 @@
 package com.example.mapboxtestapp.ui.components
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -31,19 +32,6 @@ import com.example.mapboxtestapp.ui.theme.PacificoFontFamily
 import com.example.mapboxtestapp.ui.theme.PrimaryTeal
 import com.example.mapboxtestapp.ui.theme.TextDark
 
-/**
- * Shared scaffold for the Login and Sign Up screens: brand title, subtitle, form content
- * and the bottom illustration.
- *
- * @param title Large script-style title.
- * @param subtitle Short line under the title.
- * @param imagePainter Optional custom painter to override the bottom illustration.
- * @param imageContentDescription Accessibility description for the illustration.
- * @param modifier Custom modifier for the root container.
- * @param contentTopSpacing Gap between the subtitle and [content].
- * @param imageHeight Height of the bottom illustration.
- * @param content Form fields and actions.
- */
 @Composable
 fun AuthScreenScaffold(
     title: String,
@@ -51,6 +39,7 @@ fun AuthScreenScaffold(
     imageContentDescription: String,
     modifier: Modifier = Modifier,
     imagePainter: Painter? = null,
+    @DrawableRes imageRes: Int = R.drawable.illus_login,
     contentTopSpacing: Dp = 32.dp,
     imageHeight: Dp = 220.dp,
     content: @Composable ColumnScope.() -> Unit,
@@ -62,7 +51,6 @@ fun AuthScreenScaffold(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                // Shrink the scroll viewport above the keyboard so focused fields stay visible.
                 .imePadding()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 28.dp, vertical = 20.dp),
@@ -98,9 +86,8 @@ fun AuthScreenScaffold(
                 content()
             }
 
-            // Bottom illustration (cat with yellow umbrella).
             Image(
-                painter = imagePainter ?: painterResource(id = R.drawable.login_image),
+                painter = imagePainter ?: painterResource(id = imageRes),
                 contentDescription = imageContentDescription,
                 modifier = Modifier
                     .fillMaxWidth()

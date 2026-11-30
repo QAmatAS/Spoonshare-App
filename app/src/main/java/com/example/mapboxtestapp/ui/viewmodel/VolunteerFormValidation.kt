@@ -4,13 +4,6 @@ private val EMAIL_PATTERN = Regex("^\\S+@\\S+\\.\\S+$")
 private val WHATSAPP_PATTERN = Regex("^\\+?[0-9]{8,15}$")
 private val WHATSAPP_SEPARATORS = Regex("[\\s().-]")
 
-/**
- * Client-side check of the "Daftar Volunteer" form, mirroring the backend rules so the
- * user gets the message before an upload. The backend stays the source of truth and
- * also normalises the WhatsApp number to `+62...`.
- *
- * @return the first problem as a user-facing message, or `null` when the form is valid.
- */
 fun validateVolunteerForm(
     fullName: String,
     whatsapp: String,

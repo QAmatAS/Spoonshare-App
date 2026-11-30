@@ -5,9 +5,7 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Test
 
-/** Client-side rules of the "Daftar Volunteer" form. */
 class VolunteerFormValidationTest {
-
     private fun check(
         name: String = "Maya Lin",
         whatsapp: String = "+6281234567890",

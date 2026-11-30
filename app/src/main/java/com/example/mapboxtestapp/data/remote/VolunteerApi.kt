@@ -15,16 +15,7 @@ import retrofit2.http.Part
 import retrofit2.http.Path
 import retrofit2.http.Query
 
-/**
- * NGO / Volunteer endpoints. All of them need the Bearer token (added by
- * `AuthInterceptor`); the list and review calls are admin-only on the backend.
- */
 interface VolunteerApi {
-
-    /**
-     * `data` is the JSON of `VolunteerApplyRequest`, `ktp` the ID-card photo
-     * (JPEG/PNG/WEBP, max 5 MB). A rejected applicant re-applies with the same call.
-     */
     @Multipart
     @POST("api/volunteers")
     suspend fun apply(
@@ -32,7 +23,6 @@ interface VolunteerApi {
         @Part ktp: MultipartBody.Part,
     ): DataEnvelope<VolunteerDto>
 
-    /** `{ "data": null }` when the signed-in user has not applied yet. */
     @GET("api/volunteers/me")
     suspend fun me(): DataEnvelope<VolunteerDto>
 

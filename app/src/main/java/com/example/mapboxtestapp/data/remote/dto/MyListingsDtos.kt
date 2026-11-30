@@ -2,13 +2,6 @@ package com.example.mapboxtestapp.data.remote.dto
 
 import com.google.gson.annotations.SerializedName
 
-/**
- * `GET /api/me/listings` response: the signed-in user's own listings (including rejected
- * and cancelled ones) plus a stable per-verification summary.
- *
- * The summary is independent of the active filter, so header badges do not change when a
- * filter is applied.
- */
 data class MyListingsResponse(
     val summary: MyListingsSummaryDto? = null,
     val count: Int? = null,

@@ -7,9 +7,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Pure helpers behind [VolunteerViewModel]. */
 class VolunteerUiStateTest {
-
     private val summary = VolunteerSummary(total = 4, pending = 2, approved = 1, rejected = 1)
 
     @Test

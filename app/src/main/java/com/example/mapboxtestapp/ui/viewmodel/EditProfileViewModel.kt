@@ -17,11 +17,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/**
- * Editable profile fields for the "Ubah profil" screen.
- *
- * @property saved Set once the edit has been applied, so the screen can navigate back.
- */
 data class EditProfileUiState(
     val displayName: String = "",
     val bio: String = "",
@@ -32,24 +27,15 @@ data class EditProfileUiState(
     val errorMessage: String? = null,
 )
 
-/**
- * Backs the edit-profile screen with the cached session profile.
- *
- * The backend does not expose a profile update endpoint yet, so saving writes the new
- * values to the local session cache; the Profile screen picks them up immediately.
- */
 class EditProfileViewModel(
     private val sessionRepository: SessionRepository = AppContainer.sessionRepository,
     private val avatarStore: AvatarStore = AppContainer.avatarStore,
 ) : ViewModel() {
-
     private val _uiState = MutableStateFlow(EditProfileUiState())
     val uiState: StateFlow<EditProfileUiState> = _uiState.asStateFlow()
 
     init {
         viewModelScope.launch {
-            // Seed the form once; later session updates (e.g. a profile refresh) must not
-            // overwrite what the user is editing.
             val user = sessionRepository.state
                 .mapNotNull { (it as? SessionState.LoggedIn)?.user }
                 .first()
@@ -96,7 +82,6 @@ class EditProfileViewModel(
         _uiState.update { it.copy(avatarUrl = "", errorMessage = null) }
     }
 
-    /** Validates the form and stores the changes in the local session cache. */
     fun save() {
         val state = _uiState.value
         if (state.isSaving || state.saved) return

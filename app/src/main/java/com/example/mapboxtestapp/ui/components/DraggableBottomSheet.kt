@@ -31,28 +31,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 
-/**
- * Draggable bottom sheet with a header drag handle that snaps between expanded and
- * collapsed on release.
- *
- * The sheet only renders the drag handle and the text header; pass whatever content it
- * should host through [content]. Expansion state is hoisted so callers can open the
- * sheet programmatically (e.g. when a map pin or tab is selected).
- *
- * @param expanded Whether the sheet is snapped to the expanded position.
- * @param onExpandedChange Called with the requested state after a drag ends.
- * @param title Header title text.
- * @param subtitle Subtitle description text.
- * @param modifier Custom modifier for the surface container.
- * @param peekHeight Height left visible when collapsed: drag handle, title and subtitle
- *   stay on screen, so the sheet can always be dragged back up.
- * @param shadowElevation Elevation of the sheet surface.
- * @param useImePadding Whether to keep the content above the keyboard.
- * @param bottomContentSpacer Optional gap rendered below [content].
- * @param onDragOffsetFractionChanged Optional callback providing the normalized drag
- *   offset (0f = expanded, 1f = collapsed).
- * @param content Content displayed below the header.
- */
 @Composable
 fun DraggableBottomSheet(
     expanded: Boolean,
@@ -65,6 +43,7 @@ fun DraggableBottomSheet(
     useImePadding: Boolean = false,
     bottomContentSpacer: Dp = 0.dp,
     onDragOffsetFractionChanged: ((Float) -> Unit)? = null,
+    onInfoClick: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val density = LocalDensity.current
@@ -74,8 +53,6 @@ fun DraggableBottomSheet(
     var currentDragPx by remember { mutableFloatStateOf(0f) }
     var sheetHeightPx by remember { mutableFloatStateOf(0f) }
 
-    // Collapse travel depends on the measured content height so the header always
-    // stays on screen, even when the sheet hosts a short loading/error state.
     val maxDragPx = (sheetHeightPx - peekHeightPx).coerceAtLeast(0f)
     val targetOffsetPx = if (expanded) 0f else maxDragPx
 
@@ -85,7 +62,6 @@ fun DraggableBottomSheet(
         label = "SheetOffsetAnimation",
     )
 
-    // Current Y translation: 1-to-1 touch drag when active, spring animation when idle.
     val effectiveOffsetPx = if (isDragging) currentDragPx else animatedOffsetPx
 
     onDragOffsetFractionChanged?.let { onFractionChanged ->
@@ -95,8 +71,6 @@ fun DraggableBottomSheet(
             if (expanded) 0f else 1f
         }
 
-        // Report after composition: writing parent state mid-composition would make
-        // the parent recompose during its own layout pass.
         SideEffect { onFractionChanged(offsetFraction) }
     }
 
@@ -116,10 +90,10 @@ fun DraggableBottomSheet(
                 .padding(horizontal = 20.dp, vertical = 10.dp),
             horizontalAlignment = Alignment.Start,
         ) {
-            // Header zone (drag handle + title/subtitle), free to drag.
             BottomSheetHeader(
                 title = title,
                 subtitle = subtitle,
+                onInfoClick = onInfoClick,
                 modifier = Modifier
                     .fillMaxWidth()
                     .pointerInput(expanded, maxDragPx) {

@@ -15,6 +15,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -25,30 +28,17 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.mapboxtestapp.data.model.FoodItem
 import com.example.mapboxtestapp.data.model.FoodTag
 import com.example.mapboxtestapp.data.model.User
+import com.example.mapboxtestapp.ui.components.PermissionSettingsDialog
 import com.example.mapboxtestapp.ui.components.ProfileAccountSection
 import com.example.mapboxtestapp.ui.components.ProfileActiveListingSection
 import com.example.mapboxtestapp.ui.components.ProfileHeaderSection
 import com.example.mapboxtestapp.ui.components.ProfileStatsCard
 import com.example.mapboxtestapp.ui.viewmodel.ProfileViewModel
 
-// Color Palette matching design
 private val ScreenBackground = Color(0xFFF6F8F8)
 private val TextPrimary = Color(0xFF1E2D2C)
 private val TextSecondary = Color(0xFF758584)
 
-/**
- * Profile Screen: the signed-in user's identity, stats, current active listings and account
- * actions, all sourced from `/api/me` and the owner listing cache (Room, so it renders offline).
- *
- * Profile editing is available through the pencil button on the banner. Because the
- * backend does not expose `PATCH /api/me` yet, edits are persisted to the local session
- * cache and reflected immediately; server sync stays pending (workstream B2).
- *
- * @param viewModel Feeds the screen from the session cache and Room.
- * @param onFilterClick Callback when the top-right sliders button is clicked.
- * @param onCreateListingClick Callback when the create-listing CTA is clicked.
- * @param onLogOutClick Callback when Log Out is clicked.
- */
 @Composable
 fun ProfileScreen(
     modifier: Modifier = Modifier,
@@ -64,27 +54,35 @@ fun ProfileScreen(
         user = uiState.user,
         activeListings = uiState.activeListings,
         errorMessage = uiState.errorMessage,
+        notificationsEnabled = uiState.notificationsEnabled,
         onEditProfileClick = onEditProfileClick,
         onFilterClick = onFilterClick,
         onCreateListingClick = onCreateListingClick,
+        onNotificationsEnabledChange = viewModel::setNotificationsEnabled,
         onLogOutClick = onLogOutClick,
         modifier = modifier,
     )
 }
 
-/** Stateless body so previews never instantiate a ViewModel or hit the network. */
 @Composable
 private fun ProfileContent(
     user: User?,
     activeListings: List<FoodItem>,
     errorMessage: String?,
+    notificationsEnabled: Boolean,
     onEditProfileClick: () -> Unit,
     onFilterClick: () -> Unit,
     onCreateListingClick: () -> Unit,
+    onNotificationsEnabledChange: (Boolean) -> Unit,
     onLogOutClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val scrollState = rememberScrollState()
+    var showPermissionSettings by remember { mutableStateOf(false) }
+
+    if (showPermissionSettings) {
+        PermissionSettingsDialog(onDismiss = { showPermissionSettings = false })
+    }
 
     val displayName = user?.displayName?.takeIf { it.isNotBlank() } ?: user?.name ?: "Memuat profil…"
     val email = user?.email.orEmpty()
@@ -106,12 +104,14 @@ private fun ProfileContent(
             ProfileHeaderSection(
                 user = user,
                 onEditProfileClick = onEditProfileClick,
-                onFilterClick = onFilterClick,
+                onFilterClick = {
+                    showPermissionSettings = true
+                    onFilterClick()
+                },
             )
 
             Spacer(modifier = Modifier.height(56.dp))
 
-            // User Info (Name, Email, role)
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -181,6 +181,8 @@ private fun ProfileContent(
             Spacer(modifier = Modifier.height(24.dp))
 
             ProfileAccountSection(
+                notificationsEnabled = notificationsEnabled,
+                onNotificationsEnabledChange = onNotificationsEnabledChange,
                 onLogOutClick = onLogOutClick,
                 modifier = Modifier.padding(horizontal = 20.dp),
             )
@@ -221,14 +223,16 @@ fun ProfileScreenPreview() {
                 portionText = "3 porsi",
                 category = "Sayuran",
                 location = "Jl. Merdeka No. 18, Malang",
-                tags = listOf(FoodTag("Diklaim", isPrimary = true)),
+                tags = listOf(FoodTag("Dipesan", isPrimary = true)),
                 status = "reserved",
             ),
         ),
         errorMessage = null,
+        notificationsEnabled = false,
         onEditProfileClick = {},
         onFilterClick = {},
         onCreateListingClick = {},
+        onNotificationsEnabledChange = {},
         onLogOutClick = {},
     )
 }

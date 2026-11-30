@@ -12,7 +12,6 @@ val PacificoFontFamily = FontFamily(
     Font(R.font.pacifico_regular, FontWeight.Normal),
 )
 
-// Set of Material typography styles to start with
 val Typography = Typography(
     bodyLarge = TextStyle(
         fontFamily = FontFamily.Default,

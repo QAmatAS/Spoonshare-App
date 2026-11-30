@@ -8,11 +8,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/**
- * Covers the DTO -> Room -> UI path used by the feed cache.
- */
 class ListingEntityMapperTest {
-
     private val json = """
         {
             "food_id": "food_cache01",
@@ -77,7 +73,6 @@ class ListingEntityMapperTest {
         assertEquals("Budi", item.contributorName)
         assertEquals("rejected", item.verificationStatus)
         assertEquals("Foto tidak jelas", item.rejectionReason)
-        // Relative upload path is resolved against BuildConfig.API_BASE_URL.
         assertTrue(item.imageUrl!!.endsWith("/uploads/foods/Image_food_cache01.jpg"))
         assertTrue(item.statusTags.map { it.text }.contains("Ditolak"))
     }

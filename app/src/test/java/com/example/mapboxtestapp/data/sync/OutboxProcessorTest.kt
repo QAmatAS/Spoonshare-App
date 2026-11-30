@@ -32,12 +32,7 @@ import org.junit.Test
 import retrofit2.HttpException
 import retrofit2.Response
 
-/**
- * Covers the outbox state machine: successful create/delete, `409` idempotency, and a
- * terminal validation error.
- */
 class OutboxProcessorTest {
-
     private val gson = Gson()
 
     private fun listing(foodId: String) = ListingEntity(
@@ -187,8 +182,6 @@ class OutboxProcessorTest {
 
     private fun httpError(code: Int) = HttpException(Response.error<Any>(code, "{}".toResponseBody()))
 
-    // --- fakes ---------------------------------------------------------------
-
     private class FakePhotoStore : PhotoStore {
         val deleted = mutableListOf<String>()
 
@@ -295,6 +288,14 @@ class OutboxProcessorTest {
 
         override suspend fun getFoodById(foodId: String): DataEnvelope<FoodListingDto> =
             DataEnvelope()
+
+        override suspend fun getNewListings(
+            latitude: Double,
+            longitude: Double,
+            radiusKm: Double,
+            since: String?,
+        ): com.example.mapboxtestapp.data.remote.dto.NewListingsResponse =
+            com.example.mapboxtestapp.data.remote.dto.NewListingsResponse()
 
         override suspend fun getMyListings(
             verificationStatus: String?,

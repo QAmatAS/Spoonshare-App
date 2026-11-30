@@ -33,18 +33,6 @@ import com.example.mapboxtestapp.R
 import com.example.mapboxtestapp.data.remote.resolveApiUrl
 import com.example.mapboxtestapp.ui.theme.TextDark
 
-/**
- * Floating search bar shown at the top of the Home screen.
- *
- * The text is not sent to the backend: the Home screen filters the listings it
- * already loaded, so typing only narrows the pins and the sheet list.
- *
- * @param searchQuery Current search text.
- * @param onSearchQueryChange Callback when the search text changes.
- * @param onProfileClick Callback when the profile avatar is tapped.
- * @param avatarUrl Signed-in user's avatar; blank/loading shows the bundled fallback.
- * @param modifier Custom modifier for the surface container.
- */
 @Composable
 fun TopSearchBar(
     searchQuery: String,
@@ -67,24 +55,22 @@ fun TopSearchBar(
                 .padding(horizontal = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            // Search icon from the drawable
             Icon(
                 painter = painterResource(id = R.drawable.ic_search),
-                contentDescription = "Search",
+                contentDescription = "Cari",
                 tint = Color(0xFF757575),
                 modifier = Modifier.size(24.dp),
             )
 
             Spacer(modifier = Modifier.width(10.dp))
 
-            // Search input field
             Box(
                 modifier = Modifier.weight(1f),
                 contentAlignment = Alignment.CenterStart,
             ) {
                 if (searchQuery.isEmpty()) {
                     Text(
-                        text = "Search",
+                        text = "Cari makanan atau lokasi",
                         color = Color.Gray,
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Normal,
@@ -104,13 +90,12 @@ fun TopSearchBar(
 
             Spacer(modifier = Modifier.width(8.dp))
 
-            // User Profile Avatar
             AsyncImage(
                 model = resolveApiUrl(avatarUrl),
-                contentDescription = "Profile Avatar",
+                contentDescription = "Foto profil",
                 contentScale = ContentScale.Crop,
-                fallback = painterResource(id = R.drawable.jiwonaa),
-                error = painterResource(id = R.drawable.jiwonaa),
+                fallback = painterResource(id = R.drawable.ic_avatar_default),
+                error = painterResource(id = R.drawable.ic_avatar_default),
                 modifier = Modifier
                     .size(42.dp)
                     .clip(CircleShape)

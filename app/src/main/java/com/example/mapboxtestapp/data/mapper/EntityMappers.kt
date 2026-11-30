@@ -11,10 +11,6 @@ import java.util.Locale
 
 private const val DEFAULT_UNIT = "porsi"
 
-/**
- * Backend listing -> DB row. Returns `null` when the payload is missing the fields the
- * UI needs (id, food details, title), so one malformed listing cannot fail a whole page.
- */
 fun FoodListingDto.toEntity(cachedAt: Long = System.currentTimeMillis()): ListingEntity? {
     val id = foodId ?: return null
     val details = foodDetails ?: return null
@@ -50,7 +46,6 @@ fun FoodListingDto.toEntity(cachedAt: Long = System.currentTimeMillis()): Listin
     )
 }
 
-/** DB row -> UI model. Photo URLs are resolved against the API base URL here. */
 fun ListingEntity.toFoodItem(): FoodItem {
     val unit = quantityUnit.takeIf { it.isNotBlank() } ?: DEFAULT_UNIT
     val verifiedBadge = verificationLabel(verificationStatus)
@@ -97,7 +92,6 @@ fun ListingEntity.toFoodItem(): FoodItem {
     )
 }
 
-/** Cached `/api/me` user -> DB row. */
 fun User.toEntity(cachedAt: Long = System.currentTimeMillis()): UserEntity = UserEntity(
     userId = userId.ifBlank { id },
     id = id,
@@ -116,7 +110,6 @@ fun User.toEntity(cachedAt: Long = System.currentTimeMillis()): UserEntity = Use
     cachedAt = cachedAt,
 )
 
-/** DB row -> UI model. */
 fun UserEntity.toUser(): User = User(
     id = id,
     name = name,

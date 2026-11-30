@@ -12,6 +12,7 @@ import com.example.mapboxtestapp.data.remote.dto.FoodListingDto
 import com.example.mapboxtestapp.data.remote.dto.FoodListResponse
 import com.example.mapboxtestapp.data.remote.dto.MyListingsResponse
 import com.example.mapboxtestapp.data.remote.dto.MyListingsSummaryDto
+import com.example.mapboxtestapp.data.remote.dto.NewListingsResponse
 import com.example.mapboxtestapp.data.remote.dto.VerificationDetailsDto
 import com.example.mapboxtestapp.data.remote.dto.VerifyListingRequest
 import kotlinx.coroutines.flow.Flow
@@ -21,12 +22,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
-/**
- * Verifies that the contributor contact block fetched from `GET /api/foods/:id` survives
- * the lighter feed pulls, which omit `contributor` entirely.
- */
 class FeedSyncerTest {
-
     @Test
     fun `feed pull keeps previously fetched contributor contact`() = runBlocking {
         val dao = FakeListingDao(
@@ -162,8 +158,6 @@ class FeedSyncerTest {
         assertEquals("Foto tidak jelas", body.reason)
     }
 
-    // --- fakes ---------------------------------------------------------------
-
     private fun feedListing(id: String) = FoodListingDto(
         foodId = id,
         contributorId = "usr_01",
@@ -229,6 +223,13 @@ class FeedSyncerTest {
             val listing = detail?.takeIf { it.foodId == foodId }
             return DataEnvelope(listing)
         }
+
+        override suspend fun getNewListings(
+            latitude: Double,
+            longitude: Double,
+            radiusKm: Double,
+            since: String?,
+        ): NewListingsResponse = NewListingsResponse()
 
         override suspend fun getMyListings(
             verificationStatus: String?,

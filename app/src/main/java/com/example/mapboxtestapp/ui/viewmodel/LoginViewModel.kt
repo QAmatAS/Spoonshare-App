@@ -13,9 +13,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-/**
- * UI State for the Login screen.
- */
 data class LoginUiState(
     val email: String = "",
     val password: String = "",
@@ -25,15 +22,9 @@ data class LoginUiState(
     val isLoggedIn: Boolean = false,
 )
 
-/**
- * ViewModel managing UI state and authentication flow for Login.
- *
- * Talks to the backend through [AuthRepository] (`POST /api/login`).
- */
 class LoginViewModel(
     private val sessionRepository: SessionRepository = AppContainer.sessionRepository,
 ) : ViewModel() {
-
     private val _uiState = MutableStateFlow(LoginUiState())
     val uiState: StateFlow<LoginUiState> = _uiState.asStateFlow()
 

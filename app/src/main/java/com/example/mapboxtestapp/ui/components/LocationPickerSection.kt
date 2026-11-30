@@ -35,20 +35,6 @@ import com.example.mapboxtestapp.ui.theme.TextDark
 import kotlinx.coroutines.launch
 import java.util.Locale
 
-/**
- * Location section of a form: editable latitude/longitude fields plus a button that
- * fills them from the device's current GPS/network fix.
- *
- * The coordinate values stay hoisted with the caller so they can be validated and
- * submitted with the rest of the form. GPS permission handling and progress/error
- * state live inside this component.
- *
- * @param latitude Current latitude text.
- * @param longitude Current longitude text.
- * @param onLatitudeChange Callback when the latitude text changes.
- * @param onLongitudeChange Callback when the longitude text changes.
- * @param modifier Custom modifier for the section container.
- */
 @Composable
 fun LocationPickerSection(
     latitude: String,
@@ -56,19 +42,21 @@ fun LocationPickerSection(
     onLatitudeChange: (String) -> Unit,
     onLongitudeChange: (String) -> Unit,
     modifier: Modifier = Modifier,
+    onPickOnMap: ((Double?, Double?) -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var isLocating by remember { mutableStateOf(false) }
     var locationError by remember { mutableStateOf<String?>(null) }
+    var locationHint by remember { mutableStateOf<String?>(null) }
 
-    /** Fills the coordinate fields from the device's current GPS/network fix. */
     fun fillFromCurrentLocation() {
         if (isLocating || !CurrentLocationProvider.hasPermission(context)) return
 
         scope.launch {
             isLocating = true
             locationError = null
+            locationHint = null
 
             val location = runCatching {
                 CurrentLocationProvider.getCurrentLocation(context)
@@ -81,6 +69,10 @@ fun LocationPickerSection(
             } else {
                 onLatitudeChange(formatCoordinate(location.latitude))
                 onLongitudeChange(formatCoordinate(location.longitude))
+                if (!CurrentLocationProvider.hasFinePermission(context)) {
+                    locationHint = "Izin lokasi perkiraan aktif, jadi titik bisa meleset beberapa ratus meter. " +
+                        "Gunakan \"Pilih di peta\" untuk menggeser pin ke tempat yang tepat."
+                }
             }
         }
     }
@@ -94,7 +86,7 @@ fun LocationPickerSection(
         if (granted) {
             fillFromCurrentLocation()
         } else {
-            locationError = "Izin lokasi diperlukan untuk mengambil lokasi saat ini."
+            locationError = "Izin lokasi ditolak. Kamu tetap bisa mengetik koordinat atau memilih titik di peta."
         }
     }
 
@@ -136,44 +128,80 @@ fun LocationPickerSection(
 
         Spacer(modifier = Modifier.height(8.dp))
 
-        OutlinedButton(
-            onClick = {
-                if (CurrentLocationProvider.hasPermission(context)) {
-                    fillFromCurrentLocation()
-                } else {
-                    locationError = null
-                    locationPermissionLauncher.launch(
-                        arrayOf(
-                            Manifest.permission.ACCESS_FINE_LOCATION,
-                            Manifest.permission.ACCESS_COARSE_LOCATION,
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            OutlinedButton(
+                onClick = {
+                    if (CurrentLocationProvider.hasPermission(context)) {
+                        fillFromCurrentLocation()
+                    } else {
+                        locationError = null
+                        locationPermissionLauncher.launch(
+                            arrayOf(
+                                Manifest.permission.ACCESS_FINE_LOCATION,
+                                Manifest.permission.ACCESS_COARSE_LOCATION,
+                            )
                         )
+                    }
+                },
+                enabled = !isLocating,
+                modifier = Modifier.weight(1f),
+                shape = RoundedCornerShape(12.dp),
+                border = BorderStroke(1.dp, PrimaryTeal),
+            ) {
+                Text(
+                    text = if (isLocating) "Mengambil…" else "Lokasi saya",
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = PrimaryTeal,
+                    maxLines = 1,
+                    softWrap = false,
+                )
+            }
+
+            if (onPickOnMap != null) {
+                OutlinedButton(
+                    onClick = {
+                        onPickOnMap(parseCoordinate(latitude), parseCoordinate(longitude))
+                    },
+                    modifier = Modifier.weight(1f),
+                    shape = RoundedCornerShape(12.dp),
+                    border = BorderStroke(1.dp, PrimaryTeal),
+                ) {
+                    Text(
+                        text = "Pilih di peta",
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = PrimaryTeal,
+                        maxLines = 1,
+                        softWrap = false,
                     )
                 }
-            },
-            enabled = !isLocating,
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(12.dp),
-            border = BorderStroke(1.dp, PrimaryTeal),
-        ) {
-            Text(
-                text = if (isLocating) {
-                    "Mengambil lokasi…"
-                } else {
-                    "Gunakan lokasi saat ini"
-                },
-                fontSize = 14.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = PrimaryTeal,
-            )
+            }
         }
 
         Spacer(modifier = Modifier.height(6.dp))
 
         Text(
-            text = "Koordinat dapat diisi manual atau diambil otomatis dari GPS.",
+            text = if (onPickOnMap != null) {
+                "Isi manual, pakai lokasi GPS-mu, atau pilih langsung di peta."
+            } else {
+                "Koordinat dapat diisi manual atau diambil otomatis dari GPS."
+            },
             fontSize = 12.sp,
             color = Color(0xFF757575),
         )
+
+        locationHint?.let { message ->
+            Spacer(modifier = Modifier.height(6.dp))
+            Text(
+                text = message,
+                fontSize = 12.sp,
+                color = Color(0xFF9A6700),
+            )
+        }
 
         locationError?.let { message ->
             Spacer(modifier = Modifier.height(6.dp))
@@ -186,11 +214,14 @@ fun LocationPickerSection(
     }
 }
 
-/** Six decimal places (~0.1 m) is precise enough for a food pickup point. */
 internal fun formatCoordinate(value: Double): String =
     String.format(Locale.US, "%.6f", value)
 
-/** Keeps coordinate fields to characters a signed decimal number can contain. */
+private fun parseCoordinate(text: String): Double? =
+    text.trim().replace(',', '.').toDoubleOrNull()?.takeIf { it.isFinite() }
+
+data class PickedLocation(val latitude: Double, val longitude: Double)
+
 private fun filterCoordinateInput(input: String): String =
     input.filter { it.isDigit() || it == '-' || it == '.' || it == ',' }
 

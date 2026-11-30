@@ -19,27 +19,16 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.example.mapboxtestapp.R
 import com.example.mapboxtestapp.ui.theme.PrimaryTeal
 
-/**
- * Floating action button anchored to the bottom-right of the Home screen (compass).
- *
- * The compass button replaces Mapbox's built-in compass ornament: tapping it
- * resets the map orientation to north.
- *
- * The button follows the draggable bottom sheet and fades out once the sheet is
- * dragged past roughly a third of its travel, matching the Home screen design.
- *
- * @param sheetOffsetFraction Normalized sheet drag offset (0f = expanded, 1f = collapsed).
- * @param modifier Custom modifier for the root container (used to align it, e.g. `Alignment.BottomEnd`).
- * @param onCompassClick Callback when the compass button is tapped.
- */
 @Composable
 fun HomeFloatingActions(
     sheetOffsetFraction: Float,
     modifier: Modifier = Modifier,
+    bottomInset: Dp = 68.dp,
     onCompassClick: () -> Unit = {},
 ) {
     val isVisible = sheetOffsetFraction > 0.65f
@@ -51,8 +40,7 @@ fun HomeFloatingActions(
 
     if (fabAlpha <= 0f) return
 
-    // Keep the buttons floating just above the bottom sheet as it moves.
-    val bottomPadding = 250.dp + (240.dp * (1f - sheetOffsetFraction))
+    val bottomPadding = (bottomInset + 182.dp) + (240.dp * (1f - sheetOffsetFraction))
 
     Column(
         modifier = modifier
@@ -61,7 +49,6 @@ fun HomeFloatingActions(
         verticalArrangement = Arrangement.spacedBy(12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        // Compass Button (resets map orientation to north)
         Surface(
             onClick = onCompassClick,
             shape = CircleShape,
@@ -75,7 +62,7 @@ fun HomeFloatingActions(
             ) {
                 Icon(
                     painter = painterResource(id = R.drawable.ic_compass),
-                    contentDescription = "Reset north",
+                    contentDescription = "Arahkan peta ke utara",
                     tint = PrimaryTeal,
                     modifier = Modifier.size(24.dp),
                 )

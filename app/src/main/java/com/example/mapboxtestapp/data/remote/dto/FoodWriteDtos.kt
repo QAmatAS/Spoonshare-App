@@ -2,13 +2,6 @@ package com.example.mapboxtestapp.data.remote.dto
 
 import com.google.gson.annotations.SerializedName
 
-/**
- * Bodies for the write endpoints.
- *
- * `POST /api/foods` and `PATCH /api/foods/:id` expect the same nested shape as the read
- * response, so the outbox can store the JSON and replay it without a second model.
- * `contributor_id`, `status` and verification are decided by the server.
- */
 data class CreateListingPayload(
     @SerializedName("food_id") val foodId: String,
     @SerializedName("food_details") val foodDetails: FoodDetailsPayload,
@@ -48,7 +41,6 @@ data class StatusUpdateRequest(
     @SerializedName("status") val status: String,
 )
 
-/** Body for `PATCH /api/foods/:id/verify` (admin only): `{ decision, reason? }`. */
 data class VerifyListingRequest(
     @SerializedName("decision") val decision: String,
     @SerializedName("reason") val reason: String? = null,

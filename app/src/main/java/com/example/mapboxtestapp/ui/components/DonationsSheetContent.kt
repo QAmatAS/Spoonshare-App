@@ -30,10 +30,6 @@ import com.example.mapboxtestapp.data.model.FoodItem
 import com.example.mapboxtestapp.data.model.OwnedListingsSummary
 import com.example.mapboxtestapp.ui.theme.PrimaryTeal
 
-/**
- * Donations tab: the signed-in user's listings with their verification summary and the
- * owner actions the backend allows (status, edit, delete, retry).
- */
 @Composable
 fun DonationsSheetContent(
     listings: List<FoodItem>,
@@ -60,8 +56,10 @@ fun DonationsSheetContent(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = "Total ${summary.total} • Menunggu ${summary.pending} • " +
-                    "Disetujui ${summary.approved} • Ditolak ${summary.rejected}",
+                text = "Menunggu ${summary.pending} • Terverifikasi ${summary.approved} • " +
+                    "Ditolak ${summary.rejected}",
+                maxLines = 1,
+                softWrap = false,
                 fontSize = 12.sp,
                 color = Color(0xFF758584),
                 modifier = Modifier.weight(1f),
@@ -119,7 +117,10 @@ fun DonationsSheetContent(
     pendingDelete?.let { item ->
         AlertDialog(
             onDismissRequest = { pendingDelete = null },
-            title = { Text(text = "Hapus listing?") },
+            containerColor = Color.White,
+            titleContentColor = Color(0xFF222222),
+            textContentColor = Color(0xFF222222),
+            title = { Text(text = "Hapus donasi?", fontWeight = FontWeight.Bold) },
             text = {
                 Text(text = "\"${item.title}\" akan dihapus dari daftar dan dari server.")
             },
@@ -135,7 +136,7 @@ fun DonationsSheetContent(
             },
             dismissButton = {
                 TextButton(onClick = { pendingDelete = null }) {
-                    Text(text = "Batal")
+                    Text(text = "Batal", color = Color(0xFF5F6B6A))
                 }
             },
         )

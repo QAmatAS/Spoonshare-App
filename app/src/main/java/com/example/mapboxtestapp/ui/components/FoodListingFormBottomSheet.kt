@@ -1,9 +1,12 @@
 package com.example.mapboxtestapp.ui.components
 
+import android.Manifest
 import android.net.Uri
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,7 +15,9 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -23,31 +28,32 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.VectorPainter
 import androidx.compose.ui.graphics.vector.addPathNodes
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.mapboxtestapp.data.permission.AppPermissions
 import com.example.mapboxtestapp.data.repository.NewListingDraft
 import com.example.mapboxtestapp.ui.theme.PrimaryTeal
 import com.example.mapboxtestapp.ui.theme.TextDark
 
-/**
- * Pre-filled values when the sheet is used to edit an existing listing.
- *
- * @property expiryHours remaining shelf life, reset by the owner on save.
- */
 data class ListingFormSeed(
     val title: String,
     val description: String,
@@ -60,27 +66,6 @@ data class ListingFormSeed(
     val expiryHours: Int,
 )
 
-/**
- * Bottom sheet for submitting a new food contribution listing ("Kontribusi makanan").
- *
- * Collects everything `POST /api/foods` needs: photos, title, description, category,
- * portions + unit, pickup location, notes and how long the food stays good. The draft is
- * saved locally first (offline-friendly); [onSubmit] only forwards it to the ViewModel.
- *
- * The same sheet edits an existing listing by passing [seed] and
- * `showPhotoPicker = false` (photos are preserved by the repository).
- *
- * @param expanded Whether the bottom sheet is currently expanded on screen.
- * @param onExpandedChange Callback when sheet expansion changes via drag or close.
- * @param latitude / @param longitude Initial coordinates shown in the form. Create mode
- *   seeds them from the map centre; edit mode seeds them from the existing listing. The
- *   user can change them manually or fill them from the GPS button.
- * @param modifier Custom modifier for the bottom sheet container.
- * @param seed Initial values for edit mode.
- * @param showPhotoPicker Whether the photo section is available (create only).
- * @param submitLabel Label of the primary button.
- * @param onSubmit Callback triggered when the validated form is submitted.
- */
 @Composable
 fun FoodListingFormBottomSheet(
     expanded: Boolean,
@@ -92,7 +77,13 @@ fun FoodListingFormBottomSheet(
     showPhotoPicker: Boolean = true,
     submitLabel: String = "Lanjutkan",
     onSubmit: (NewListingDraft) -> Unit = {},
+    onInfoClick: (() -> Unit)? = null,
+    onPickOnMap: ((Double?, Double?) -> Unit)? = null,
+    pickedLocation: PickedLocation? = null,
+    onPickedLocationConsumed: () -> Unit = {},
+    onDirtyChange: (Boolean) -> Unit = {},
 ) {
+    val context = LocalContext.current
     var title by remember(seed) { mutableStateOf(seed?.title.orEmpty()) }
     var description by remember(seed) { mutableStateOf(seed?.description.orEmpty()) }
     var selectedCategory by remember(seed) {
@@ -111,6 +102,24 @@ fun FoodListingFormBottomSheet(
     var latitudeText by remember(seed) { mutableStateOf(formatCoordinate(latitude)) }
     var longitudeText by remember(seed) { mutableStateOf(formatCoordinate(longitude)) }
 
+    val startLatitudeText = remember(seed) { formatCoordinate(latitude) }
+    val startLongitudeText = remember(seed) { formatCoordinate(longitude) }
+    val isDirty = title != seed?.title.orEmpty() ||
+        description != seed?.description.orEmpty() ||
+        selectedCategory != (seed?.category ?: CATEGORIES.first()) ||
+        portions != (seed?.portions ?: 5).toString() ||
+        unit != (seed?.unit ?: UNITS.first()) ||
+        locationName != seed?.locationName.orEmpty() ||
+        address != seed?.address.orEmpty() ||
+        pickupNotes != seed?.pickupNotes.orEmpty() ||
+        expiryHours != (seed?.expiryHours ?: 24).toString() ||
+        photoUris.isNotEmpty() ||
+        latitudeText != startLatitudeText ||
+        longitudeText != startLongitudeText
+
+    LaunchedEffect(isDirty) { onDirtyChange(isDirty) }
+    DisposableEffect(Unit) { onDispose { onDirtyChange(false) } }
+
     val photoPicker = rememberLauncherForActivityResult(
         ActivityResultContracts.PickMultipleVisualMedia(MAX_PHOTOS)
     ) { uris ->
@@ -119,16 +128,69 @@ fun FoodListingFormBottomSheet(
         }
     }
 
+    var pendingCameraUri by rememberSaveable { mutableStateOf<Uri?>(null) }
+    val cameraLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.TakePicture()
+    ) { success ->
+        val uri = pendingCameraUri
+        if (success && uri != null) {
+            photoUris = (photoUris + uri).distinct().take(MAX_PHOTOS)
+        }
+        pendingCameraUri = null
+    }
+
+    fun launchCamera() {
+        try {
+            val uri = createCameraPhotoUri(context)
+            pendingCameraUri = uri
+            cameraLauncher.launch(uri)
+        } catch (error: Exception) {
+            pendingCameraUri = null
+            Toast.makeText(
+                context,
+                "Kamera tidak dapat dibuka. Coba pilih dari galeri.",
+                Toast.LENGTH_LONG,
+            ).show()
+        }
+    }
+
+    val cameraPermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) {
+            launchCamera()
+        } else {
+            Toast.makeText(
+                context,
+                "Izin kamera ditolak. Pilih foto dari galeri, atau aktifkan lewat Profil > Pengaturan izin.",
+                Toast.LENGTH_LONG,
+            ).show()
+        }
+    }
+
+    LaunchedEffect(pickedLocation) {
+        pickedLocation?.let { point ->
+            latitudeText = formatCoordinate(point.latitude)
+            longitudeText = formatCoordinate(point.longitude)
+            validationError = null
+            onPickedLocationConsumed()
+        }
+    }
+
     DraggableBottomSheet(
         expanded = expanded,
         onExpandedChange = onExpandedChange,
-        title = "Kontribusi makanan",
-        subtitle = "Bagikan makanan layak konsumsi untuk sesama.",
+        title = if (seed == null) "Bagikan Donasi" else "Ubah Donasi",
+        subtitle = if (seed == null) {
+            "Bagikan makanan layak konsumsi."
+        } else {
+            "Perbarui detail donasimu."
+        },
+        onInfoClick = onInfoClick,
         modifier = modifier,
         shadowElevation = 12.dp,
         useImePadding = true,
     ) {
-        // Form content inside vertical scroll
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -136,17 +198,35 @@ fun FoodListingFormBottomSheet(
                 .padding(bottom = 12.dp),
         ) {
                 Text(
-                    text = "Detail makanan",
+                    text = "Detail Makanan",
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
                     color = TextDark,
                 )
+
+                Spacer(modifier = Modifier.height(4.dp))
+
+                RequiredFieldNote()
 
                 Spacer(modifier = Modifier.height(14.dp))
 
                 if (showPhotoPicker) {
                     PhotoPickerBox(
                         photoCount = photoUris.size,
+                        photoUris = photoUris,
+                        onTakePhotoClick = {
+                            if (photoUris.size >= MAX_PHOTOS) {
+                                Toast.makeText(
+                                    context,
+                                    "Maksimal $MAX_PHOTOS foto.",
+                                    Toast.LENGTH_SHORT,
+                                ).show()
+                            } else if (AppPermissions.isCameraGranted(context)) {
+                                launchCamera()
+                            } else {
+                                cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
+                            }
+                        },
                         onAddPhotoClick = {
                             photoPicker.launch(
                                 PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
@@ -179,7 +259,6 @@ fun FoodListingFormBottomSheet(
 
                 Spacer(modifier = Modifier.height(14.dp))
 
-                // Category, portions and unit
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -206,6 +285,14 @@ fun FoodListingFormBottomSheet(
                             CATEGORIES.forEach { option ->
                                 DropdownMenuItem(
                                     text = { Text(text = option, fontSize = 14.sp) },
+                                    leadingIcon = {
+                                        Box(
+                                            modifier = Modifier
+                                                .size(12.dp)
+                                                .clip(CircleShape)
+                                                .background(foodKindOf(option).color),
+                                        )
+                                    },
                                     onClick = {
                                         selectedCategory = option
                                         isCategoryDropdownExpanded = false
@@ -265,7 +352,7 @@ fun FoodListingFormBottomSheet(
                     label = "Nama lokasi *",
                     value = locationName,
                     onValueChange = { locationName = it; validationError = null },
-                    placeholder = "e.g. Kantin Pusat UB",
+                    placeholder = "Contoh: Kantin Pusat UB",
                 )
 
                 Spacer(modifier = Modifier.height(14.dp))
@@ -290,6 +377,7 @@ fun FoodListingFormBottomSheet(
                         longitudeText = it
                         validationError = null
                     },
+                    onPickOnMap = onPickOnMap,
                 )
 
                 Spacer(modifier = Modifier.height(14.dp))
@@ -298,7 +386,7 @@ fun FoodListingFormBottomSheet(
                     label = "Petunjuk pengambilan",
                     value = pickupNotes,
                     onValueChange = { pickupNotes = it },
-                    placeholder = "e.g. Ambil di meja satpam",
+                    placeholder = "Contoh: Ambil di meja satpam",
                     singleLine = false,
                     minLines = 2,
                 )
@@ -319,9 +407,9 @@ fun FoodListingFormBottomSheet(
                 Spacer(modifier = Modifier.height(8.dp))
 
                 Text(
-                    text = "* Wajib diisi  •  Lokasi dapat diisi manual atau lewat GPS",
+                    text = "Setelah waktu ini habis, donasi otomatis tidak tampil lagi di peta.",
                     fontSize = 12.sp,
-                    color = Color(0xFF757575),
+                    color = Color(0xFF5F6B6A),
                 )
 
                 validationError?.let { error ->
@@ -375,11 +463,6 @@ fun FoodListingFormBottomSheet(
     }
 }
 
-/**
- * Validates the form and converts it into a [NewListingDraft].
- *
- * @return the draft (or `null`) plus the validation message to show.
- */
 private fun buildDraft(
     title: String,
     description: String,

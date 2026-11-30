@@ -37,13 +37,6 @@ import com.example.mapboxtestapp.data.model.FoodTag
 import com.example.mapboxtestapp.ui.theme.PrimaryTeal
 import com.example.mapboxtestapp.ui.theme.TextDark
 
-/**
- * Separate Card component for rendering individual food listings.
- *
- * @param foodItem Data model for the food item.
- * @param modifier Custom modifier for the card container.
- * @param onClick Callback when the card is clicked; `null` renders a non-interactive card.
- */
 @Composable
 fun FoodItemCard(
     foodItem: FoodItem,
@@ -72,7 +65,6 @@ fun FoodItemCard(
     }
 }
 
-/** Body shared by the interactive and display-only variants of [FoodItemCard]. */
 @Composable
 private fun FoodItemCardContent(foodItem: FoodItem) {
     Row(
@@ -81,38 +73,26 @@ private fun FoodItemCardContent(foodItem: FoodItem) {
             .padding(14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        // Left Image Container
         Box(
             modifier = Modifier
-                .size(72.dp)
-                .clip(RoundedCornerShape(12.dp))
+                .size(80.dp)
+                .clip(RoundedCornerShape(14.dp))
                 .background(Color(0xFFF4F5F7)),
             contentAlignment = Alignment.Center,
         ) {
-            if (!foodItem.imageUrl.isNullOrEmpty()) {
-                AsyncImage(
-                    model = foodItem.imageUrl,
-                    contentDescription = foodItem.title,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize(),
-                )
-            } else {
-                Icon(
-                    painter = painterResource(id = R.drawable.ic_image_placeholder),
-                    contentDescription = "Image Placeholder",
-                    tint = Color(0xFFB0BEC5),
-                    modifier = Modifier.size(30.dp),
-                )
-            }
+            FoodPhoto(
+                imageUrl = foodItem.imageUrl,
+                category = foodItem.category,
+                contentDescription = foodItem.title,
+                modifier = Modifier.fillMaxSize(),
+            )
         }
 
         Spacer(modifier = Modifier.width(14.dp))
 
-        // Right Content Column
         Column(
             modifier = Modifier.weight(1f),
         ) {
-            // Row 1: Title & Portion Badge
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -130,7 +110,6 @@ private fun FoodItemCardContent(foodItem: FoodItem) {
 
                 Spacer(modifier = Modifier.width(8.dp))
 
-                // Portion Badge
                 Box(
                     modifier = Modifier
                         .clip(RoundedCornerShape(50))
@@ -142,13 +121,14 @@ private fun FoodItemCardContent(foodItem: FoodItem) {
                         color = PrimaryTeal,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                        softWrap = false,
                     )
                 }
             }
 
             Spacer(modifier = Modifier.height(4.dp))
 
-            // Row 2: Category & Location
             Text(
                 text = "${foodItem.category} • ${foodItem.location}",
                 fontSize = 13.sp,
@@ -159,17 +139,13 @@ private fun FoodItemCardContent(foodItem: FoodItem) {
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            // Row 3: Tags list (wraps so the verification chip never overflows the card)
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                foodItem.tags.forEach { tag ->
-                    FoodTagChip(tag = tag)
-                }
-
-                // Admin verification state, next to availability and dietary tags.
-                foodItem.verificationTag?.let { tag ->
+                val chips = (foodItem.tags + listOfNotNull(foodItem.verificationTag))
+                    .distinctBy { it.text }
+                chips.forEach { tag ->
                     FoodTagChip(tag = tag)
                 }
 

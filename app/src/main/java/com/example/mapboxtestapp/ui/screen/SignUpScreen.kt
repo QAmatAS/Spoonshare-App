@@ -25,6 +25,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.mapboxtestapp.R
 import com.example.mapboxtestapp.ui.components.AuthScreenScaffold
 import com.example.mapboxtestapp.ui.components.CustomTextField
 import com.example.mapboxtestapp.ui.components.PasswordTextField
@@ -32,15 +33,6 @@ import com.example.mapboxtestapp.ui.theme.PrimaryTeal
 import com.example.mapboxtestapp.ui.viewmodel.SignUpUiState
 import com.example.mapboxtestapp.ui.viewmodel.SignUpViewModel
 
-/**
- * Sign Up Screen Composable connected to [SignUpViewModel] and the backend
- * (`POST /api/users`).
- *
- * @param modifier Custom modifier for the root container.
- * @param viewModel ViewModel managing screen state and registration logic.
- * @param onSignUpSuccess Callback triggered when the account is created.
- * @param customImagePainter Optional custom painter to override the bottom illustration.
- */
 @Composable
 fun SignUpScreen(
     modifier: Modifier = Modifier,
@@ -68,9 +60,6 @@ fun SignUpScreen(
     )
 }
 
-/**
- * Stateless Sign Up Screen Content Composable.
- */
 @Composable
 fun SignUpScreenContent(
     uiState: SignUpUiState,
@@ -83,51 +72,48 @@ fun SignUpScreenContent(
     customImagePainter: Painter? = null,
 ) {
     AuthScreenScaffold(
-        title = "Welcome",
-        subtitle = "Sign in to Continue",
-        imageContentDescription = "Sign Up Cat Illustration",
+        title = "Buat Akun",
+        subtitle = "Daftar untuk mulai berbagi makanan",
+        imageContentDescription = "Ilustrasi tas belanja berisi makanan",
+        imageRes = R.drawable.illus_signup,
         modifier = modifier,
         imagePainter = customImagePainter,
         contentTopSpacing = 32.dp,
         imageHeight = 200.dp,
     ) {
-        // Email Field
         CustomTextField(
             label = "Email",
             value = uiState.email,
             onValueChange = onEmailChange,
-            placeholder = "MonaNekooo@gmail.com",
+            placeholder = "nama@email.com",
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
         )
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // Name Field (sent to the backend as `name`)
         CustomTextField(
             label = "Username",
             value = uiState.name,
             onValueChange = onNameChange,
-            placeholder = "MonaNekooo LizYeyo",
+            placeholder = "Contoh: maya.lin",
         )
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // Create Password Field
         PasswordTextField(
-            label = "Create Password",
+            label = "Buat password",
             value = uiState.password,
             onValueChange = onPasswordChange,
-            placeholder = "Isi Password Anda",
+            placeholder = "Minimal 6 karakter",
         )
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // Confirm Password Field
         PasswordTextField(
-            label = "Confirm Password",
+            label = "Konfirmasi password",
             value = uiState.confirmPassword,
             onValueChange = onConfirmPasswordChange,
-            placeholder = "Konfirmasi Password Anda",
+            placeholder = "Ulangi password",
         )
 
         if (uiState.errorMessage != null) {
@@ -143,7 +129,6 @@ fun SignUpScreenContent(
 
         Spacer(modifier = Modifier.height(28.dp))
 
-        // Sign Up Button
         OutlinedButton(
             onClick = onSignUpClick,
             enabled = !uiState.isLoading,
@@ -164,7 +149,7 @@ fun SignUpScreenContent(
                 )
             } else {
                 Text(
-                    text = "Sign Up",
+                    text = "Daftar",
                     fontSize = 16.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = PrimaryTeal,

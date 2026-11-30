@@ -13,28 +13,41 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.mapboxtestapp.data.model.FoodTag
-import com.example.mapboxtestapp.ui.theme.PrimaryTeal
+import java.util.Locale
 
-/**
- * Tag pill for a food listing (dietary, availability or verification tag).
- *
- * @param tag Tag text and whether it is a primary/accent tag.
- * @param modifier Custom modifier for the chip container.
- * @param compact Use the smaller card size instead of the larger detail size.
- */
+enum class ChipTone(val background: Color, val foreground: Color) {
+    Success(AppColors.SuccessSoft, AppColors.Success),
+    Info(AppColors.InfoSoft, AppColors.Info),
+    Warning(AppColors.WarningSoft, AppColors.Warning),
+    Danger(AppColors.DangerSoft, AppColors.Danger),
+    Neutral(AppColors.NeutralSoft, AppColors.Neutral),
+}
+
+internal fun chipToneOf(text: String, isPrimary: Boolean = true): ChipTone {
+    val label = text.lowercase(Locale.ROOT)
+    return when {
+        "tolak" in label || "gagal" in label -> ChipTone.Danger
+        "menunggu" in label -> ChipTone.Warning
+        "tersedia" in label -> ChipTone.Success
+        "terverifikasi" in label || "dipesan" in label || "diklaim" in label -> ChipTone.Info
+        "kedaluwarsa" in label || "dibatalkan" in label || "selesai" in label || "diambil" in label -> ChipTone.Neutral
+        isPrimary -> ChipTone.Info
+        else -> ChipTone.Neutral
+    }
+}
+
 @Composable
 fun FoodTagChip(
     tag: FoodTag,
     modifier: Modifier = Modifier,
     compact: Boolean = true,
 ) {
-    val backgroundColor = if (tag.isPrimary) Color(0xFFE0F2F1) else Color(0xFFF2F4F7)
-    val textColor = if (tag.isPrimary) PrimaryTeal else Color(0xFF616161)
+    val tone = chipToneOf(tag.text, tag.isPrimary)
 
     Box(
         modifier = modifier
             .clip(RoundedCornerShape(6.dp))
-            .background(backgroundColor)
+            .background(tone.background)
             .padding(
                 horizontal = if (compact) 8.dp else 10.dp,
                 vertical = if (compact) 3.dp else 4.dp,
@@ -42,33 +55,25 @@ fun FoodTagChip(
     ) {
         Text(
             text = tag.text,
-            color = textColor,
+            color = tone.foreground,
             fontSize = if (compact) 11.sp else 12.sp,
-            fontWeight = FontWeight.Medium,
+            fontWeight = FontWeight.SemiBold,
         )
     }
 }
 
-/**
- * Small chip telling the owner that a queued write has not reached the server yet.
- *
- * @param isError Whether the queued write failed instead of still pending.
- * @param modifier Custom modifier for the chip container.
- * @param compact Use the smaller card size instead of the larger detail size.
- */
 @Composable
 fun SyncStatusChip(
     isError: Boolean,
     modifier: Modifier = Modifier,
     compact: Boolean = true,
 ) {
-    val background = if (isError) Color(0xFFFDECEA) else Color(0xFFFFF4E5)
-    val foreground = if (isError) Color(0xFFB3261E) else Color(0xFF9A6700)
+    val tone = if (isError) ChipTone.Danger else ChipTone.Warning
 
     Box(
         modifier = modifier
             .clip(RoundedCornerShape(6.dp))
-            .background(background)
+            .background(tone.background)
             .padding(
                 horizontal = if (compact) 8.dp else 10.dp,
                 vertical = if (compact) 3.dp else 4.dp,
@@ -76,7 +81,7 @@ fun SyncStatusChip(
     ) {
         Text(
             text = if (isError) "Gagal sinkron" else "Menunggu sinkron",
-            color = foreground,
+            color = tone.foreground,
             fontSize = if (compact) 11.sp else 12.sp,
             fontWeight = FontWeight.SemiBold,
         )

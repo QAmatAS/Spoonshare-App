@@ -6,10 +6,8 @@ import androidx.room.Upsert
 import com.example.mapboxtestapp.data.local.entity.SyncStateEntity
 import kotlinx.coroutines.flow.Flow
 
-/** Cursors and timestamps for the sync engine. */
 @Dao
 interface SyncStateDao {
-
     @Upsert
     suspend fun upsert(state: SyncStateEntity)
 

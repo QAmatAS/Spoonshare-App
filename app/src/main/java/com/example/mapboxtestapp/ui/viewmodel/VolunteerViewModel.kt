@@ -19,28 +19,17 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 
-/**
- * Drives the NGO / Volunteer feature for both roles:
- *
- * - user ("Join" tab): [refreshMine] + [submit]
- * - admin ("NGO" tab): [refreshQueue] + [review]
- *
- * Online only. Every function reports problems through the state or the callback, none
- * of them throws.
- */
 class VolunteerViewModel(
     private val repository: VolunteerRepository = AppContainer.volunteerRepository,
     private val sessionRepository: SessionRepository = AppContainer.sessionRepository,
     private val photoStore: PhotoStore = AppContainer.photoStore,
 ) : ViewModel() {
-
     private val _uiState = MutableStateFlow(VolunteerUiState())
     val uiState: StateFlow<VolunteerUiState> = _uiState.asStateFlow()
 
     private var lastUserId: String? = null
 
     init {
-        // Never show one account's application or queue to the next account.
         viewModelScope.launch {
             sessionRepository.state.collect { session ->
                 val userId = (session as? SessionState.LoggedIn)?.user?.userId
@@ -52,7 +41,6 @@ class VolunteerViewModel(
         }
     }
 
-    /** Loads the signed-in user's own application (`mine` stays `null` when none). */
     fun refreshMine() {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, mineError = null) }
@@ -69,11 +57,6 @@ class VolunteerViewModel(
         }
     }
 
-    /**
-     * Validates, copies the picked KTP photo into app storage (downscaled JPEG) and
-     * uploads the application. [onDone] gets `true` when the server accepted it; on
-     * failure [VolunteerUiState.formError] holds the message.
-     */
     fun submit(
         fullName: String,
         whatsapp: String,
@@ -102,7 +85,6 @@ class VolunteerViewModel(
             } catch (e: IllegalArgumentException) {
                 VolunteerResult.Error(e.message ?: "Foto KTP tidak dapat dibaca. Coba pilih foto lain.")
             } finally {
-                // The photo only exists for this upload; never keep an ID card on disk.
                 photoStore.delete(savedPaths)
             }
 
@@ -122,7 +104,6 @@ class VolunteerViewModel(
 
                 is VolunteerResult.Error -> {
                     _uiState.update { it.copy(isSubmitting = false, formError = outcome.message) }
-                    // 409: it was already submitted/approved elsewhere; show the real status.
                     if (outcome.code == 409) refreshMine()
                     onDone(false)
                 }
@@ -134,7 +115,6 @@ class VolunteerViewModel(
         _uiState.update { it.copy(formError = null) }
     }
 
-    /** Admin: loads the pending applications and the header counts. */
     fun refreshQueue() {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, queueError = null) }
@@ -155,10 +135,6 @@ class VolunteerViewModel(
         }
     }
 
-    /**
-     * Admin: approve, or reject with a reason. [onResult] gets `null` on success, else
-     * the error message. A successful review leaves the pending queue immediately.
-     */
     fun review(
         id: String,
         approved: Boolean,
@@ -184,7 +160,6 @@ class VolunteerViewModel(
                 }
 
                 is VolunteerResult.Error -> {
-                    // 409/404: someone else already decided; resync the list.
                     if (result.code == 409 || result.code == 404) refreshQueue()
                     onResult(result.message)
                 }

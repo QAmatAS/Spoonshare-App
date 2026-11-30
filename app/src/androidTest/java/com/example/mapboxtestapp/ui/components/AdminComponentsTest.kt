@@ -14,10 +14,8 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** Compose coverage for the admin-only navigation and pending-listing card. */
 @RunWith(AndroidJUnit4::class)
 class AdminComponentsTest {
-
     @get:Rule
     val composeRule = createComposeRule()
 
@@ -31,8 +29,8 @@ class AdminComponentsTest {
             )
         }
 
-        composeRule.onNodeWithText("Explore").assertIsDisplayed()
-        composeRule.onNodeWithText("Donations").assertIsDisplayed()
+        composeRule.onNodeWithText("Jelajah").assertIsDisplayed()
+        composeRule.onNodeWithText("Donasi").assertIsDisplayed()
         composeRule.onNodeWithText("NGO").assertIsDisplayed()
         composeRule.onAllNodesWithText("Contribute").assertCountEquals(0)
         composeRule.onAllNodesWithText("Join").assertCountEquals(0)

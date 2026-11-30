@@ -26,14 +26,6 @@ import androidx.compose.ui.unit.sp
 import com.example.mapboxtestapp.R
 import com.example.mapboxtestapp.ui.theme.PrimaryTeal
 
-/**
- * Layer 3: Dedicated Bottom Navigation Bar component stacked at the foreground of HomeScreen.
- *
- * Contributors see Explore / Donations / Contribute / Join. Admins see only
- * Explore / Donations / NGO.
- *
- * @param isAdmin Whether the signed-in user has the admin role.
- */
 @Composable
 fun BottomNavigationBar(
     selectedTab: Int,
@@ -56,21 +48,21 @@ fun BottomNavigationBar(
         ) {
             BottomNavItem(
                 iconRes = R.drawable.ic_explore,
-                label = "Explore",
+                label = "Jelajah",
                 isSelected = selectedTab == 0,
                 onClick = { onTabSelected(0) },
             )
 
             BottomNavItem(
                 iconRes = R.drawable.ic_donations,
-                label = "Donations",
+                label = "Donasi",
                 isSelected = selectedTab == 1,
                 onClick = { onTabSelected(1) },
             )
 
             if (isAdmin) {
                 BottomNavItem(
-                    iconRes = R.drawable.ic_contribute,
+                    iconRes = R.drawable.ic_join,
                     label = "NGO",
                     isSelected = selectedTab == ADMIN_NGO_TAB,
                     onClick = { onTabSelected(ADMIN_NGO_TAB) },
@@ -78,14 +70,14 @@ fun BottomNavigationBar(
             } else {
                 BottomNavItem(
                     iconRes = R.drawable.ic_contribute,
-                    label = "Contribute",
+                    label = "Kontribusi",
                     isSelected = selectedTab == 2,
                     onClick = { onTabSelected(2) },
                 )
 
                 BottomNavItem(
-                    iconRes = R.drawable.ic_contribute,
-                    label = "Join",
+                    iconRes = R.drawable.ic_join,
+                    label = "Gabung",
                     isSelected = selectedTab == 3,
                     onClick = { onTabSelected(3) },
                 )
@@ -94,7 +86,6 @@ fun BottomNavigationBar(
     }
 }
 
-/** Tab index used only by the admin navigation (Explore / Donations / NGO). */
 const val ADMIN_NGO_TAB = 4
 
 @Composable

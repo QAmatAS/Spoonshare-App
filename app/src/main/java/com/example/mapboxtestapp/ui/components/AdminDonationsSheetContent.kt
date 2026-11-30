@@ -12,9 +12,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -31,18 +29,6 @@ import com.example.mapboxtestapp.data.model.FoodItem
 import com.example.mapboxtestapp.data.model.FoodTag
 import com.example.mapboxtestapp.ui.theme.PrimaryTeal
 
-/**
- * Admin Donations tab: pending listings from
- * `GET /api/foods?verification_status=pending` with approve/reject actions.
- *
- * @param listings Pending listings returned by the API.
- * @param errorMessage Optional request error.
- * @param onRefresh Reloads the pending queue.
- * @param onOpen Opens the listing detail.
- * @param onApprove Approves the listing.
- * @param onReject Rejects the listing with a reason.
- * @param modifier Custom modifier for the section.
- */
 @Composable
 fun AdminDonationsSheetContent(
     listings: List<FoodItem>,
@@ -66,7 +52,7 @@ fun AdminDonationsSheetContent(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = "Total ${listings.size} • Menunggu verifikasi ${listings.size}",
+                text = "${listings.size} donasi menunggu verifikasi",
                 fontSize = 12.sp,
                 color = Color(0xFF758584),
                 modifier = Modifier.weight(1f),
@@ -96,7 +82,7 @@ fun AdminDonationsSheetContent(
 
         if (listings.isEmpty()) {
             Text(
-                text = "Tidak ada listing yang menunggu verifikasi.",
+                text = "Tidak ada donasi yang menunggu verifikasi.",
                 fontSize = 13.sp,
                 color = Color(0xFF758584),
                 modifier = Modifier
@@ -127,39 +113,17 @@ fun AdminDonationsSheetContent(
     }
 
     rejectTarget?.let { item ->
-        AlertDialog(
-            onDismissRequest = { rejectTarget = null },
-            title = { Text(text = "Tolak listing?") },
-            text = {
-                Column {
-                    Text(text = "\"${item.title}\" akan ditolak dan contributor akan melihat alasannya.")
-                    Spacer(modifier = Modifier.height(10.dp))
-                    FormFieldInput(
-                        label = "Alasan penolakan *",
-                        value = rejectionReason,
-                        onValueChange = { rejectionReason = it },
-                        placeholder = "e.g. Foto tidak jelas",
-                        singleLine = false,
-                        minLines = 2,
-                    )
-                }
+        RejectReasonDialog(
+            title = "Tolak donasi?",
+            message = "\"${item.title}\" akan ditolak dan contributor akan melihat alasannya.",
+            reason = rejectionReason,
+            onReasonChange = { rejectionReason = it },
+            reasonPlaceholder = "Contoh: Foto tidak jelas",
+            onConfirm = {
+                onReject(item, rejectionReason.trim())
+                rejectTarget = null
             },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        onReject(item, rejectionReason.trim())
-                        rejectTarget = null
-                    },
-                    enabled = rejectionReason.isNotBlank(),
-                ) {
-                    Text(text = "Tolak", color = Color(0xFFB3261E))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { rejectTarget = null }) {
-                    Text(text = "Batal")
-                }
-            },
+            onDismiss = { rejectTarget = null },
         )
     }
 }

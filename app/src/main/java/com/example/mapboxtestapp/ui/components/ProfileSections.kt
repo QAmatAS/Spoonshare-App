@@ -1,5 +1,12 @@
 package com.example.mapboxtestapp.ui.components
 
+import android.Manifest
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
+import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -26,7 +33,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -37,14 +46,18 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
 import coil.compose.AsyncImage
 import com.example.mapboxtestapp.R
 import com.example.mapboxtestapp.data.model.FoodItem
 import com.example.mapboxtestapp.data.model.User
+import com.example.mapboxtestapp.data.remote.resolveApiUrl
+import com.example.mapboxtestapp.ui.theme.PacificoFontFamily
 
 private val TextPrimary = Color(0xFF1E2D2C)
 private val TextSecondary = Color(0xFF758584)
@@ -55,14 +68,6 @@ private val LogoutBorder = Color(0xFFFCDCDC)
 private val LogoutText = Color(0xFFD9383A)
 private val LogoutBackground = Color(0xFFFFF7F7)
 
-/**
- * Profile banner with the overlapping avatar, screen title, admin badge and filter button.
- *
- * @param user Signed-in user, or `null` while the profile is still loading.
- * @param onFilterClick Callback when the top-right filter button is clicked.
- * @param modifier Custom modifier for the header container.
- * @param onEditProfileClick Callback when the pencil button is clicked.
- */
 @Composable
 fun ProfileHeaderSection(
     user: User?,
@@ -79,13 +84,12 @@ fun ProfileHeaderSection(
                 .height(200.dp),
         ) {
             Image(
-                painter = painterResource(id = R.drawable.uuu),
-                contentDescription = "Header Banner",
+                painter = painterResource(id = R.drawable.profile_banner),
+                contentDescription = "Banner profil",
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize(),
             )
 
-            // Scrim gradient at top for text legibility.
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -108,25 +112,40 @@ fun ProfileHeaderSection(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = "Profile",
-                        color = Color.White,
-                        fontSize = 24.sp,
-                        fontWeight = FontWeight.Bold,
-                    )
+                    BrandLogo(size = 40.dp)
 
-                    if (user?.isAdmin == true) {
-                        Spacer(modifier = Modifier.width(8.dp))
+                    Spacer(modifier = Modifier.width(10.dp))
+
+                    Column {
                         Text(
-                            text = "Admin",
+                            text = "SpoonShare",
                             color = Color.White,
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold,
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(6.dp))
-                                .background(DarkTealAccent)
-                                .padding(horizontal = 8.dp, vertical = 1.dp),
+                            fontSize = 22.sp,
+                            fontFamily = PacificoFontFamily,
                         )
+
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                text = "Profil",
+                                color = Color.White.copy(alpha = 0.92f),
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.SemiBold,
+                            )
+
+                            if (user?.isAdmin == true) {
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(
+                                    text = "Admin",
+                                    color = Color.White,
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(6.dp))
+                                        .background(DarkTealAccent)
+                                        .padding(horizontal = 8.dp, vertical = 1.dp),
+                                )
+                            }
+                        }
                     }
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -157,7 +176,7 @@ fun ProfileHeaderSection(
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
                                 painter = painterResource(id = R.drawable.ic_sliders),
-                                contentDescription = "Filter Options",
+                                contentDescription = "Pengaturan izin",
                                 tint = DarkTealAccent,
                                 modifier = Modifier.size(20.dp),
                             )
@@ -167,7 +186,6 @@ fun ProfileHeaderSection(
             }
         }
 
-        // Avatar photo overlapping the banner.
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -177,10 +195,10 @@ fun ProfileHeaderSection(
             verticalAlignment = Alignment.Bottom,
         ) {
             AsyncImage(
-                model = avatarUrl,
-                contentDescription = "Profile Picture",
-                fallback = painterResource(id = R.drawable.jiwonaa),
-                error = painterResource(id = R.drawable.jiwonaa),
+                model = resolveApiUrl(avatarUrl),
+                contentDescription = "Foto profil",
+                fallback = painterResource(id = R.drawable.ic_avatar_default),
+                error = painterResource(id = R.drawable.ic_avatar_default),
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
                     .size(92.dp)
@@ -192,7 +210,6 @@ fun ProfileHeaderSection(
     }
 }
 
-/** Two-column stats card (total contributions and approved count). */
 @Composable
 fun ProfileStatsCard(
     submitted: Int,
@@ -224,7 +241,7 @@ fun ProfileStatsCard(
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = "Total Contribution",
+                    text = "Total Kontribusi",
                     fontSize = 12.sp,
                     color = TextSecondary,
                 )
@@ -249,7 +266,7 @@ fun ProfileStatsCard(
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = "Disetujui",
+                    text = "Terverifikasi",
                     fontSize = 12.sp,
                     color = TextSecondary,
                 )
@@ -258,10 +275,6 @@ fun ProfileStatsCard(
     }
 }
 
-/**
- * "Active Listing" section: header with the count, the listing cards (or empty state) and
- * the create-listing CTA.
- */
 @Composable
 fun ProfileActiveListingSection(
     activeListings: List<FoodItem>,
@@ -273,7 +286,7 @@ fun ProfileActiveListingSection(
     Column(modifier = modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                text = "Active Listing",
+                text = "Donasi Aktif",
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold,
                 color = TextPrimary,
@@ -300,9 +313,9 @@ fun ProfileActiveListingSection(
 
         Text(
             text = if (activeListingCount == 0) {
-                "Your shared items"
+                "Makanan yang kamu bagikan"
             } else {
-                "$activeListingCount listing aktif dari kontribusimu"
+                "$activeListingCount donasi aktif dari kontribusimu"
             },
             fontSize = 13.sp,
             color = TextSecondary,
@@ -313,7 +326,6 @@ fun ProfileActiveListingSection(
         if (activeListings.isEmpty()) {
             EmptyActiveListingCard(onCreateListingClick = onCreateListingClick)
         } else {
-            // The current contributions themselves, not just the count.
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 activeListings.forEach { listing ->
                     FoodItemCard(foodItem = listing)
@@ -330,17 +342,45 @@ fun ProfileActiveListingSection(
     }
 }
 
-/** "Account" section: notification toggle and the log-out action. */
 @Composable
 fun ProfileAccountSection(
     onLogOutClick: () -> Unit,
     modifier: Modifier = Modifier,
+    notificationsEnabled: Boolean = false,
+    onNotificationsEnabledChange: (Boolean) -> Unit = {},
 ) {
-    var notificationsEnabled by remember { mutableStateOf(false) }
+    val context = LocalContext.current
+    var permissionDenied by remember { mutableStateOf(false) }
+
+    val permissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) {
+            permissionDenied = false
+            onNotificationsEnabledChange(true)
+        } else {
+            permissionDenied = true
+            onNotificationsEnabledChange(false)
+        }
+    }
+
+    fun hasNotificationPermission(): Boolean =
+        Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+            ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.POST_NOTIFICATIONS,
+            ) == PackageManager.PERMISSION_GRANTED
+
+    LaunchedEffect(notificationsEnabled) {
+        if (notificationsEnabled && !hasNotificationPermission()) {
+            permissionDenied = true
+            onNotificationsEnabledChange(false)
+        }
+    }
 
     Column(modifier = modifier.fillMaxWidth()) {
         Text(
-            text = "Account",
+            text = "Akun",
             fontSize = 18.sp,
             fontWeight = FontWeight.Bold,
             color = TextPrimary,
@@ -364,14 +404,14 @@ fun ProfileAccountSection(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Notification",
+                        text = "Notifikasi",
                         fontSize = 15.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = TextPrimary,
                     )
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
-                        text = "Manage listing updates",
+                        text = "Atur pemberitahuan donasi baru",
                         fontSize = 12.sp,
                         color = TextSecondary,
                     )
@@ -379,7 +419,17 @@ fun ProfileAccountSection(
 
                 Switch(
                     checked = notificationsEnabled,
-                    onCheckedChange = { notificationsEnabled = it },
+                    onCheckedChange = { checked ->
+                        if (!checked) {
+                            permissionDenied = false
+                            onNotificationsEnabledChange(false)
+                        } else if (hasNotificationPermission()) {
+                            permissionDenied = false
+                            onNotificationsEnabledChange(true)
+                        } else {
+                            permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                        }
+                    },
                     colors = SwitchDefaults.colors(
                         checkedThumbColor = Color.White,
                         checkedTrackColor = DarkTealAccent,
@@ -387,6 +437,29 @@ fun ProfileAccountSection(
                         uncheckedTrackColor = Color(0xFFE0E0E0),
                         uncheckedBorderColor = Color.Transparent,
                     ),
+                )
+            }
+        }
+
+        if (permissionDenied) {
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = "Izin notifikasi ditolak. Aktifkan lewat pengaturan Android.",
+                fontSize = 12.sp,
+                color = Color(0xFFB3261E),
+            )
+            TextButton(
+                onClick = {
+                    val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                        .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+                    context.startActivity(intent)
+                },
+            ) {
+                Text(
+                    text = "Buka pengaturan",
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = DarkTealAccent,
                 )
             }
         }
@@ -407,7 +480,7 @@ fun ProfileAccountSection(
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
-                    text = "Log Out",
+                    text = "Keluar",
                     color = LogoutText,
                     fontSize = 15.sp,
                     fontWeight = FontWeight.SemiBold,

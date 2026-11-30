@@ -34,17 +34,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.example.mapboxtestapp.R
+import com.example.mapboxtestapp.data.remote.resolveApiUrl
 import com.example.mapboxtestapp.ui.theme.PrimaryTeal
 
-/**
- * Profile photo field: circular preview plus a button that opens the system photo picker.
- *
- * @param avatarUrl Current avatar URL (`file://`, `content://` or remote); blank shows the
- *   bundled fallback.
- * @param onPhotoPicked Callback with the picked image URI.
- * @param onRemovePhoto Callback when the user removes the current photo.
- * @param modifier Custom modifier for the field container.
- */
 @Composable
 fun ProfilePhotoPicker(
     avatarUrl: String,
@@ -63,10 +55,10 @@ fun ProfilePhotoPicker(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         AsyncImage(
-            model = avatarUrl.takeIf { it.isNotBlank() },
+            model = resolveApiUrl(avatarUrl),
             contentDescription = "Foto profil",
-            fallback = painterResource(id = R.drawable.jiwonaa),
-            error = painterResource(id = R.drawable.jiwonaa),
+            fallback = painterResource(id = R.drawable.ic_avatar_default),
+            error = painterResource(id = R.drawable.ic_avatar_default),
             contentScale = ContentScale.Crop,
             modifier = Modifier
                 .size(96.dp)

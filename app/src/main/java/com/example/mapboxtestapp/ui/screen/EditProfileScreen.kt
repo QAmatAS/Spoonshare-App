@@ -1,6 +1,7 @@
 package com.example.mapboxtestapp.ui.screen
 
 import android.net.Uri
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -32,6 +33,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -43,7 +47,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.mapboxtestapp.R
+import com.example.mapboxtestapp.ui.components.DiscardChangesDialog
 import com.example.mapboxtestapp.ui.components.FormFieldInput
+import com.example.mapboxtestapp.ui.components.RequiredFieldNote
 import com.example.mapboxtestapp.ui.components.ProfilePhotoPicker
 import com.example.mapboxtestapp.ui.theme.PrimaryTeal
 import com.example.mapboxtestapp.ui.viewmodel.EditProfileUiState
@@ -54,17 +60,6 @@ private val TextPrimary = Color(0xFF1E2D2C)
 private val TextSecondary = Color(0xFF758584)
 private val CardBorderColor = Color(0xFFE8EEEE)
 
-/**
- * "Ubah profil" screen: edit the name, bio, phone and avatar shown on the profile.
- *
- * The current values are seeded from the cached session profile. The backend has no
- * profile update endpoint yet, so [EditProfileViewModel] stores the changes in the local
- * session cache and the Profile screen reflects them immediately.
- *
- * @param viewModel Backs the form with the session profile.
- * @param onBack Callback when the back button is tapped.
- * @param onSaved Callback once the changes have been applied.
- */
 @Composable
 fun EditProfileScreen(
     modifier: Modifier = Modifier,
@@ -78,9 +73,33 @@ fun EditProfileScreen(
         if (uiState.saved) onSaved()
     }
 
+    val currentValues = listOf(uiState.displayName, uiState.bio, uiState.phone, uiState.avatarUrl)
+    var startValues by remember { mutableStateOf<List<String>?>(null) }
+    var showDiscardDialog by remember { mutableStateOf(false) }
+
+    LaunchedEffect(uiState.displayName.isNotBlank()) {
+        if (startValues == null && uiState.displayName.isNotBlank()) {
+            startValues = currentValues
+        }
+    }
+
+    val isDirty = startValues != null && !uiState.saved && currentValues != startValues
+
+    BackHandler(enabled = isDirty) { showDiscardDialog = true }
+
+    if (showDiscardDialog) {
+        DiscardChangesDialog(
+            onKeepEditing = { showDiscardDialog = false },
+            onDiscard = {
+                showDiscardDialog = false
+                onBack()
+            },
+        )
+    }
+
     EditProfileContent(
         uiState = uiState,
-        onBack = onBack,
+        onBack = { if (isDirty) showDiscardDialog = true else onBack() },
         onDisplayNameChange = viewModel::onDisplayNameChange,
         onBioChange = viewModel::onBioChange,
         onPhoneChange = viewModel::onPhoneChange,
@@ -91,7 +110,6 @@ fun EditProfileScreen(
     )
 }
 
-/** Stateless body so previews can render the form without a ViewModel. */
 @Composable
 fun EditProfileContent(
     uiState: EditProfileUiState,
@@ -112,7 +130,6 @@ fun EditProfileContent(
             .verticalScroll(rememberScrollState())
             .navigationBarsPadding(),
     ) {
-        // Top bar
         Surface(
             color = Color.White,
             shadowElevation = 2.dp,
@@ -134,7 +151,7 @@ fun EditProfileContent(
                 }
 
                 Text(
-                    text = "Ubah profil",
+                    text = "Ubah Profil",
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Bold,
                     color = TextPrimary,
@@ -148,7 +165,6 @@ fun EditProfileContent(
                 .padding(horizontal = 20.dp, vertical = 20.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            // Avatar upload field
             ProfilePhotoPicker(
                 avatarUrl = uiState.avatarUrl,
                 onPhotoPicked = onAvatarPicked,
@@ -162,6 +178,10 @@ fun EditProfileContent(
                 fontSize = 12.sp,
                 color = TextSecondary,
             )
+
+            Spacer(modifier = Modifier.height(4.dp))
+
+            RequiredFieldNote()
 
             Spacer(modifier = Modifier.height(20.dp))
 
@@ -198,7 +218,7 @@ fun EditProfileContent(
                         label = "Nomor telepon",
                         value = uiState.phone,
                         onValueChange = onPhoneChange,
-                        placeholder = "e.g. +6281234567890",
+                        placeholder = "Contoh: +6281234567890",
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
                     )
                 }
@@ -218,8 +238,7 @@ fun EditProfileContent(
             Spacer(modifier = Modifier.height(14.dp))
 
             Text(
-                text = "Perubahan disimpan di perangkat ini. Sinkronisasi ke server akan " +
-                    "aktif setelah endpoint profil tersedia.",
+                text = "Perubahan profil saat ini disimpan di perangkat ini.",
                 fontSize = 12.sp,
                 color = TextSecondary,
                 modifier = Modifier.fillMaxWidth(),

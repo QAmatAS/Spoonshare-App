@@ -5,9 +5,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
-/** Verifies relative `photo_urls` entries are served from the configured API host. */
 class ApiUrlsTest {
-
     private val base = BuildConfig.API_BASE_URL.trimEnd('/')
 
     @Test

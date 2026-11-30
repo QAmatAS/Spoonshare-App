@@ -27,17 +27,6 @@ private val ApprovedGreen = Color(0xFF0D7C66)
 private val PendingAmber = Color(0xFFB26A00)
 private val SecondaryText = Color(0xFF758584)
 
-/**
- * The applicant's own application status ("Join" tab) once they have applied.
- *
- * - pending: waiting for an admin
- * - approved: "Volunteer terverifikasi" (the account role does not change)
- * - rejected: the admin's reason plus a button to apply again
- *
- * @param volunteer The user's application from `GET /api/volunteers/me`.
- * @param onRefresh Reloads the status (the admin may have decided in the meantime).
- * @param onReapply Opens the form again; only shown for a rejected application.
- */
 @Composable
 fun VolunteerStatusCard(
     volunteer: Volunteer,

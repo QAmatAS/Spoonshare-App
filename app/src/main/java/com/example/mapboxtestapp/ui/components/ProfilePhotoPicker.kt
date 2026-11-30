@@ -37,15 +37,6 @@ import com.example.mapboxtestapp.R
 import com.example.mapboxtestapp.data.remote.resolveApiUrl
 import com.example.mapboxtestapp.ui.theme.PrimaryTeal
 
-/**
- * Profile photo field: circular preview plus a button that opens the system photo picker.
- *
- * @param avatarUrl Current avatar URL (`file://`, `content://` or remote); blank shows the
- *   bundled fallback.
- * @param onPhotoPicked Callback with the picked image URI.
- * @param onRemovePhoto Callback when the user removes the current photo.
- * @param modifier Custom modifier for the field container.
- */
 @Composable
 fun ProfilePhotoPicker(
     avatarUrl: String,

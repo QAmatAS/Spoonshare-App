@@ -22,15 +22,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.mapboxtestapp.ui.theme.TextDark
 
-/**
- * Header section of a bottom sheet: the drag handle tip plus optional title and
- * subtitle texts.
- *
- * @param title Header title text. If empty, only the drag handle tip is rendered.
- * @param subtitle Subtitle description text.
- * @param modifier Custom modifier for the header container (e.g. to attach drag gestures).
- * @param onInfoClick When set, a round "i" button is shown next to the title (help dialog).
- */
 @Composable
 fun BottomSheetHeader(
     title: String,
@@ -42,7 +33,6 @@ fun BottomSheetHeader(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier,
     ) {
-        // Drag Handle Bar Tip
         Box(
             modifier = Modifier
                 .width(50.dp)
@@ -54,7 +44,6 @@ fun BottomSheetHeader(
         if (title.isNotEmpty()) {
             Spacer(modifier = Modifier.height(12.dp))
 
-            // Title & Subtitle (+ optional help button)
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,

@@ -16,18 +16,10 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import java.util.concurrent.TimeUnit
 
-/**
- * Keeps the outbox moving:
- * - [schedule] asks WorkManager for a network-constrained flush with exponential backoff,
- *   which also covers "network came back while the app was closed".
- * - [flushNow] tries immediately when the app is running, so an online create appears on
- *   the map without waiting for the worker.
- */
 class OutboxScheduler(
     context: Context,
     private val processor: OutboxProcessor,
 ) {
-
     private val appContext = context.applicationContext
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
@@ -56,12 +48,10 @@ class OutboxScheduler(
     }
 }
 
-/** WorkManager entry point; safe to run when the app process was restarted. */
 class OutboxWorker(
     appContext: Context,
     params: WorkerParameters,
 ) : CoroutineWorker(appContext, params) {
-
     override suspend fun doWork(): Result {
         AppContainer.init(applicationContext)
 

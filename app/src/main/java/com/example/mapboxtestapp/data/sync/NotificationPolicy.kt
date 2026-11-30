@@ -2,19 +2,9 @@ package com.example.mapboxtestapp.data.sync
 
 import com.example.mapboxtestapp.data.local.NotificationSettings
 
-/**
- * Pure anti-spam rules for notification posting.
- *
- * The worker supplies the local hour, date counter, and last-post timestamp; this object
- * has no Android dependencies so the quiet-hours/cap/cooldown logic is unit-testable.
- */
 object NotificationPolicy {
-
     const val COOLDOWN_MS = 30_000L
 
-    /**
-     * Quiet hours may wrap midnight (`22 -> 7`). `start == end` means disabled.
-     */
     fun isQuietHour(hourOfDay: Int, settings: NotificationSettings): Boolean {
         val start = settings.quietStartHour
         val end = settings.quietEndHour
@@ -27,12 +17,6 @@ object NotificationPolicy {
         }
     }
 
-    /**
-     * Number of notifications allowed from the current poll batch.
-     *
-     * Suppressed items are still committed by the poller, matching the plan: quiet hours
-     * and daily cap advance the cursor instead of replaying the backlog later.
-     */
     fun maxToPost(
         settings: NotificationSettings,
         notifiedToday: Int,

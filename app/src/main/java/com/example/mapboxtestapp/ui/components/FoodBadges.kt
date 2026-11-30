@@ -15,7 +15,6 @@ import androidx.compose.ui.unit.sp
 import com.example.mapboxtestapp.data.model.FoodTag
 import java.util.Locale
 
-/** Meaning of a status pill; each tone has one fixed colour pair (see [AppColors]). */
 enum class ChipTone(val background: Color, val foreground: Color) {
     Success(AppColors.SuccessSoft, AppColors.Success),
     Info(AppColors.InfoSoft, AppColors.Info),
@@ -24,11 +23,6 @@ enum class ChipTone(val background: Color, val foreground: Color) {
     Neutral(AppColors.NeutralSoft, AppColors.Neutral),
 }
 
-/**
- * Picks the tone from the label text, so the same word always has the same colour on every
- * screen: green = available/ok, blue = reserved or verified, amber = waiting, red = rejected,
- * grey = over (expired, cancelled, done).
- */
 internal fun chipToneOf(text: String, isPrimary: Boolean = true): ChipTone {
     val label = text.lowercase(Locale.ROOT)
     return when {
@@ -42,14 +36,6 @@ internal fun chipToneOf(text: String, isPrimary: Boolean = true): ChipTone {
     }
 }
 
-/**
- * Tag pill for a food listing (availability or verification tag). Its colour follows the
- * meaning of the text, see [chipToneOf].
- *
- * @param tag Tag text.
- * @param modifier Custom modifier for the chip container.
- * @param compact Use the smaller card size instead of the larger detail size.
- */
 @Composable
 fun FoodTagChip(
     tag: FoodTag,
@@ -76,13 +62,6 @@ fun FoodTagChip(
     }
 }
 
-/**
- * Small chip telling the owner that a queued write has not reached the server yet.
- *
- * @param isError Whether the queued write failed instead of still pending.
- * @param modifier Custom modifier for the chip container.
- * @param compact Use the smaller card size instead of the larger detail size.
- */
 @Composable
 fun SyncStatusChip(
     isError: Boolean,

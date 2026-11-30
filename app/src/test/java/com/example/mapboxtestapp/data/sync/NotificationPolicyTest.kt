@@ -7,7 +7,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class NotificationPolicyTest {
-
     @Test
     fun `quiet hours wrap midnight`() {
         val settings = NotificationSettings(quietStartHour = 22, quietEndHour = 7)

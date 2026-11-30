@@ -4,9 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
-/** The pin colour and placeholder illustration are chosen from the free-form category text. */
 class FoodKindTest {
-
     @Test
     fun drinksAreRecognisedWhateverTheCase() {
         assertEquals(FoodKind.DRINK, foodKindOf("Minuman"))

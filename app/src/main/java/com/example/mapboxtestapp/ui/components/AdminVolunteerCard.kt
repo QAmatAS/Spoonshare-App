@@ -36,14 +36,6 @@ private val TextSecondary = Color(0xFF758584)
 private val DarkTealAccent = Color(0xFF0D7C66)
 private val RejectRed = Color(0xFFB3261E)
 
-/**
- * Admin moderation card for one pending volunteer application.
- *
- * @param volunteer Pending application from `GET /api/volunteers?status=pending`.
- * @param onViewKtp Opens the ID-card photo (only offered when the application has one).
- * @param onApprove Approves the application.
- * @param onReject Opens the rejection flow (a reason is mandatory).
- */
 @Composable
 fun AdminVolunteerCard(
     volunteer: Volunteer,
@@ -127,7 +119,6 @@ fun AdminVolunteerCard(
     }
 }
 
-/** "26 Nov 2026, 17:00" in the device time zone, or `null` when the date is unknown. */
 private fun formatSubmittedAt(isoTimestamp: String?): String? {
     val date = isoTimestamp?.let(::parseIsoUtc) ?: return null
 

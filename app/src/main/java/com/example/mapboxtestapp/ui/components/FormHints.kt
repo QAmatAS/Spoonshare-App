@@ -22,11 +22,6 @@ private val RequiredRed = Color(0xFFD32F2F)
 private val NoteGray = Color(0xFF5F6B6A)
 private val DangerRed = Color(0xFFB3261E)
 
-/**
- * One-line legend explaining the `*` mark used on form labels.
- *
- * @param extra Optional second note shown after the legend (e.g. a hint about the form).
- */
 @Composable
 fun RequiredFieldNote(
     modifier: Modifier = Modifier,
@@ -46,12 +41,6 @@ fun RequiredFieldNote(
     )
 }
 
-/**
- * Confirmation dialog that asks the admin for a rejection reason.
- *
- * Colors are set explicitly (white card, dark text) so it stays readable whatever the
- * phone's dark-mode setting is.
- */
 @Composable
 fun RejectReasonDialog(
     title: String,

@@ -14,10 +14,8 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** Compose coverage for the admin-only navigation and pending-listing card. */
 @RunWith(AndroidJUnit4::class)
 class AdminComponentsTest {
-
     @get:Rule
     val composeRule = createComposeRule()
 

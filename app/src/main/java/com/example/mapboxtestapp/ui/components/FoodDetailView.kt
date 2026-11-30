@@ -28,13 +28,6 @@ import com.example.mapboxtestapp.data.model.FoodItem
 import com.example.mapboxtestapp.data.model.FoodTag
 import com.example.mapboxtestapp.ui.theme.TextDark
 
-/**
- * Detailed View component for a selected food listing matching the reference UI.
- * Designed to be displayed inside the bottom sheet.
- *
- * @param foodItem Food listing data model.
- * @param modifier Custom modifier for the detail view layout.
- */
 @Composable
 fun FoodDetailView(
     foodItem: FoodItem,
@@ -47,7 +40,6 @@ fun FoodDetailView(
             .verticalScroll(rememberScrollState()),
         horizontalAlignment = Alignment.Start,
     ) {
-        // Title
         Text(
             text = foodItem.title,
             fontSize = 22.sp,
@@ -57,7 +49,6 @@ fun FoodDetailView(
 
         Spacer(modifier = Modifier.height(4.dp))
 
-        // Subtitle (Category • Portion)
         Text(
             text = "${foodItem.category} • ${foodItem.portionText}",
             fontSize = 15.sp,
@@ -65,7 +56,6 @@ fun FoodDetailView(
             color = Color(0xFF757575),
         )
 
-        // Contributor name, available once the detail endpoint has been fetched.
         foodItem.contributorName?.takeIf { it.isNotBlank() }?.let { name ->
             Spacer(modifier = Modifier.height(2.dp))
             Text(
@@ -75,7 +65,6 @@ fun FoodDetailView(
             )
         }
 
-        // Offline write status, so the owner knows whether the server has accepted it.
         if (foodItem.hasPendingSync) {
             Spacer(modifier = Modifier.height(10.dp))
             SyncStatusBanner(
@@ -86,9 +75,6 @@ fun FoodDetailView(
 
         Spacer(modifier = Modifier.height(10.dp))
 
-
-        // One wrapping row of chips. The mapper puts the availability label in both
-        // `statusTags` and `tags`, so identical texts are shown only once.
         val chips = (foodItem.statusTags + foodItem.tags).distinctBy { it.text }
         if (chips.isNotEmpty()) {
             FlowRow(
@@ -101,11 +87,8 @@ fun FoodDetailView(
             }
         }
 
-
-
         Spacer(modifier = Modifier.height(16.dp))
 
-        // Image Box Container
         FoodDetailPhoto(
             imageUrl = foodItem.imageUrl,
             contentDescription = foodItem.title,
@@ -114,7 +97,6 @@ fun FoodDetailView(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // Description
         Text(
             text = foodItem.description,
             fontSize = 14.sp,
@@ -124,7 +106,6 @@ fun FoodDetailView(
 
         Spacer(modifier = Modifier.height(18.dp))
 
-        // Information Section Header
         Text(
             text = "Informasi",
             fontSize = 16.sp,
@@ -134,7 +115,6 @@ fun FoodDetailView(
 
         Spacer(modifier = Modifier.height(10.dp))
 
-        // Info Rows
         FoodDetailInfoRow(label = "Lokasi", value = foodItem.location)
         Spacer(modifier = Modifier.height(8.dp))
         FoodDetailInfoRow(label = "Alamat", value = foodItem.address)
@@ -149,9 +129,6 @@ fun FoodDetailView(
 
         Spacer(modifier = Modifier.height(14.dp))
 
-
-
-        // Owner-facing rejection reason from the admin verification workflow.
         foodItem.rejectionReason?.takeIf { it.isNotBlank() }?.let { reason ->
             Spacer(modifier = Modifier.height(12.dp))
             RejectionReasonBanner(reason = reason)
@@ -159,7 +136,6 @@ fun FoodDetailView(
 
         Spacer(modifier = Modifier.height(12.dp))
 
-        // Expiry Badge
         Box(
             modifier = Modifier
                 .clip(RoundedCornerShape(50))
@@ -176,7 +152,6 @@ fun FoodDetailView(
 
         Spacer(modifier = Modifier.height(20.dp))
 
-        // Action Buttons Row.
         FoodDetailActions(
             googleMapsUrl = foodItem.googleMapsUrl,
             whatsappNumber = foodItem.whatsappNumber,

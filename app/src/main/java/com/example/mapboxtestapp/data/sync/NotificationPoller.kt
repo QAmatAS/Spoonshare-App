@@ -9,7 +9,6 @@ import com.example.mapboxtestapp.data.remote.dto.NewListingItemDto
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
-/** Minimal listing data needed to render a notification in Phase N3. */
 data class NotificationPreview(
     val foodId: String,
     val title: String,
@@ -17,36 +16,19 @@ data class NotificationPreview(
     val createdAt: String?,
 )
 
-/**
- * @property cursor `server_time` to send as `since` on the next poll.
- * @property items New, not-yet-notified listings. Empty on the baseline poll.
- * @property isBaseline True when there was no previous cursor (first poll).
- */
 data class NotificationPollResult(
     val cursor: String?,
     val items: List<NotificationPreview>,
     val isBaseline: Boolean,
 )
 
-/**
- * Pulls `GET /api/foods/new` and applies the server cursor + dedupe log.
- *
- * The first poll only primes the cursor so a fresh install never announces old listings.
- * Subsequent polls return only listings whose `food_id` is not already in
- * [NotificationLogDao]; the worker commits the cursor and IDs after handling them.
- */
 class NotificationPoller(
     private val api: FoodApi,
     private val syncStateDao: SyncStateDao,
     private val notificationLogDao: NotificationLogDao,
 ) {
-
     private val mutex = Mutex()
 
-    /**
-     * Serialized poll + commit used by the worker. [onItems] runs before the cursor/log
-     * commit, so Phase N3 can post notifications there.
-     */
     suspend fun pollAndCommit(
         latitude: Double,
         longitude: Double,
@@ -86,7 +68,6 @@ class NotificationPoller(
         )
     }
 
-    /** Persists the new cursor and marks [foodIds] as handled so they never replay. */
     suspend fun commit(cursor: String?, foodIds: List<String>) {
         val now = System.currentTimeMillis()
 

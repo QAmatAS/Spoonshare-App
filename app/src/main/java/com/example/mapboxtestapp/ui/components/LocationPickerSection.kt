@@ -35,24 +35,6 @@ import com.example.mapboxtestapp.ui.theme.TextDark
 import kotlinx.coroutines.launch
 import java.util.Locale
 
-/**
- * Location section of a form: editable latitude/longitude fields plus a button that
- * fills them from the device's current GPS/network fix.
- *
- * The coordinate values stay hoisted with the caller so they can be validated and
- * submitted with the rest of the form. GPS permission handling and progress/error
- * state live inside this component.
- *
- * @param latitude Current latitude text.
- * @param longitude Current longitude text.
- * @param onLatitudeChange Callback when the latitude text changes.
- * @param onLongitudeChange Callback when the longitude text changes.
- * @param modifier Custom modifier for the section container.
- * @param onPickOnMap When set, a "Pilih di peta" button is shown. It is called with the
- *   coordinates currently typed in (null when they are not valid numbers yet) and should
- *   let the user choose the point on the map; the result comes back through
- *   [onLatitudeChange] / [onLongitudeChange] like any other edit.
- */
 @Composable
 fun LocationPickerSection(
     latitude: String,
@@ -67,7 +49,6 @@ fun LocationPickerSection(
     var isLocating by remember { mutableStateOf(false) }
     var locationError by remember { mutableStateOf<String?>(null) }
 
-    /** Fills the coordinate fields from the device's current GPS/network fix. */
     fun fillFromCurrentLocation() {
         if (isLocating || !CurrentLocationProvider.hasPermission(context)) return
 
@@ -218,18 +199,14 @@ fun LocationPickerSection(
     }
 }
 
-/** Six decimal places (~0.1 m) is precise enough for a food pickup point. */
 internal fun formatCoordinate(value: Double): String =
     String.format(Locale.US, "%.6f", value)
 
-/** Parses a typed coordinate ("-7,95" and "-7.95" both work); null when it is not a number. */
 private fun parseCoordinate(text: String): Double? =
     text.trim().replace(',', '.').toDoubleOrNull()?.takeIf { it.isFinite() }
 
-/** A point the user chose on the map, handed back to the form that asked for it. */
 data class PickedLocation(val latitude: Double, val longitude: Double)
 
-/** Keeps coordinate fields to characters a signed decimal number can contain. */
 private fun filterCoordinateInput(input: String): String =
     input.filter { it.isDigit() || it == '-' || it == '.' || it == ',' }
 

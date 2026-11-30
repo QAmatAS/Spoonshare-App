@@ -14,15 +14,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import java.util.concurrent.Executor
 import kotlin.coroutines.resume
 
-/**
- * Reads the device's current position for the Contribute form.
- *
- * The form keeps latitude/longitude as regular inputs; this helper only fills them when
- * the user taps "Gunakan lokasi saat ini". GPS is preferred when the precise-location
- * permission is granted, with the network provider and the last known fix as fallbacks.
- */
 object CurrentLocationProvider {
-
     private const val PROVIDER_TIMEOUT_MS = 10_000L
 
     fun hasPermission(context: Context): Boolean =
@@ -40,10 +32,6 @@ object CurrentLocationProvider {
             Manifest.permission.ACCESS_COARSE_LOCATION,
         ) == PackageManager.PERMISSION_GRANTED
 
-    /**
-     * Returns a fresh location when one arrives before [PROVIDER_TIMEOUT_MS], otherwise
-     * falls back to the newest last-known fix. `null` means the device has no usable fix.
-     */
     suspend fun getCurrentLocation(context: Context): Location? {
         if (!hasPermission(context)) return null
 

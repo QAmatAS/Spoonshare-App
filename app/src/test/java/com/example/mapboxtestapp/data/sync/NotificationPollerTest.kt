@@ -28,7 +28,6 @@ import retrofit2.Response
 import java.io.IOException
 
 class NotificationPollerTest {
-
     @Test
     fun `first poll only primes the cursor and returns no items`() = runBlocking {
         val syncState = FakeSyncStateDao()

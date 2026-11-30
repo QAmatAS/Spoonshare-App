@@ -35,24 +35,10 @@ import com.example.mapboxtestapp.ui.components.ProfileHeaderSection
 import com.example.mapboxtestapp.ui.components.ProfileStatsCard
 import com.example.mapboxtestapp.ui.viewmodel.ProfileViewModel
 
-// Color Palette matching design
 private val ScreenBackground = Color(0xFFF6F8F8)
 private val TextPrimary = Color(0xFF1E2D2C)
 private val TextSecondary = Color(0xFF758584)
 
-/**
- * Profile Screen: the signed-in user's identity, stats, current active listings and account
- * actions, all sourced from `/api/me` and the owner listing cache (Room, so it renders offline).
- *
- * Profile editing is available through the pencil button on the banner. Because the
- * backend does not expose `PATCH /api/me` yet, edits are persisted to the local session
- * cache and reflected immediately; server sync stays pending (workstream B2).
- *
- * @param viewModel Feeds the screen from the session cache and Room.
- * @param onFilterClick Callback when the top-right sliders button is clicked.
- * @param onCreateListingClick Callback when the create-listing CTA is clicked.
- * @param onLogOutClick Callback when Log Out is clicked.
- */
 @Composable
 fun ProfileScreen(
     modifier: Modifier = Modifier,
@@ -78,7 +64,6 @@ fun ProfileScreen(
     )
 }
 
-/** Stateless body so previews never instantiate a ViewModel or hit the network. */
 @Composable
 private fun ProfileContent(
     user: User?,
@@ -93,7 +78,6 @@ private fun ProfileContent(
     modifier: Modifier = Modifier,
 ) {
     val scrollState = rememberScrollState()
-    // The sliders button on the banner opens the permission overview.
     var showPermissionSettings by remember { mutableStateOf(false) }
 
     if (showPermissionSettings) {
@@ -128,7 +112,6 @@ private fun ProfileContent(
 
             Spacer(modifier = Modifier.height(56.dp))
 
-            // User Info (Name, Email, role)
             Column(
                 modifier = Modifier
                     .fillMaxWidth()

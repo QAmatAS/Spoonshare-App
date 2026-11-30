@@ -43,12 +43,6 @@ private val DarkTealAccent = Color(0xFF0D7C66)
 private val TextPrimary = Color(0xFF1E2D2C)
 private val TextSecondary = Color(0xFF758584)
 
-/**
- * Empty state shown when the user has no available or reserved listings.
- *
- * @param onCreateListingClick Callback when the "Buat listing" CTA is tapped.
- * @param modifier Custom modifier for the card container.
- */
 @Composable
 fun EmptyActiveListingCard(
     onCreateListingClick: () -> Unit,
@@ -106,7 +100,6 @@ fun EmptyActiveListingCard(
     }
 }
 
-/** Primary CTA that opens the listing form from the Active Listing / Donations section. */
 @Composable
 fun CreateListingButton(
     onClick: () -> Unit,
@@ -143,7 +136,6 @@ fun CreateListingButton(
     }
 }
 
-/** Painter helper for drawing the isometric box icon. */
 @Composable
 private fun rememberIsometricBoxPainter(tint: Color): VectorPainter {
     val imageVector = remember(tint) {

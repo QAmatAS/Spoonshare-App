@@ -6,10 +6,8 @@ import androidx.room.Upsert
 import com.example.mapboxtestapp.data.local.entity.UserEntity
 import kotlinx.coroutines.flow.Flow
 
-/** Cached `/api/me` profile. One row today; the table allows more for future use. */
 @Dao
 interface UserDao {
-
     @Upsert
     suspend fun upsert(user: UserEntity)
 

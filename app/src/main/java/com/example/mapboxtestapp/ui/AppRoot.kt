@@ -44,23 +44,12 @@ import com.example.mapboxtestapp.ui.theme.PacificoFontFamily
 import com.example.mapboxtestapp.ui.theme.PrimaryTeal
 import kotlinx.coroutines.delay
 
-// The launch animation always plays at least this long, even when the stored session is
-// validated instantly, so it never flashes by.
 private const val SPLASH_MIN_MS = 1600L
 
 private const val STAGE_SPLASH = 0
 private const val STAGE_GUEST = 1
 private const val STAGE_HOME = 2
 
-/**
- * Decides between the authenticated graph (Home/Profile) and the guest graph
- * (Welcome/Login/SignUp) from [SessionState].
- *
- * A stored token is validated against `/api/me` first ([SessionState.Loading]) while the
- * animated launch screen is shown; the navigation stack is keyed by "signed in or not" so
- * logging in or out rebuilds it instead of leaving stale guest screens behind. The three
- * stages cross-fade, which is the transition seen after signing in and after logging out.
- */
 @Composable
 fun AppRoot(
     notificationFoodId: String? = null,
@@ -80,7 +69,6 @@ fun AppRoot(
         else -> STAGE_GUEST
     }
 
-    // After a logout the next sign-in is greeted again.
     LaunchedEffect(stage) {
         if (stage == STAGE_GUEST) GreetingTracker.reset()
     }
@@ -104,7 +92,6 @@ fun AppRoot(
     }
 }
 
-/** Launch screen: the app icon pulses gently while the name and tagline fade in. */
 @Composable
 private fun SessionSplash() {
     val pulse = rememberInfiniteTransition(label = "SplashPulse")

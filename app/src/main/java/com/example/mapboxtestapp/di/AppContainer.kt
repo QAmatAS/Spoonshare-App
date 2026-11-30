@@ -31,19 +31,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 
-/**
- * Minimal manual dependency container.
- *
- * [init] is called once from `SpoonShareApp` (and defensively from the outbox worker)
- * before any screen or background job runs, so the session restore and the outbox flush
- * start immediately.
- */
 object AppContainer {
-
     private lateinit var appContext: Context
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-
-    // --- local storage -----------------------------------------------------
 
     val tokenStore: TokenStore by lazy { TokenStore(appContext) }
 
@@ -70,8 +60,6 @@ object AppContainer {
     val notificationLocationStore: NotificationLocationStore by lazy {
         NotificationLocationStore(appContext)
     }
-
-    // --- data layer --------------------------------------------------------
 
     val authRepository: AuthRepository by lazy { AuthRepositoryImpl() }
 
@@ -154,16 +142,13 @@ object AppContainer {
 
         appContext = context.applicationContext
 
-        // Wire the network layer to the session layer, in both directions.
         ApiClient.tokenProvider = { tokenStore.token() }
         ApiClient.onUnauthorized = { sessionRepository.onUnauthorized() }
 
         appScope.launch { sessionRepository.restore() }
 
-        // Drain anything left from a previous process, then keep retrying while offline.
         outboxScheduler.flushNow()
 
-        // Keep a previously enabled notification poll alive across app restarts.
         if (notificationSettingsStore.settings().enabled) {
             notificationScheduler.schedule()
             notificationScheduler.runNow()

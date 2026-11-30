@@ -33,16 +33,6 @@ import com.example.mapboxtestapp.ui.theme.PrimaryTeal
 import com.example.mapboxtestapp.ui.viewmodel.LoginUiState
 import com.example.mapboxtestapp.ui.viewmodel.LoginViewModel
 
-/**
- * Login Screen Composable connected to [LoginViewModel].
- *
- * @param modifier Custom modifier for the root container.
- * @param viewModel ViewModel managing screen state and login logic.
- * @param onLoginSuccess Callback triggered when authentication succeeds.
- * @param onSocialLoginClick Unused: the placeholder social login buttons were removed. Kept so
- *   existing callers still compile.
- * @param customImagePainter Optional custom painter to override the bottom illustration.
- */
 @Composable
 fun LoginScreen(
     modifier: Modifier = Modifier,
@@ -70,9 +60,6 @@ fun LoginScreen(
     )
 }
 
-/**
- * Stateless Login Screen Content Composable.
- */
 @Composable
 fun LoginScreenContent(
     uiState: LoginUiState,
@@ -93,7 +80,6 @@ fun LoginScreenContent(
         contentTopSpacing = 36.dp,
         imageHeight = 220.dp,
     ) {
-        // Email Field
         CustomTextField(
             label = "Email",
             value = uiState.email,
@@ -104,7 +90,6 @@ fun LoginScreenContent(
 
         Spacer(modifier = Modifier.height(24.dp))
 
-        // Password Field
         PasswordTextField(
             label = "Password",
             value = uiState.password,
@@ -137,7 +122,6 @@ fun LoginScreenContent(
 
         Spacer(modifier = Modifier.height(32.dp))
 
-        // Login Button
         Button(
             onClick = onLoginClick,
             enabled = !uiState.isLoading,

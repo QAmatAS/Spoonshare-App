@@ -38,16 +38,6 @@ private val TextSecondary = Color(0xFF758584)
 private val DarkTealAccent = Color(0xFF0D7C66)
 private val RejectRed = Color(0xFFB3261E)
 
-/**
- * Admin moderation card for a pending listing. Mirrors the owner card layout and adds
- * approve/reject actions.
- *
- * @param foodItem Pending listing from `GET /api/foods?verification_status=pending`.
- * @param onClick Opens the listing detail.
- * @param onApprove Approves the listing.
- * @param onReject Opens the rejection flow.
- * @param modifier Custom modifier for the card.
- */
 @Composable
 fun AdminPendingListingCard(
     foodItem: FoodItem,
@@ -118,7 +108,6 @@ fun AdminPendingListingCard(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                // The queue only holds pending listings; skip any status chip that repeats it.
                 (listOf(FoodTag("Menunggu verifikasi", isPrimary = false)) + foodItem.statusTags)
                     .distinctBy { it.text }
                     .forEach { tag ->

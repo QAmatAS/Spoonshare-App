@@ -36,10 +36,6 @@ import com.example.mapboxtestapp.R
 import com.example.mapboxtestapp.ui.theme.PrimaryTeal
 import com.example.mapboxtestapp.ui.theme.TextDark
 
-/**
- * Offline write status banner shown on the detail view, so the owner knows whether the
- * server has accepted the change.
- */
 @Composable
 fun SyncStatusBanner(
     isError: Boolean,
@@ -70,10 +66,6 @@ fun SyncStatusBanner(
     }
 }
 
-/**
- * Listing photo. Without a photo (or while it loads / fails) the category illustration is
- * shown instead of an empty box.
- */
 @Composable
 fun FoodDetailPhoto(
     imageUrl: String?,
@@ -98,10 +90,6 @@ fun FoodDetailPhoto(
     }
 }
 
-/**
- * Contact actions for the detail view. WhatsApp only appears when the detail endpoint
- * returned a contributor phone; a blank Maps URL hides that button too.
- */
 @Composable
 fun FoodDetailActions(
     googleMapsUrl: String,
@@ -139,7 +127,6 @@ fun FoodDetailActions(
                 contentPadding = PaddingValues(horizontal = 12.dp),
                 elevation = ButtonDefaults.buttonElevation(0.dp, 0.dp),
             ) {
-                // Short label + one line: "Buka di Google Maps" used to wrap onto two lines.
                 Text(
                     text = "Buka Maps",
                     fontSize = 14.sp,
@@ -197,7 +184,6 @@ fun FoodDetailActions(
     }
 }
 
-/** Key-value info row used by the detail view. */
 @Composable
 fun FoodDetailInfoRow(
     label: String,

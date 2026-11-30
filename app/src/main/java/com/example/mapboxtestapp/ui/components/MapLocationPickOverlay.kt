@@ -32,19 +32,6 @@ import com.example.mapboxtestapp.R
 import com.example.mapboxtestapp.ui.theme.PrimaryTeal
 import com.example.mapboxtestapp.ui.theme.TextDark
 
-/**
- * Drawn above the home map while the user chooses a donation location: a pin fixed at the
- * centre of the screen, a hint bar on top and a confirm bar at the bottom.
- *
- * The map underneath stays fully interactive (drag, pinch); whatever lies under the tip of
- * the pin when "Pilih lokasi ini" is tapped becomes the location. The overlay itself only
- * draws and reports taps: reading the map centre is up to the caller ([onConfirm]).
- *
- * @param latitude Latitude of the map centre right now, shown live (null until the map reports it).
- * @param longitude Longitude of the map centre right now.
- * @param onConfirm Called when the user accepts the point under the pin.
- * @param onCancel Called when the user leaves without choosing.
- */
 @Composable
 fun MapLocationPickOverlay(
     latitude: Double?,
@@ -54,7 +41,6 @@ fun MapLocationPickOverlay(
     modifier: Modifier = Modifier,
 ) {
     Box(modifier = modifier.fillMaxSize()) {
-        // Hint bar.
         Surface(
             modifier = Modifier
                 .align(Alignment.TopCenter)
@@ -81,7 +67,6 @@ fun MapLocationPickOverlay(
             }
         }
 
-        // The tip of the pin (bottom of the drawable) sits exactly on the screen centre.
         Image(
             painter = painterResource(id = R.drawable.pin_pick),
             contentDescription = "Titik lokasi",
@@ -91,7 +76,6 @@ fun MapLocationPickOverlay(
                 .size(width = 48.dp, height = 58.dp),
         )
 
-        // Confirm bar.
         Surface(
             modifier = Modifier
                 .align(Alignment.BottomCenter)

@@ -13,14 +13,6 @@ import androidx.compose.ui.unit.dp
 import com.example.mapboxtestapp.data.model.FoodItem
 import com.example.mapboxtestapp.data.model.FoodTag
 
-/**
- * Vertical scrollable list of food listing cards using [LazyColumn].
- * Designed to be placed inside a bottom sheet or any other container.
- *
- * @param foodItems Food listings to display.
- * @param modifier Custom modifier for the list container.
- * @param onItemClick Callback when a listing card is tapped.
- */
 @Composable
 fun FoodListingList(
     foodItems: List<FoodItem>,
@@ -38,7 +30,6 @@ fun FoodListingList(
             items = foodItems,
             key = { _, item -> item.id },
         ) { index, item ->
-            // The first cards slide in one after another; later ones just appear while scrolling.
             FadeSlideIn(
                 modifier = Modifier.animateItem(),
                 delayMillis = if (index < 6) index * 70 else 0,

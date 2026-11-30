@@ -43,27 +43,6 @@ import com.example.mapboxtestapp.ui.viewmodel.VolunteerUiState
 
 private val ErrorRed = Color(0xFFB3261E)
 
-/**
- * "Join" tab: register as a volunteer, or see the status of an earlier application.
- *
- * What it shows depends on [state]:
- * - first load failed -> message + retry
- * - first load running -> spinner
- * - no application yet (or a rejected one the user chose to redo) -> the form
- * - otherwise -> [VolunteerStatusCard] (pending / approved / rejected)
- *
- * The form starts with the account's own name, email and phone (no fake data); the
- * KTP photo must be picked from the gallery.
- *
- * @param state NGO state from `VolunteerViewModel`.
- * @param initialName Account name used to pre-fill the form.
- * @param initialEmail Account email used to pre-fill the form.
- * @param initialPhone Account phone used to pre-fill the form (may be empty).
- * @param onRetry Reloads the user's application.
- * @param onSubmit Sends the form; the photo [Uri] is what the user picked.
- * @param onFormChanged Called when the user edits anything, so an old error can be cleared.
- * @param onInfoClick When set, the header shows a round "i" help button.
- */
 @Composable
 fun NgoFormBottomSheet(
     expanded: Boolean,
@@ -78,8 +57,6 @@ fun NgoFormBottomSheet(
     modifier: Modifier = Modifier,
     onInfoClick: (() -> Unit)? = null,
 ) {
-    // A rejected applicant opens the form again with "Daftar ulang".
-    // It resets by itself once the application changes (e.g. rejected -> pending again).
     var reapplying by rememberSaveable(
         state.mine?.id,
         state.mine?.status,
@@ -262,7 +239,6 @@ private fun NgoApplicationForm(
     }
 }
 
-/** Box for the ID-card photo: shows a preview once a photo has been picked. */
 @Composable
 private fun KtpPhotoPickerBox(
     photoUri: Uri?,

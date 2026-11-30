@@ -4,9 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Test
 
-/** Defaults for the notification settings shown in Profile → Account. */
 class NotificationSettingsTest {
-
     @Test
     fun `defaults disable notifications and use safe anti-spam values`() {
         val settings = NotificationSettings()

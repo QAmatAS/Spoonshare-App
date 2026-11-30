@@ -13,10 +13,8 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** Room DAO behavior for the notification dedupe log. */
 @RunWith(AndroidJUnit4::class)
 class NotificationLogDaoTest {
-
     private lateinit var database: AppDatabase
     private lateinit var dao: com.example.mapboxtestapp.data.local.dao.NotificationLogDao
 

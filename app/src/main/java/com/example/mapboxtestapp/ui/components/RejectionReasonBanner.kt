@@ -16,13 +16,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-/**
- * Owner-facing banner showing why an admin rejected a listing.
- *
- * @param reason Rejection reason returned by the backend.
- * @param modifier Custom modifier for the banner container.
- * @param compact Use the smaller card typography instead of the detail typography.
- */
 @Composable
 fun RejectionReasonBanner(
     reason: String,

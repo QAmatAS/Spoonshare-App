@@ -67,14 +67,6 @@ private val LogoutBorder = Color(0xFFFCDCDC)
 private val LogoutText = Color(0xFFD9383A)
 private val LogoutBackground = Color(0xFFFFF7F7)
 
-/**
- * Profile banner with the overlapping avatar, screen title, admin badge and filter button.
- *
- * @param user Signed-in user, or `null` while the profile is still loading.
- * @param onFilterClick Callback when the top-right filter button is clicked.
- * @param modifier Custom modifier for the header container.
- * @param onEditProfileClick Callback when the pencil button is clicked.
- */
 @Composable
 fun ProfileHeaderSection(
     user: User?,
@@ -97,7 +89,6 @@ fun ProfileHeaderSection(
                 modifier = Modifier.fillMaxSize(),
             )
 
-            // Scrim gradient at top for text legibility.
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -179,7 +170,6 @@ fun ProfileHeaderSection(
             }
         }
 
-        // Avatar photo overlapping the banner.
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -204,7 +194,6 @@ fun ProfileHeaderSection(
     }
 }
 
-/** Two-column stats card (total contributions and approved count). */
 @Composable
 fun ProfileStatsCard(
     submitted: Int,
@@ -270,10 +259,6 @@ fun ProfileStatsCard(
     }
 }
 
-/**
- * "Active Listing" section: header with the count, the listing cards (or empty state) and
- * the create-listing CTA.
- */
 @Composable
 fun ProfileActiveListingSection(
     activeListings: List<FoodItem>,
@@ -325,7 +310,6 @@ fun ProfileActiveListingSection(
         if (activeListings.isEmpty()) {
             EmptyActiveListingCard(onCreateListingClick = onCreateListingClick)
         } else {
-            // The current contributions themselves, not just the count.
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 activeListings.forEach { listing ->
                     FoodItemCard(foodItem = listing)
@@ -342,7 +326,6 @@ fun ProfileActiveListingSection(
     }
 }
 
-/** "Account" section: notification toggle and the log-out action. */
 @Composable
 fun ProfileAccountSection(
     onLogOutClick: () -> Unit,
@@ -372,7 +355,6 @@ fun ProfileAccountSection(
                 Manifest.permission.POST_NOTIFICATIONS,
             ) == PackageManager.PERMISSION_GRANTED
 
-    // Permission can be revoked from system Settings while the toggle is still stored ON.
     LaunchedEffect(notificationsEnabled) {
         if (notificationsEnabled && !hasNotificationPermission()) {
             permissionDenied = true

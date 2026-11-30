@@ -15,18 +15,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-/**
- * SpoonShare design tokens shared by buttons, chips and dialogs, so every screen speaks the
- * same visual language: one brand colour, one danger colour, one corner radius.
- */
 object AppColors {
-    /** Brand teal for large surfaces (nav, headers). */
     val Brand = Color(0xFF1FB9AA)
 
-    /** Darker brand teal: text and filled buttons (white text on it stays readable). */
     val BrandDark = Color(0xFF0D7C66)
 
-    /** Destructive actions: reject, delete, cancel donation. */
     val Danger = Color(0xFFB3261E)
     val DangerSoft = Color(0xFFFDECEA)
 
@@ -40,25 +33,10 @@ object AppColors {
     val NeutralSoft = Color(0xFFF2F4F7)
 }
 
-/** Corner radius of buttons and small cards. */
 private val AppButtonShape = RoundedCornerShape(10.dp)
 
-/**
- * The four button styles of the app:
- * - [Primary]: the main action of a card or form (filled, dark teal).
- * - [Secondary]: a safe, less important action (outlined, teal): Edit, Batal, Simpan nanti.
- * - [Danger]: a destructive action (outlined, red): Hapus, Tolak, Batalkan donasi.
- * - [DangerFilled]: the confirm button of a destructive dialog (filled, red).
- */
 enum class AppButtonStyle { Primary, Secondary, Danger, DangerFilled }
 
-/**
- * One consistent button for cards and dialogs.
- *
- * @param text Label; always one line.
- * @param style See [AppButtonStyle].
- * @param height 36 dp on cards, 44-48 dp for the main button of a form.
- */
 @Composable
 fun AppButton(
     text: String,

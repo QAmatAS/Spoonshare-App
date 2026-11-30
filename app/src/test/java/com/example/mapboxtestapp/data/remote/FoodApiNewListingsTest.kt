@@ -14,9 +14,7 @@ import retrofit2.HttpException
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 
-/** Contract tests for the notification polling endpoint. */
 class FoodApiNewListingsTest {
-
     private lateinit var server: MockWebServer
 
     @Before

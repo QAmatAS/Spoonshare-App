@@ -4,17 +4,6 @@ import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 
-/**
- * Offline copy of a food listing.
- *
- * Raw API values are stored (relative `photoUrls`, ISO timestamps) so display formatting
- * and base-URL resolution stay in the mapper and can change without a migration.
- *
- * @property localPhotoUris Photos picked for an offline create, as absolute file paths.
- *   They are shown immediately and replaced by server URLs after the upload succeeds.
- * @property syncState `SYNCED`, or one of the `PENDING_*`/`FAILED` states while the
- *   outbox still owes the server a write.
- */
 @Entity(tableName = "listings")
 data class ListingEntity(
     @PrimaryKey val foodId: String,

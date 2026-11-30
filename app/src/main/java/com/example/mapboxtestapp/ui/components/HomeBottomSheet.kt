@@ -5,20 +5,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
-/**
- * Layer 2: draggable sheet that hosts the listing list, detail or donation content.
- *
- * Wraps [DraggableBottomSheet] with the Home screen's peek height and spacing.
- *
- * @param expanded Whether the sheet is snapped to the expanded position.
- * @param onExpandedChange Called with the requested state after a drag ends.
- * @param modifier Custom modifier for the surface container.
- * @param title Header title text.
- * @param subtitle Subtitle description text.
- * @param onDragOffsetFractionChanged Callback providing normalized drag offset (0f = expanded, 1f = collapsed).
- * @param onInfoClick When set, the header shows a round "i" help button.
- * @param content Content displayed below the header (e.g. a list of food listings).
- */
 @Composable
 fun HomeBottomSheet(
     expanded: Boolean,

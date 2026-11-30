@@ -2,19 +2,13 @@ package com.example.mapboxtestapp.data.local
 
 import android.content.Context
 
-/** Last map/foreground location used by the background notification poller. */
 data class CachedNotificationLocation(
     val latitude: Double,
     val longitude: Double,
     val updatedAt: Long,
 )
 
-/**
- * Caches the last known map center so [com.example.mapboxtestapp.data.sync.NotificationPollWorker]
- * can query `/api/foods/new` without requiring background location permission.
- */
 class NotificationLocationStore(context: Context) {
-
     private val prefs = context.applicationContext
         .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 

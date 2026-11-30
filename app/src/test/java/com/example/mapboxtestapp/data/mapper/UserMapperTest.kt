@@ -4,9 +4,7 @@ import com.example.mapboxtestapp.data.model.User
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/** Round-trip for the cached `/api/me` profile used by the Profile screen. */
 class UserMapperTest {
-
     @Test
     fun `user entity keeps identity, role and stats`() {
         val user = User(

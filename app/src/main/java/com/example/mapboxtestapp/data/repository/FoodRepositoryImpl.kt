@@ -29,13 +29,6 @@ import java.util.Locale
 import java.util.TimeZone
 import java.util.UUID
 
-/**
- * [FoodRepository] backed by Room for reads and the REST API for sync.
- *
- * Writes are optimistic: the local row changes immediately, an [OutboxEntity] row keeps
- * the request that still has to be sent, and [OutboxScheduler] drains the queue when the
- * network allows it. The UI therefore never waits for the server to accept a write.
- */
 class FoodRepositoryImpl(
     private val database: AppDatabase,
     private val listingDao: ListingDao,
@@ -46,7 +39,6 @@ class FoodRepositoryImpl(
     private val outboxScheduler: OutboxScheduler,
     private val gson: Gson,
 ) : FoodRepository {
-
     override fun observeListings(): Flow<List<FoodItem>> =
         listingDao.observeAll().map { rows -> rows.map { it.toFoodItem() } }
 
@@ -136,7 +128,6 @@ class FoodRepositoryImpl(
     ): FoodSyncResult =
         try {
             val foodId = generateFoodId()
-            // Copy + downscale first: if the photos cannot be read, nothing is queued.
             val localPhotos = photoStore.importPhotos(draft.photoUris, foodId)
             val expiry = isoFromNow(draft.expiryHours)
             val now = isoFromNow(0)

@@ -32,19 +32,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 
-/**
- * "Pengaturan izin" dialog opened from the sliders button on the profile.
- *
- * It shows, in plain words, which permissions the app uses and whether each is granted:
- * - Lokasi and Notifikasi are real runtime permissions; they are asked once, at the moment
- *   the feature is first used ("Lokasi saya", the notification switch). If the user says no,
- *   only that feature stops working; the rest of the app keeps running.
- * - Kamera and Foto need no permission at all: the camera opens the phone's own camera app
- *   and the gallery uses Android's photo picker.
- *
- * The status is read when the dialog opens. The buttons open the Android settings page, where
- * a permission can be switched on again after it was denied.
- */
 @Composable
 fun PermissionSettingsDialog(onDismiss: () -> Unit) {
     val context = LocalContext.current
@@ -154,7 +141,6 @@ private fun PermissionRow(
 private fun hasPermission(context: Context, permission: String): Boolean =
     ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED
 
-/** Opens the Android page of this app, where every permission can be switched on or off. */
 private fun openAppSettings(context: Context) {
     val intent = Intent(
         Settings.ACTION_APPLICATION_DETAILS_SETTINGS,

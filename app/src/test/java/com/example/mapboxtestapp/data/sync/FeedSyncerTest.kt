@@ -22,12 +22,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
-/**
- * Verifies that the contributor contact block fetched from `GET /api/foods/:id` survives
- * the lighter feed pulls, which omit `contributor` entirely.
- */
 class FeedSyncerTest {
-
     @Test
     fun `feed pull keeps previously fetched contributor contact`() = runBlocking {
         val dao = FakeListingDao(
@@ -162,8 +157,6 @@ class FeedSyncerTest {
         assertEquals("rejected", body.decision)
         assertEquals("Foto tidak jelas", body.reason)
     }
-
-    // --- fakes ---------------------------------------------------------------
 
     private fun feedListing(id: String) = FoodListingDto(
         foodId = id,

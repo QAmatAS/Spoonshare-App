@@ -26,21 +26,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.mapboxtestapp.ui.theme.TextDark
 
-/**
- * Reusable outlined input field for forms.
- *
- * @param label Header text displayed above the field.
- * @param value Current input text value.
- * @param onValueChange Callback when text changes.
- * @param modifier Custom modifier for the root container.
- * @param placeholder Placeholder text when empty.
- * @param singleLine Whether the field should be single line.
- * @param minLines Minimum number of visible lines.
- * @param keyboardOptions Keyboard options (e.g. keyboard type).
- * @param trailingIcon Optional trailing icon composable.
- * @param onClick When set, the field becomes a tap target that shows [value] as text
- *   (e.g. a dropdown trigger) instead of an editable input.
- */
 @Composable
 fun FormFieldInput(
     label: String,

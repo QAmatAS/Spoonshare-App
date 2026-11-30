@@ -17,15 +17,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import androidx.test.ext.junit.runners.AndroidJUnit4
 
-/**
- * Compose UI coverage for the "Ubah profil" form.
- *
- * The content composable is stateless, so these tests exercise the fields, the avatar
- * picker entry point and the save callback without a ViewModel or network access.
- */
 @RunWith(AndroidJUnit4::class)
 class EditProfileScreenTest {
-
     @get:Rule
     val composeRule = createComposeRule()
 

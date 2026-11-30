@@ -13,10 +13,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-/**
- * Fades its content in while sliding it up a little. Several of them with growing
- * [delayMillis] give a staggered entrance (illustration, title, buttons, ...).
- */
 @Composable
 fun FadeSlideIn(
     modifier: Modifier = Modifier,

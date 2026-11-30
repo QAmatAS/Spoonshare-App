@@ -30,18 +30,6 @@ import coil.request.ImageRequest
 import com.example.mapboxtestapp.ui.theme.PrimaryTeal
 import com.example.mapboxtestapp.ui.theme.TextDark
 
-/**
- * Full-width dialog with an applicant's ID card.
- *
- * The photo is private on the backend: it is only served to an admin (or the owner)
- * that sends the Bearer token, so the request carries the `Authorization` header and
- * neither the memory nor the disk cache keeps a copy of the ID card.
- *
- * @param title Applicant name shown above the photo.
- * @param imageUrl Absolute KTP URL (use `resolveApiUrl(volunteer.ktpUrl)`).
- * @param bearerToken Current JWT; without it the server answers 401/404.
- * @param onDismiss Closes the dialog.
- */
 @Composable
 fun KtpPreviewDialog(
     title: String,

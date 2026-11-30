@@ -1,15 +1,5 @@
 package com.example.mapboxtestapp.data.model
 
-/**
- * Data model representing an authenticated user.
- *
- * Mirrors the `user` object returned by `/api/login`, `/api/register` and `/api/me`:
- * `{ id, user_id, name, email, role, personal_info, stats, createdAt, updatedAt }`.
- *
- * @property userId Business id (`usr_…`) used by listings as `contributor_id`.
- * @property role `contributor` or `admin`; controls the moderation entry point.
- * @property displayName Public name; falls back to [name] when not customized.
- */
 data class User(
     val id: String,
     val name: String,

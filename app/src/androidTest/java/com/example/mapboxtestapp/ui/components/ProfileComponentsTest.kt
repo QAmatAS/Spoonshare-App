@@ -14,12 +14,8 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/**
- * Compose UI coverage for the stateless profile sections extracted for the Profile screen.
- */
 @RunWith(AndroidJUnit4::class)
 class ProfileComponentsTest {
-
     @get:Rule
     val composeRule = createComposeRule()
 

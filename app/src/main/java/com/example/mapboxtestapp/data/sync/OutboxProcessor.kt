@@ -22,20 +22,6 @@ import retrofit2.HttpException
 import java.io.File
 import java.io.IOException
 
-/**
- * Drains [OutboxEntity] rows into the backend, one listing at a time and oldest-first.
- *
- * - `CREATE`: multipart `POST /api/foods` (JSON in `data`, photos in `photos`). A `409`
- *   means a previous attempt already created it, so it counts as success.
- * - `UPDATE`: `PATCH /api/foods/:id` with the stored JSON (the API replaces the whole
- *   `food_details`/`location` objects).
- * - `STATUS`: `PATCH /api/foods/:id/status`; an illegal transition (`400`) is terminal.
- * - `DELETE`: `DELETE /api/foods/:id`; `404` means it is already gone.
- *
- * `4xx` marks the row + listing as `FAILED` (user action needed); `IOException`/`5xx` are
- * rethrown so WorkManager retries with backoff. A [Mutex] keeps the immediate flush and
- * the worker from processing the same rows twice.
- */
 class OutboxProcessor(
     private val api: FoodApi,
     private val listingDao: ListingDao,
@@ -43,15 +29,12 @@ class OutboxProcessor(
     private val photoStore: PhotoStore,
     private val gson: Gson,
 ) {
-
     private val mutex = Mutex()
 
-    /** @return true when nothing is left to attempt (no pending rows without an error). */
     suspend fun flush(): Boolean = mutex.withLock {
         val entries = outboxDao.pending()
 
         for (entry in entries) {
-            // Failed rows wait for an explicit retry so the worker does not loop forever.
             if (entry.lastError != null) continue
 
             try {
@@ -83,7 +66,6 @@ class OutboxProcessor(
     }
 
     private suspend fun processCreate(entry: OutboxEntity) {
-        // Validate the stored payload so a corrupted row fails clearly instead of silently.
         gson.fromJson(entry.payloadJson, CreateListingPayload::class.java)
         val localPhotos = listingDao.findById(entry.foodId)?.localPhotoUris.orEmpty()
 
@@ -104,7 +86,6 @@ class OutboxProcessor(
             )
         } catch (e: HttpException) {
             if (e.code() == 409) {
-                // Already created by an earlier attempt whose response was lost.
                 markSynced(entry, clearPhotos = true)
                 return
             }

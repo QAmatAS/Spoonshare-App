@@ -6,10 +6,8 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import com.example.mapboxtestapp.data.local.entity.NotificationLogEntity
 
-/** Dedupe log for notification polling (`food_id` → last notified time). */
 @Dao
 interface NotificationLogDao {
-
     @Query("SELECT EXISTS(SELECT 1 FROM notification_log WHERE foodId = :foodId)")
     suspend fun isNotified(foodId: String): Boolean
 

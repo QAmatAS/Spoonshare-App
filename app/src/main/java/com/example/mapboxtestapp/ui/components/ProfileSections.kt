@@ -57,6 +57,7 @@ import com.example.mapboxtestapp.R
 import com.example.mapboxtestapp.data.model.FoodItem
 import com.example.mapboxtestapp.data.model.User
 import com.example.mapboxtestapp.data.remote.resolveApiUrl
+import com.example.mapboxtestapp.ui.theme.PacificoFontFamily
 
 private val TextPrimary = Color(0xFF1E2D2C)
 private val TextSecondary = Color(0xFF758584)
@@ -111,25 +112,40 @@ fun ProfileHeaderSection(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = "Profil",
-                        color = Color.White,
-                        fontSize = 24.sp,
-                        fontWeight = FontWeight.Bold,
-                    )
+                    BrandLogo(size = 40.dp)
 
-                    if (user?.isAdmin == true) {
-                        Spacer(modifier = Modifier.width(8.dp))
+                    Spacer(modifier = Modifier.width(10.dp))
+
+                    Column {
                         Text(
-                            text = "Admin",
+                            text = "SpoonShare",
                             color = Color.White,
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold,
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(6.dp))
-                                .background(DarkTealAccent)
-                                .padding(horizontal = 8.dp, vertical = 1.dp),
+                            fontSize = 22.sp,
+                            fontFamily = PacificoFontFamily,
                         )
+
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                text = "Profil",
+                                color = Color.White.copy(alpha = 0.92f),
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.SemiBold,
+                            )
+
+                            if (user?.isAdmin == true) {
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(
+                                    text = "Admin",
+                                    color = Color.White,
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(6.dp))
+                                        .background(DarkTealAccent)
+                                        .padding(horizontal = 8.dp, vertical = 1.dp),
+                                )
+                            }
+                        }
                     }
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

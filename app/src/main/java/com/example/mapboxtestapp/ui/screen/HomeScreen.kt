@@ -15,14 +15,19 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -34,10 +39,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -53,6 +60,7 @@ import com.example.mapboxtestapp.ui.components.ADMIN_NGO_TAB
 import com.example.mapboxtestapp.ui.components.AdminDonationsSheetContent
 import com.example.mapboxtestapp.ui.components.AdminNgoSheetContent
 import com.example.mapboxtestapp.ui.components.BottomNavigationBar
+import com.example.mapboxtestapp.ui.components.BrandMark
 import com.example.mapboxtestapp.ui.components.DonationsSheetContent
 import com.example.mapboxtestapp.ui.components.FoodDetailView
 import com.example.mapboxtestapp.ui.components.FoodListingFormBottomSheet
@@ -328,16 +336,34 @@ fun HomeScreen(
             }
         }
 
-        TopSearchBar(
-            searchQuery = searchQuery,
-            onSearchQueryChange = viewModel::onSearchQueryChange,
-            onProfileClick = onProfileClick,
-            avatarUrl = uiState.userAvatarUrl,
+        Column(
             modifier = Modifier
                 .align(Alignment.TopCenter)
                 .statusBarsPadding()
                 .padding(horizontal = 20.dp, vertical = 12.dp),
-        )
+        ) {
+            Surface(
+                modifier = Modifier.padding(start = 6.dp),
+                shape = CircleShape,
+                color = Color.White,
+                shadowElevation = 6.dp,
+            ) {
+                BrandMark(
+                    modifier = Modifier.padding(start = 6.dp, end = 14.dp, top = 5.dp, bottom = 5.dp),
+                    logoSize = 26.dp,
+                    textSize = 17.sp,
+                )
+            }
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            TopSearchBar(
+                searchQuery = searchQuery,
+                onSearchQueryChange = viewModel::onSearchQueryChange,
+                onProfileClick = onProfileClick,
+                avatarUrl = uiState.userAvatarUrl,
+            )
+        }
 
         val errorMessage = uiState.errorMessage
 
@@ -690,7 +716,7 @@ fun HomeScreen(
             modifier = Modifier
                 .align(Alignment.TopCenter)
                 .statusBarsPadding()
-                .padding(start = 20.dp, end = 20.dp, top = 84.dp),
+                .padding(start = 20.dp, end = 20.dp, top = 124.dp),
         )
 
         helpTopic?.let { topic ->
@@ -790,6 +816,25 @@ fun HomeScreen(
                     pickingLocation = false
                 },
                 onCancel = { pickingLocation = false },
+                searchPlaces = { query ->
+                    val center = mapViewportState.cameraState?.center
+                    AppContainer.placeSearchClient.search(
+                        query = query,
+                        nearLatitude = center?.latitude(),
+                        nearLongitude = center?.longitude(),
+                    )
+                },
+                onPlaceSelected = { place ->
+                    mapViewportState.easeTo(
+                        CameraOptions.Builder()
+                            .center(Point.fromLngLat(place.longitude, place.latitude))
+                            .zoom(PICK_LOCATION_ZOOM)
+                            .bearing(0.0)
+                            .pitch(0.0)
+                            .build(),
+                        MapAnimationOptions.Builder().duration(CAMERA_ANIMATION_MS).build(),
+                    )
+                },
             )
 
             BackHandler { pickingLocation = false }

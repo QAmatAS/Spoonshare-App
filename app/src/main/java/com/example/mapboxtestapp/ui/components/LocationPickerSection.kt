@@ -48,6 +48,7 @@ fun LocationPickerSection(
     val scope = rememberCoroutineScope()
     var isLocating by remember { mutableStateOf(false) }
     var locationError by remember { mutableStateOf<String?>(null) }
+    var locationHint by remember { mutableStateOf<String?>(null) }
 
     fun fillFromCurrentLocation() {
         if (isLocating || !CurrentLocationProvider.hasPermission(context)) return
@@ -55,6 +56,7 @@ fun LocationPickerSection(
         scope.launch {
             isLocating = true
             locationError = null
+            locationHint = null
 
             val location = runCatching {
                 CurrentLocationProvider.getCurrentLocation(context)
@@ -67,6 +69,10 @@ fun LocationPickerSection(
             } else {
                 onLatitudeChange(formatCoordinate(location.latitude))
                 onLongitudeChange(formatCoordinate(location.longitude))
+                if (!CurrentLocationProvider.hasFinePermission(context)) {
+                    locationHint = "Izin lokasi perkiraan aktif, jadi titik bisa meleset beberapa ratus meter. " +
+                        "Gunakan \"Pilih di peta\" untuk menggeser pin ke tempat yang tepat."
+                }
             }
         }
     }
@@ -187,6 +193,15 @@ fun LocationPickerSection(
             fontSize = 12.sp,
             color = Color(0xFF757575),
         )
+
+        locationHint?.let { message ->
+            Spacer(modifier = Modifier.height(6.dp))
+            Text(
+                text = message,
+                fontSize = 12.sp,
+                color = Color(0xFF9A6700),
+            )
+        }
 
         locationError?.let { message ->
             Spacer(modifier = Modifier.height(6.dp))

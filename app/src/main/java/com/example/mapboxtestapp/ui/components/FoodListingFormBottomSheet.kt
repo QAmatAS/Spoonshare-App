@@ -1,5 +1,6 @@
 package com.example.mapboxtestapp.ui.components
 
+import android.Manifest
 import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -48,6 +49,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.mapboxtestapp.data.permission.AppPermissions
 import com.example.mapboxtestapp.data.repository.NewListingDraft
 import com.example.mapboxtestapp.ui.theme.PrimaryTeal
 import com.example.mapboxtestapp.ui.theme.TextDark
@@ -137,6 +139,35 @@ fun FoodListingFormBottomSheet(
         pendingCameraUri = null
     }
 
+    fun launchCamera() {
+        try {
+            val uri = createCameraPhotoUri(context)
+            pendingCameraUri = uri
+            cameraLauncher.launch(uri)
+        } catch (error: Exception) {
+            pendingCameraUri = null
+            Toast.makeText(
+                context,
+                "Kamera tidak dapat dibuka. Coba pilih dari galeri.",
+                Toast.LENGTH_LONG,
+            ).show()
+        }
+    }
+
+    val cameraPermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) {
+            launchCamera()
+        } else {
+            Toast.makeText(
+                context,
+                "Izin kamera ditolak. Pilih foto dari galeri, atau aktifkan lewat Profil > Pengaturan izin.",
+                Toast.LENGTH_LONG,
+            ).show()
+        }
+    }
+
     LaunchedEffect(pickedLocation) {
         pickedLocation?.let { point ->
             latitudeText = formatCoordinate(point.latitude)
@@ -190,19 +221,10 @@ fun FoodListingFormBottomSheet(
                                     "Maksimal $MAX_PHOTOS foto.",
                                     Toast.LENGTH_SHORT,
                                 ).show()
+                            } else if (AppPermissions.isCameraGranted(context)) {
+                                launchCamera()
                             } else {
-                                try {
-                                    val uri = createCameraPhotoUri(context)
-                                    pendingCameraUri = uri
-                                    cameraLauncher.launch(uri)
-                                } catch (error: Exception) {
-                                    pendingCameraUri = null
-                                    Toast.makeText(
-                                        context,
-                                        "Kamera tidak dapat dibuka. Coba pilih dari galeri.",
-                                        Toast.LENGTH_LONG,
-                                    ).show()
-                                }
+                                cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
                             }
                         },
                         onAddPhotoClick = {

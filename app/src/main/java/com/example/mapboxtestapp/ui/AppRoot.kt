@@ -1,5 +1,7 @@
 package com.example.mapboxtestapp.ui
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
@@ -34,10 +36,12 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.mapboxtestapp.R
+import com.example.mapboxtestapp.data.permission.AppPermissions
 import com.example.mapboxtestapp.data.session.SessionState
 import com.example.mapboxtestapp.di.AppContainer
 import com.example.mapboxtestapp.ui.components.FadeSlideIn
 import com.example.mapboxtestapp.ui.components.GreetingTracker
+import com.example.mapboxtestapp.ui.components.PermissionIntroDialog
 import com.example.mapboxtestapp.ui.navigation.AppDestination
 import com.example.mapboxtestapp.ui.navigation.AppNavHost
 import com.example.mapboxtestapp.ui.theme.PacificoFontFamily
@@ -71,6 +75,31 @@ fun AppRoot(
 
     LaunchedEffect(stage) {
         if (stage == STAGE_GUEST) GreetingTracker.reset()
+    }
+
+    var showPermissionIntro by rememberSaveable { mutableStateOf(false) }
+    val firstLaunchPermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { }
+
+    LaunchedEffect(stage) {
+        if (stage != STAGE_SPLASH && !AppContainer.permissionPromptStore.hasPrompted()) {
+            showPermissionIntro = true
+        }
+    }
+
+    if (showPermissionIntro) {
+        PermissionIntroDialog(
+            onContinue = {
+                showPermissionIntro = false
+                AppContainer.permissionPromptStore.markPrompted()
+                firstLaunchPermissionLauncher.launch(AppPermissions.firstLaunchPermissions())
+            },
+            onSkip = {
+                showPermissionIntro = false
+                AppContainer.permissionPromptStore.markPrompted()
+            },
+        )
     }
 
     Crossfade(
@@ -148,7 +177,7 @@ private fun SessionSplash() {
 
             FadeSlideIn(delayMillis = 500, modifier = Modifier.padding(top = 6.dp)) {
                 Text(
-                    text = "Berbagi makanan, berbagi kebaikan",
+                    text = "One meal shared is one life cared",
                     fontSize = 14.sp,
                     color = Color(0xFF5F6B6A),
                 )

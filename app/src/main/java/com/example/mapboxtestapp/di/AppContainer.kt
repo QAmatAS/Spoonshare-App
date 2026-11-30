@@ -1,11 +1,13 @@
 package com.example.mapboxtestapp.di
 
 import android.content.Context
+import com.example.mapboxtestapp.R
 import com.example.mapboxtestapp.data.local.AppDatabase
 import com.example.mapboxtestapp.data.local.AvatarStore
 import com.example.mapboxtestapp.data.local.NotificationLocationStore
 import com.example.mapboxtestapp.data.local.NotificationSettingsStore
 import com.example.mapboxtestapp.data.local.PendingPhotoStore
+import com.example.mapboxtestapp.data.local.PermissionPromptStore
 import com.example.mapboxtestapp.data.local.TokenStore
 import com.example.mapboxtestapp.data.local.dao.ListingDao
 import com.example.mapboxtestapp.data.local.dao.NotificationLogDao
@@ -13,6 +15,7 @@ import com.example.mapboxtestapp.data.local.dao.OutboxDao
 import com.example.mapboxtestapp.data.local.dao.SyncStateDao
 import com.example.mapboxtestapp.data.local.dao.UserDao
 import com.example.mapboxtestapp.data.remote.ApiClient
+import com.example.mapboxtestapp.data.remote.PlaceSearchClient
 import com.example.mapboxtestapp.data.repository.AuthRepository
 import com.example.mapboxtestapp.data.repository.AuthRepositoryImpl
 import com.example.mapboxtestapp.data.repository.FoodRepository
@@ -30,6 +33,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import okhttp3.OkHttpClient
+import java.util.concurrent.TimeUnit
 
 object AppContainer {
     private lateinit var appContext: Context
@@ -59,6 +64,10 @@ object AppContainer {
 
     val notificationLocationStore: NotificationLocationStore by lazy {
         NotificationLocationStore(appContext)
+    }
+
+    val permissionPromptStore: PermissionPromptStore by lazy {
+        PermissionPromptStore(appContext)
     }
 
     val authRepository: AuthRepository by lazy { AuthRepositoryImpl() }
@@ -136,6 +145,16 @@ object AppContainer {
     }
 
     val volunteerRepository: VolunteerRepository by lazy { VolunteerRepositoryImpl() }
+
+    val placeSearchClient: PlaceSearchClient by lazy {
+        PlaceSearchClient(
+            httpClient = OkHttpClient.Builder()
+                .connectTimeout(10, TimeUnit.SECONDS)
+                .readTimeout(10, TimeUnit.SECONDS)
+                .build(),
+            accessToken = appContext.getString(R.string.mapbox_access_token),
+        )
+    }
 
     fun init(context: Context) {
         if (::appContext.isInitialized) return

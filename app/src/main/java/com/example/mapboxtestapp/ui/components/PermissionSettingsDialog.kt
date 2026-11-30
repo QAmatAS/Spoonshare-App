@@ -1,11 +1,8 @@
 package com.example.mapboxtestapp.ui.components
 
-import android.Manifest
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.net.Uri
-import android.os.Build
 import android.provider.Settings
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -30,16 +27,18 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.content.ContextCompat
+import com.example.mapboxtestapp.data.permission.AppPermissions
+import com.example.mapboxtestapp.data.permission.LocationAccess
+import com.example.mapboxtestapp.data.permission.MediaAccess
 
 @Composable
 fun PermissionSettingsDialog(onDismiss: () -> Unit) {
     val context = LocalContext.current
 
-    val locationGranted = hasPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) ||
-        hasPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION)
-    val notificationsGranted = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
-        hasPermission(context, Manifest.permission.POST_NOTIFICATIONS)
+    val locationAccess = AppPermissions.locationAccess(context)
+    val notificationsGranted = AppPermissions.isNotificationGranted(context)
+    val cameraGranted = AppPermissions.isCameraGranted(context)
+    val mediaAccess = AppPermissions.mediaAccess(context)
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -52,9 +51,24 @@ fun PermissionSettingsDialog(onDismiss: () -> Unit) {
                 PermissionRow(
                     title = "Lokasi",
                     description = "Dipakai tombol \"Lokasi saya\" saat membagikan donasi. " +
-                        "Tanpa izin, kamu tetap bisa mengetik koordinat atau memilih titik di peta.",
-                    statusText = if (locationGranted) "Diizinkan" else "Belum diizinkan",
-                    tone = if (locationGranted) ChipTone.Success else ChipTone.Warning,
+                        when (locationAccess) {
+                            LocationAccess.Precise -> "Akses presisi aktif, titik diambil dari GPS."
+                            LocationAccess.Approximate ->
+                                "Akses perkiraan aktif, titik bisa meleset beberapa ratus meter. " +
+                                    "Aktifkan lokasi presisi di pengaturan aplikasi untuk hasil lebih tepat."
+                            LocationAccess.None ->
+                                "Tanpa izin, kamu tetap bisa mengetik koordinat atau memilih titik di peta."
+                        },
+                    statusText = when (locationAccess) {
+                        LocationAccess.Precise -> "Presisi"
+                        LocationAccess.Approximate -> "Perkiraan"
+                        LocationAccess.None -> "Belum diizinkan"
+                    },
+                    tone = when (locationAccess) {
+                        LocationAccess.Precise -> ChipTone.Success
+                        LocationAccess.Approximate -> ChipTone.Info
+                        LocationAccess.None -> ChipTone.Warning
+                    },
                 )
                 PermissionRow(
                     title = "Notifikasi",
@@ -65,17 +79,25 @@ fun PermissionSettingsDialog(onDismiss: () -> Unit) {
                 )
                 PermissionRow(
                     title = "Kamera",
-                    description = "Tombol \"Ambil foto\" membuka aplikasi kamera bawaan HP-mu, " +
-                        "jadi SpoonShare tidak butuh izin kamera.",
-                    statusText = "Tanpa izin",
-                    tone = ChipTone.Neutral,
+                    description = "Dipakai tombol \"Ambil foto\" untuk memotret makanan. " +
+                        "Tanpa izin, kamu tetap bisa memilih foto dari galeri.",
+                    statusText = if (cameraGranted) "Diizinkan" else "Belum diizinkan",
+                    tone = if (cameraGranted) ChipTone.Success else ChipTone.Warning,
                 )
                 PermissionRow(
                     title = "Foto dan galeri",
-                    description = "Kamu hanya membagikan foto yang kamu pilih sendiri lewat " +
-                        "pemilih foto Android. Aplikasi tidak membaca galeri lainnya.",
-                    statusText = "Tanpa izin",
-                    tone = ChipTone.Neutral,
+                    description = "Memilih foto makanan dari galeri lewat pemilih foto Android. " +
+                        "Hanya foto yang kamu pilih yang dibagikan.",
+                    statusText = when (mediaAccess) {
+                        MediaAccess.Full -> "Diizinkan"
+                        MediaAccess.Partial -> "Sebagian"
+                        MediaAccess.None -> "Belum diizinkan"
+                    },
+                    tone = when (mediaAccess) {
+                        MediaAccess.Full -> ChipTone.Success
+                        MediaAccess.Partial -> ChipTone.Info
+                        MediaAccess.None -> ChipTone.Warning
+                    },
                 )
             }
         },
@@ -137,9 +159,6 @@ private fun PermissionRow(
         )
     }
 }
-
-private fun hasPermission(context: Context, permission: String): Boolean =
-    ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED
 
 private fun openAppSettings(context: Context) {
     val intent = Intent(
